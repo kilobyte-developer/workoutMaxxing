@@ -1,0 +1,92 @@
+#  WorkoutMaxxing — Supabase local/CLI configuration.
+#
+#  Used by `supabase start`, `supabase db reset` and `supabase functions serve`.
+#  `project_id` is the local container prefix, not your hosted project ref —
+#  link the hosted project with `supabase link --project-ref <ref>`.
+
+project_id = "workoutmaxxing"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+# The feed is paged at 30 and reports read a bounded window, so the default
+# cap is plenty and keeps a runaway query from pulling the whole table.
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.migrations]
+# Applied in filename order. Never edit a shipped migration; add a new one.
+schema_paths = []
+
+[studio]
+enabled = true
+port = 54323
+
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+file_size_limit = "5MiB"
+
+[auth]
+enabled = true
+# Must match the app's deep-link scheme and the redirect URLs configured in the
+# hosted dashboard (Authentication -> URL Configuration).
+site_url = "workoutmaxxing://auth-callback"
+additional_redirect_urls = [
+  "workoutmaxxing://auth-callback",
+  "com.workoutmaxxing.app://auth-callback",
+  "http://localhost:8081",
+  "exp://localhost:8081",
+]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+# Google is the only identity provider. Email/password sign-up is off: the app
+# has a single "Continue with Google" path.
+enable_signup = true
+
+[auth.email]
+enable_signup = false
+enable_confirmations = false
+
+[auth.sms]
+enable_signup = false
+
+[auth.external.google]
+enabled = true
+# Set these as environment variables before `supabase start`, or configure the
+# provider in the hosted dashboard. Never commit real values.
+client_id = "env(SUPABASE_AUTH_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_GOOGLE_SECRET)"
+# Minimum scopes: identity, email, profile.
+redirect_uri = ""
+skip_nonce_check = false
+
+[edge_runtime]
+enabled = true
+policy = "oneshot"
+inspector_port = 8083
+
+# Every function requires a valid JWT at the gateway. The functions also verify
+# the token themselves and derive the user id from it, so authorisation does not
+# depend on this flag alone.
+[functions.analyze-workout-plan]
+verify_jwt = true
+
+[functions.generate-weekly-report]
+verify_jwt = true
+
+[functions.analyze-date-range]
+verify_jwt = true
+
+[analytics]
+enabled = false
