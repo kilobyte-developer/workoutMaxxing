@@ -34,6 +34,7 @@ import {
   type SignInOutcome,
   createSessionFromUrl,
   identityFromUser,
+  signInAsTestUser as runTestSignIn,
   signInWithGoogle as runGoogleSignIn,
   signOut as runSignOut,
 } from '@/services/auth';
@@ -68,6 +69,8 @@ export interface AuthState {
   signingIn: boolean;
   lastSignInOutcome: SignInOutcome | null;
   signInWithGoogle: () => Promise<SignInOutcome>;
+  /** Dev-only: signs in to a fixed test account, skipping Google entirely. */
+  signInAsTestUser: () => Promise<SignInOutcome>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   saveProfile: (patch: ProfilePatch) => Promise<void>;
@@ -244,6 +247,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [adoptSession]);
 
+  const signInAsTestUser = useCallback(async (): Promise<SignInOutcome> => {
+    setSigningIn(true);
+    setLastSignInOutcome(null);
+    try {
+      const outcome = await runTestSignIn();
+      setLastSignInOutcome(outcome);
+      if (outcome.status === 'success') await adoptSession(outcome.session);
+      return outcome;
+    } finally {
+      setSigningIn(false);
+    }
+  }, [adoptSession]);
+
   const signOut = useCallback(async () => {
     await runSignOut();
     await cancelWeeklyPlanningReminder();
@@ -287,6 +303,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signingIn,
       lastSignInOutcome,
       signInWithGoogle,
+      signInAsTestUser,
       signOut,
       refreshProfile,
       saveProfile,
@@ -302,6 +319,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signingIn,
       lastSignInOutcome,
       signInWithGoogle,
+      signInAsTestUser,
       signOut,
       refreshProfile,
       saveProfile,

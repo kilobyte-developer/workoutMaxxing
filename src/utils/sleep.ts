@@ -100,6 +100,14 @@ export function formatSleepHours(minutes: number): string {
 }
 
 /**
+ * The default "fell asleep" time is never closer than this to the default
+ * wake-up time. Without a floor, a check-in started shortly after midnight
+ * (e.g. 00:42) would default to "yesterday 23:00 -> now", a technically
+ * valid but misleadingly short ~1-2h window that is easy to save by mistake.
+ */
+const MIN_DEFAULT_SLEEP_MINUTES = 6 * 60;
+
+/**
  * Sensible defaults for the check-in sheet: last night 23:00 to this morning
  * 07:00, expressed relative to "now" so the pickers open somewhere useful.
  * The user can always move either instant onto a different date.
@@ -120,6 +128,11 @@ export function defaultSleepWindow(now: Date = new Date()): {
   const sleep = new Date(wake);
   sleep.setDate(sleep.getDate() - 1);
   sleep.setHours(23, 0, 0, 0);
+
+  const floor = wake.getTime() - MIN_DEFAULT_SLEEP_MINUTES * 60_000;
+  if (sleep.getTime() > floor) {
+    sleep.setTime(floor);
+  }
 
   return { sleepStartedAt: sleep.toISOString(), wakeUpAt: wake.toISOString() };
 }

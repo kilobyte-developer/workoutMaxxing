@@ -12,9 +12,9 @@
  * activity.
  */
 
-import { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, StyleSheet, View } from 'react-native';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import type { CardioActivity, CardioEnvironment, CardioSegmentDraft } from '@/types';
 import { palette, spacing } from '@/constants/theme';
 import { AppText } from '@/components/Text';
@@ -64,6 +64,7 @@ const ACTIVITY_COLOR: Record<CardioActivity, string> = {
 export default function CardioEditor() {
   const params = useLocalSearchParams<{ session?: string }>();
   const router = useRouter();
+  const navigation = useNavigation();
   const { userId } = useAuth();
   const { nudge } = useSync();
   const { show } = useToast();
@@ -72,6 +73,13 @@ export default function CardioEditor() {
 
   const [drafts, setDrafts] = useState<CardioSegmentDraft[] | null>(null);
   const [saving, setSaving] = useState(false);
+  // What was actually stored, to diff against the drafts for the leave guard.
+  const [storedSegments, setStoredSegments] = useState<CardioSegmentDraft[] | null>(null);
+  // Guards the one-time seeding below against running again on re-fetch.
+  const seededRef = useRef(false);
+  // Set right before a deliberate exit (save or explicit discard) so the
+  // beforeRemove guard below lets that pop through without re-prompting.
+  const allowLeaveRef = useRef(false);
 
   const screen = useAsyncData(
     useCallback(async () => {
@@ -82,7 +90,12 @@ export default function CardioEditor() {
         getCurrentBodyWeightKg(userId),
       ]);
       // Seed the editable drafts from what is stored, once.
-      setDrafts((current) => current ?? toDrafts(segments));
+      if (!seededRef.current) {
+        seededRef.current = true;
+        const seeded = toDrafts(segments);
+        setStoredSegments(seeded);
+        setDrafts(seeded);
+      }
       return { session, bodyWeight, storedCount: segments.length };
     }, [userId, sessionId]),
     { refreshOnFocus: false },
@@ -90,6 +103,46 @@ export default function CardioEditor() {
 
   const bodyWeight = screen.data?.bodyWeight ?? null;
   const list = drafts ?? [];
+
+  const hasUnsavedChanges =
+    drafts != null && JSON.stringify(drafts) !== JSON.stringify(storedSegments ?? []);
+
+  // Leaving via the hardware back button or the swipe-back gesture bypasses
+  // the header's back IconButton entirely, so without this listener any
+  // segment added since opening the screen is silently discarded.
+  useEffect(() => {
+    // expo-router's useNavigation() types the event map generically and
+    // doesn't expose the native-stack-specific "beforeRemove" event, so this
+    // narrow cast describes just the shape this listener needs.
+    const nav = navigation as unknown as {
+      addListener: (
+        type: 'beforeRemove',
+        callback: (event: { preventDefault: () => void; data: { action: unknown } }) => void,
+      ) => () => void;
+      dispatch: (action: unknown) => void;
+    };
+    const unsubscribe = nav.addListener('beforeRemove', (event) => {
+      if (allowLeaveRef.current || !hasUnsavedChanges) return;
+      event.preventDefault();
+      Alert.alert(
+        list.length === 0 ? 'Discard changes?' : `Discard ${list.length} ${pluralize(list.length, 'segment')}?`,
+        'You have unsaved cardio changes. Leaving now will discard them.',
+        [
+          { text: 'Keep editing', style: 'cancel' },
+          {
+            text: 'Discard',
+            style: 'destructive',
+            onPress: () => {
+              allowLeaveRef.current = true;
+              nav.dispatch(event.data.action);
+            },
+          },
+        ],
+      );
+    });
+    return unsubscribe;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navigation, hasUnsavedChanges]);
 
   const totals = useMemo(
     () => sumCardioSegments(drafts ?? [], bodyWeight ?? 0),
@@ -128,6 +181,7 @@ export default function CardioEditor() {
         tone: 'success',
         icon: 'activity',
       });
+      allowLeaveRef.current = true;
       router.back();
     } finally {
       setSaving(false);

@@ -11,7 +11,8 @@
     "primaryColor": "#C8FF3C",
     "platforms": [
       "android",
-      "ios"
+      "ios",
+      "web"
     ],
     "assetBundlePatterns": [
       "assets/**/*"
@@ -106,8 +107,8 @@
         {
           "android": {
             "minSdkVersion": 24,
-            "compileSdkVersion": 36,
-            "targetSdkVersion": 36
+            "compileSdkVersion": 37,
+            "targetSdkVersion": 37
           }
         }
       ]

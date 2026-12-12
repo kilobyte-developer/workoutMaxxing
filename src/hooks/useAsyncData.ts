@@ -19,6 +19,13 @@ export interface AsyncData<T> {
   error: string | null;
   /** Re-run the loader. Does not clear existing data, so there is no flash. */
   reload: () => Promise<void>;
+  /**
+   * Patch the cached data in place, e.g. an optimistic update right after a
+   * local write. Use this instead of `reload()` when the server read is known
+   * to race a debounced background sync — a reload can come back with
+   * pre-sync data and clobber the change the user just made.
+   */
+  mutate: (updater: (current: T | null) => T | null) => void;
   /** True only for the very first load, for skeleton versus spinner. */
   initialLoading: boolean;
 }
@@ -76,5 +83,9 @@ export function useAsyncData<T>(
     }, [refreshOnFocus, enabled, run]),
   );
 
-  return { data, loading, error, reload: run, initialLoading };
+  const mutate = useCallback((updater: (current: T | null) => T | null) => {
+    setData((current) => updater(current));
+  }, []);
+
+  return { data, loading, error, reload: run, mutate, initialLoading };
 }

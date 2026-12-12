@@ -162,8 +162,16 @@ export function barLayout(
 
   const gapRatio = options.gapRatio ?? 0.35;
   const slot = width / Math.max(1, values.length);
-  const barWidth = Math.max(2, slot * (1 - gapRatio));
-  const max = Math.max(options.maxValue ?? 0, ...values.map((entry) => entry.value), 1);
+  // Cap the bar at a sensible width instead of letting one category's slot
+  // span the entire plot — without this, a single-point chart (e.g. one day
+  // of volume) renders a bar edge-to-edge across the whole card.
+  const maxBarWidth = 48;
+  const barWidth = Math.min(maxBarWidth, Math.max(2, slot * (1 - gapRatio)));
+  const rawMax = Math.max(options.maxValue ?? 0, ...values.map((entry) => entry.value), 1);
+  // Headroom above the tallest value so a bar never touches the top of the
+  // plot — for a single data point that would otherwise be 100% height with
+  // no sense of scale at all.
+  const max = rawMax * 1.15;
 
   const bars = values.map((entry, index) => {
     const barHeight = Math.max(0, (entry.value / max) * height);

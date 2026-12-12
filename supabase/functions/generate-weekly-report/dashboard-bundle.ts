@@ -979,7 +979,7 @@ function computeRecovery(input: {
 
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 
-const DEFAULT_MODEL = 'gemini-2.5-flash';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
 /** Schema in the "upper-case type" dialect used by the 2.x request shape. */
 type LegacySchema = Record<string, unknown>;

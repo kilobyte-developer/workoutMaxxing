@@ -85,9 +85,24 @@ export default function CommunityTab() {
   const handleLike = async (item: CommunityFeedItem) => {
     if (!userId) return;
     tapLight();
+    const nextLiked = !item.liked_by_me;
+    // Patch the card now: a reload here would race the debounced sync and
+    // can come back with the pre-like count, which is what made the feed
+    // list's heart counter look stuck until the user left and came back.
+    screen.mutate((current) =>
+      current?.feed
+        ? {
+            ...current,
+            feed: current.feed.map((entry) =>
+              entry.id === item.id
+                ? { ...entry, liked_by_me: nextLiked, like_count: entry.like_count + (nextLiked ? 1 : -1) }
+                : entry,
+            ),
+          }
+        : current,
+    );
     await toggleLike({ postId: item.id, userId, currentlyLiked: item.liked_by_me });
     nudge();
-    await screen.reload();
   };
 
   if (screen.initialLoading || !userId) {

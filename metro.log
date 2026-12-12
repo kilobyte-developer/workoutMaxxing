@@ -1,0 +1,11 @@
+env: load .env
+env: export EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_TEST_USER_EMAIL EXPO_PUBLIC_TEST_USER_PASSWORD
+Starting project at C:\dev\workoutMaxxing
+React Compiler enabled
+Starting Metro Bundler
+
+Waiting on http://localhost:8081
+
+Logs for your project will appear below.
+Android Bundled 1021ms node_modules\expo-router\entry.js (2220 modules)
+Android Bundled 1635ms node_modules\expo-router\entry.js (1 module)

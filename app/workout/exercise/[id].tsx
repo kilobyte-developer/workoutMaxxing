@@ -238,6 +238,8 @@ export default function ExerciseLogger() {
   const step = weightStepFor(exercise);
   const targetSets = workoutExercise.target_sets;
   const done = targetSets != null && sets.length >= targetSets;
+  const nextSetNumber = sets.length + 1;
+  const extraSetNumber = done ? nextSetNumber - (targetSets as number) : null;
 
   return (
     <Screen>
@@ -251,7 +253,11 @@ export default function ExerciseLogger() {
         />
         <View style={styles.flex}>
           <AppText variant="overline" tone="accent" uppercase>
-            {targetSets != null ? `Set ${sets.length + 1} of ${targetSets}` : `Set ${sets.length + 1}`}
+            {extraSetNumber != null
+              ? `Extra set ${extraSetNumber}`
+              : targetSets != null
+                ? `Set ${nextSetNumber} of ${targetSets}`
+                : `Set ${nextSetNumber}`}
           </AppText>
           <AppText variant="h3" numberOfLines={1}>
             {exercise.name}
@@ -338,7 +344,7 @@ export default function ExerciseLogger() {
 
         {/* --- Entry ---------------------------------------- */}
         <SectionHeader
-          title={`Log set ${sets.length + 1}`}
+          title={extraSetNumber != null ? `Log extra set ${extraSetNumber}` : `Log set ${nextSetNumber}`}
           subtitle={
             timer.pendingRestSeconds != null
               ? `Rest recorded: ${formatTimer(timer.pendingRestSeconds)}`
@@ -396,7 +402,7 @@ export default function ExerciseLogger() {
 
         <Gap size={spacing.md} />
         <Button
-          label={`Save set ${sets.length + 1}`}
+          label={extraSetNumber != null ? `Save extra set ${extraSetNumber}` : `Save set ${nextSetNumber}`}
           onPress={handleSave}
           loading={saving}
           size="lg"

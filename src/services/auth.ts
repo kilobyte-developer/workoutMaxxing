@@ -20,7 +20,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { makeRedirectUri } from 'expo-auth-session';
 import type { Session, User } from '@supabase/supabase-js';
-import { IS_SUPABASE_CONFIGURED } from '@/constants/config';
+import { IS_SUPABASE_CONFIGURED, TEST_USER_EMAIL, TEST_USER_PASSWORD } from '@/constants/config';
 import { isNetworkError, supabase } from './supabase';
 
 /**
@@ -149,6 +149,43 @@ export async function signInWithGoogle(): Promise<SignInOutcome> {
   }
 }
 
+/**
+ * Dev-only sign-in that skips Google. Signs in to a fixed test account, and
+ * creates it on the very first attempt (`signUp`), so the same identity is
+ * reused on every later call — all test-access activity lands on one real,
+ * RLS-compliant Supabase user rather than a local fake that sync would
+ * silently drop.
+ */
+export async function signInAsTestUser(): Promise<SignInOutcome> {
+  if (!IS_SUPABASE_CONFIGURED) return { status: 'not_configured' };
+
+  try {
+    const signedIn = await supabase.auth.signInWithPassword({
+      email: TEST_USER_EMAIL,
+      password: TEST_USER_PASSWORD,
+    });
+    if (signedIn.data.session) return { status: 'success', session: signedIn.data.session };
+
+    const created = await supabase.auth.signUp({
+      email: TEST_USER_EMAIL,
+      password: TEST_USER_PASSWORD,
+    });
+    if (created.error) throw created.error;
+    if (created.data.session) return { status: 'success', session: created.data.session };
+
+    return {
+      status: 'error',
+      message:
+        `The test account (${TEST_USER_EMAIL}) exists but needs email confirmation. ` +
+        'Disable "Confirm email" for the Email provider in the Supabase dashboard ' +
+        '(Authentication -> Providers -> Email), or confirm that user manually, then try again.',
+    };
+  } catch (caught) {
+    if (isNetworkError(caught)) return { status: 'offline' };
+    return { status: 'error', message: describe(caught) };
+  }
+}
+
 export async function signOut(): Promise<void> {
   try {
     await supabase.auth.signOut();
@@ -208,5 +245,5 @@ export async function consumeInitialAuthUrl(): Promise<Session | null> {
 function describe(error: unknown): string {
   if (error instanceof Error) return error.message;
   if (typeof error === 'string') return error;
-  return 'Google sign-in failed.';
+  return 'Sign-in failed.';
 }

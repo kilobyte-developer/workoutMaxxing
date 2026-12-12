@@ -131,6 +131,82 @@ export function labelForScore(score: number): RecoveryLabel {
   return 'recovery_may_be_insufficient';
 }
 
+/* ------------------------------------------------------------------ */
+/* Extra-exercise warning                                              */
+/* ------------------------------------------------------------------ */
+
+export type ExtraExerciseWarningLevel = 'none' | 'moderate' | 'high';
+
+export interface ExtraExerciseWarning {
+  level: ExtraExerciseWarningLevel;
+  /** Plain-language reasons, same traceability convention as recovery reasons. */
+  reasons: string[];
+}
+
+/**
+ * Total-exercises-for-the-day thresholds, keyed by the recovery label already
+ * computed for the week. The same count (e.g. 4) reads differently depending
+ * on how recovered the person is: a crowded week makes it "too much", a
+ * well-recovered one makes it merely "moderate".
+ */
+export const EXTRA_EXERCISE_THRESHOLDS: Record<RecoveryLabel, { moderate: number; high: number }> = {
+  well_recovered: { moderate: 6, high: 8 },
+  moderate_fatigue: { moderate: 4, high: 6 },
+  recovery_may_be_insufficient: { moderate: 3, high: 4 },
+};
+
+/**
+ * Should adding one more exercise today prompt a warning? Two independent
+ * signals, either of which can raise the level:
+ *
+ * - The running total of exercises today, judged against this week's
+ *   recovery label (session count, working sets, sleep).
+ * - Whether the muscle group(s) this exercise works are already "crowded":
+ *   trained within the last day and already at a high weekly set count —
+ *   the same per-group signal `computeRecovery` uses, applied to the
+ *   specific group being added rather than the whole week.
+ */
+export function assessExerciseAddition(
+  recovery: RecoverySnapshot,
+  totalExercisesIfAdded: number,
+  addedMuscleGroups: MuscleGroup[],
+): ExtraExerciseWarning {
+  const thresholds = EXTRA_EXERCISE_THRESHOLDS[recovery.label];
+  const reasons: string[] = [];
+  let level: ExtraExerciseWarningLevel = 'none';
+
+  if (totalExercisesIfAdded >= thresholds.high) {
+    level = 'high';
+    reasons.push(
+      `That would be ${totalExercisesIfAdded} exercises today, with ${RECOVERY_LABEL_TEXT[recovery.label].toLowerCase()} this week.`,
+    );
+  } else if (totalExercisesIfAdded >= thresholds.moderate) {
+    level = 'moderate';
+    reasons.push(
+      `That would be ${totalExercisesIfAdded} exercises today — worth noting given ${RECOVERY_LABEL_TEXT[recovery.label].toLowerCase()} this week.`,
+    );
+  }
+
+  const crowdedGroups = recovery.byMuscleGroup.filter(
+    (group) =>
+      addedMuscleGroups.includes(group.muscleGroup) &&
+      group.daysSinceLastTrained != null &&
+      group.daysSinceLastTrained <= 1 &&
+      group.setsLast7Days >= RECOVERY_THRESHOLDS.groupHighSets,
+  );
+  if (crowdedGroups.length > 0) {
+    for (const group of crowdedGroups) {
+      reasons.push(
+        `${labelFor(group.muscleGroup)} was trained ${group.daysSinceLastTrained === 0 ? 'today' : 'yesterday'} and is already at ${group.setsLast7Days} sets this week.`,
+      );
+    }
+    // Direct, specific overlap outweighs a merely "moderate" overall read.
+    level = recovery.label === 'well_recovered' ? (level === 'none' ? 'moderate' : level) : 'high';
+  }
+
+  return { level, reasons };
+}
+
 export const RECOVERY_LABEL_TEXT: Record<RecoveryLabel, string> = {
   well_recovered: 'Well recovered',
   moderate_fatigue: 'Moderate accumulated fatigue',

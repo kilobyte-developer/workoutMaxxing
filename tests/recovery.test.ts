@@ -10,9 +10,11 @@
 
 import type { MuscleGroupLoad } from '@/types';
 import {
+  EXTRA_EXERCISE_THRESHOLDS,
   RECOVERY_LABEL_SHORT,
   RECOVERY_LABEL_TEXT,
   RECOVERY_THRESHOLDS,
+  assessExerciseAddition,
   computeRecovery,
   emptyRecovery,
   labelForScore,
@@ -195,5 +197,55 @@ describe('honesty about missing data', () => {
 describe('determinism', () => {
   it('is a pure function of its input', () => {
     expect(computeRecovery(baseline)).toEqual(computeRecovery(baseline));
+  });
+});
+
+describe('extra-exercise warning', () => {
+  const wellRecovered = computeRecovery(baseline);
+  const moderatelyFatigued = computeRecovery({ ...baseline, sessionsLast7Days: 7, setsLast7Days: 120 });
+  const poorlyRecovered = computeRecovery({
+    ...baseline,
+    sessionsLast7Days: 7,
+    setsLast7Days: 150,
+    averageSleepMinutesLast7Days: 300,
+    byMuscleGroup: [
+      group({ muscleGroup: 'chest', daysSinceLastTrained: 0, setsLast7Days: 24 }),
+      group({ muscleGroup: 'back', daysSinceLastTrained: 1, setsLast7Days: 22 }),
+    ],
+  });
+
+  it('the same total reads as fine when well recovered but too much when it is not', () => {
+    expect(wellRecovered.label).toBe('well_recovered');
+    expect(poorlyRecovered.label).toBe('recovery_may_be_insufficient');
+
+    const whenRested = assessExerciseAddition(wellRecovered, 4, ['legs']);
+    const whenFatigued = assessExerciseAddition(poorlyRecovered, 4, ['legs']);
+
+    expect(whenRested.level).toBe('none');
+    expect(whenFatigued.level).toBe('high');
+  });
+
+  it('escalates moderate fatigue to a soft warning before it becomes a hard one', () => {
+    expect(moderatelyFatigued.label).toBe('moderate_fatigue');
+    const result = assessExerciseAddition(moderatelyFatigued, EXTRA_EXERCISE_THRESHOLDS.moderate_fatigue.moderate, ['legs']);
+    expect(result.level).toBe('moderate');
+    expect(result.reasons.join(' ')).toMatch(/exercises today/);
+  });
+
+  it('flags a specific muscle group that was just trained hard, independent of the daily total', () => {
+    const result = assessExerciseAddition(poorlyRecovered, 2, ['chest']);
+    expect(result.level).toBe('high');
+    expect(result.reasons.join(' ')).toMatch(/Chest was trained today/);
+  });
+
+  it('does not warn on an untouched muscle group even under overall fatigue, below the count threshold', () => {
+    const result = assessExerciseAddition(poorlyRecovered, 1, ['legs']);
+    expect(result.level).toBe('none');
+  });
+
+  it('is a pure function of its input', () => {
+    expect(assessExerciseAddition(poorlyRecovered, 4, ['chest'])).toEqual(
+      assessExerciseAddition(poorlyRecovered, 4, ['chest']),
+    );
   });
 });

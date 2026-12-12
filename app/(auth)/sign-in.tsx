@@ -14,7 +14,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
-import { APP_NAME, APP_TAGLINE, IS_SUPABASE_CONFIGURED } from '@/constants/config';
+import { APP_NAME, APP_TAGLINE, ENABLE_TEST_ACCESS, IS_SUPABASE_CONFIGURED } from '@/constants/config';
 import { palette, radius, spacing } from '@/constants/theme';
 import { AppText } from '@/components/Text';
 import { Button } from '@/components/Button';
@@ -25,13 +25,19 @@ import { useAuth } from '@/providers/AuthProvider';
 import { Wordmark } from '../index';
 
 export default function SignIn() {
-  const { signInWithGoogle, signingIn, lastSignInOutcome, dismissSignInOutcome } = useAuth();
+  const { signInWithGoogle, signInAsTestUser, signingIn, lastSignInOutcome, dismissSignInOutcome } =
+    useAuth();
   const [cancelledOnce, setCancelledOnce] = useState(false);
 
   const handleSignIn = async () => {
     dismissSignInOutcome();
     const outcome = await signInWithGoogle();
     if (outcome.status === 'cancelled') setCancelledOnce(true);
+  };
+
+  const handleTestSignIn = async () => {
+    dismissSignInOutcome();
+    await signInAsTestUser();
   };
 
   return (
@@ -138,6 +144,18 @@ export default function SignIn() {
                 icon={<GoogleMark />}
                 accessibilityHint="Opens Google sign-in in a secure browser tab"
               />
+
+              {ENABLE_TEST_ACCESS && (
+                <Button
+                  label="Continue as Test User (Dev)"
+                  onPress={handleTestSignIn}
+                  loading={signingIn}
+                  size="lg"
+                  fullWidth
+                  variant="secondary"
+                  accessibilityHint="Signs in with a local test account, skipping Google"
+                />
+              )}
             </>
           )}
 

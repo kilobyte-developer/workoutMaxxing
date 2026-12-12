@@ -477,7 +477,7 @@ describe('no secret can be extracted from the mobile bundle', () => {
     }
   });
 
-  it('exposes only the two public values through EXPO_PUBLIC_', () => {
+  it('exposes only known-public values through EXPO_PUBLIC_', () => {
     const referenced = new Set<string>();
     for (const file of appSources) {
       for (const match of file.body.matchAll(/EXPO_PUBLIC_[A-Z0-9_]+/g)) {
@@ -488,6 +488,11 @@ describe('no secret can be extracted from the mobile bundle', () => {
       'EXPO_PUBLIC_SUPABASE_ANON_KEY',
       'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
       'EXPO_PUBLIC_SUPABASE_URL',
+      // Dev-only test-access account (see ENABLE_TEST_ACCESS in config.ts).
+      // Not a secret: it is a fixed, non-production login the button only
+      // renders behind __DEV__, so it never reaches a release bundle.
+      'EXPO_PUBLIC_TEST_USER_EMAIL',
+      'EXPO_PUBLIC_TEST_USER_PASSWORD',
     ]);
   });
 

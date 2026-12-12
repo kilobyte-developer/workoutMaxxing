@@ -35,7 +35,7 @@ import { tapLight } from '@/utils/haptics';
 export default function PostDetail() {
   const params = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
-  const { userId } = useAuth();
+  const { userId, profile } = useAuth();
   const { online, nudge } = useSync();
   const { show } = useToast();
 
@@ -64,8 +64,9 @@ export default function PostDetail() {
   const handleSend = async () => {
     if (!userId || comment.trim().length === 0) return;
     setSending(true);
+    const content = comment.trim();
     try {
-      await addComment({ postId, userId, content: comment });
+      const commentId = await addComment({ postId, userId, content });
       setComment('');
       nudge();
       show({
@@ -73,7 +74,35 @@ export default function PostDetail() {
         tone: 'success',
         icon: 'check',
       });
-      await screen.reload();
+      const now = new Date().toISOString();
+      // Patch locally instead of reloading from Supabase: the comment was
+      // just queued for sync, so an immediate reload can still come back
+      // without it and briefly hide what the user just posted.
+      screen.mutate((current) =>
+        current
+          ? {
+              ...current,
+              post: current.post
+                ? { ...current.post, comment_count: current.post.comment_count + 1 }
+                : current.post,
+              comments: [
+                ...current.comments,
+                {
+                  id: commentId,
+                  post_id: postId,
+                  user_id: userId,
+                  content,
+                  created_at: now,
+                  updated_at: now,
+                  sync_state: 'pending',
+                  deleted_at: null,
+                  display_name: profile?.display_name ?? null,
+                  avatar_url: profile?.avatar_url ?? null,
+                },
+              ],
+            }
+          : current,
+      );
     } finally {
       setSending(false);
     }
@@ -181,13 +210,25 @@ export default function PostDetail() {
                 <PressableCard
                   onPress={async () => {
                     tapLight();
+                    const nextLiked = !post.liked_by_me;
+                    screen.mutate((current) =>
+                      current?.post
+                        ? {
+                            ...current,
+                            post: {
+                              ...current.post,
+                              liked_by_me: nextLiked,
+                              like_count: current.post.like_count + (nextLiked ? 1 : -1),
+                            },
+                          }
+                        : current,
+                    );
                     await toggleLike({
                       postId: post.id,
                       userId,
                       currentlyLiked: post.liked_by_me,
                     });
                     nudge();
-                    await screen.reload();
                   }}
                   accessibilityLabel={post.liked_by_me ? 'Unlike' : 'Like'}
                 >

@@ -42,6 +42,24 @@ export const SUPABASE_PUBLISHABLE_KEY =
 export const IS_SUPABASE_CONFIGURED =
   SUPABASE_URL.startsWith('http') && SUPABASE_PUBLISHABLE_KEY.length > 20;
 
+/**
+ * Dev-only "Continue as test user" sign-in that skips Google entirely. Gated
+ * to development builds so the button and its credentials can never reach a
+ * release APK.
+ */
+export const ENABLE_TEST_ACCESS = typeof __DEV__ !== 'undefined' && __DEV__;
+
+/**
+ * Fixed credentials for the test account. The account is created lazily on
+ * first use (see `signInAsTestUser`) and reused on every later attempt, so
+ * all test-access activity accumulates under one identity. Safe to override
+ * per developer via `.env` since this never ships to production.
+ */
+export const TEST_USER_EMAIL =
+  readEnv('EXPO_PUBLIC_TEST_USER_EMAIL') ?? 'test-access@workoutmaxxing.local';
+export const TEST_USER_PASSWORD =
+  readEnv('EXPO_PUBLIC_TEST_USER_PASSWORD') ?? 'WorkoutMaxxing-Test-Access-2026';
+
 export const APP_NAME = 'WorkoutMaxxing';
 export const APP_TAGLINE = 'Train with evidence.';
 export const APP_SCHEME = 'workoutmaxxing';

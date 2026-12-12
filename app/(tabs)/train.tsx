@@ -23,6 +23,7 @@ import {
   EmptyState,
   Loading,
   ProgressRing,
+  RecoveryBadge,
   SectionHeader,
   StatTile,
 } from '@/components/Feedback';
@@ -51,6 +52,7 @@ import {
 import { getCardioTotalsForWorkout } from '@/database/repositories/cardioRepo';
 import { getSleepForDate } from '@/database/repositories/sleepRepo';
 import { getCurrentBodyWeightKg } from '@/database/repositories/checkinRepo';
+import { getRecoverySnapshot } from '@/database/repositories/analyticsRepo';
 import { exerciseOrFallback, searchExercises } from '@/data/exerciseCatalog';
 import { muscleGroupColor, muscleGroupLabel } from '@/constants/muscles';
 import { formatLongDate, todayLocalDate } from '@/utils/date';
@@ -59,6 +61,7 @@ import {
 } from '@/utils/calories';
 import { formatDuration, formatHoursMinutes, formatVolume, pluralize } from '@/utils/format';
 import { tapHeavy } from '@/utils/haptics';
+import { assessExerciseAddition, type ExtraExerciseWarning } from '@/utils/fatigue';
 
 export default function TrainTab() {
   const router = useRouter();
@@ -71,6 +74,9 @@ export default function TrainTab() {
   const [sleepOpen, setSleepOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [pendingExercise, setPendingExercise] = useState<Exercise | null>(null);
+  const [fatigueWarning, setFatigueWarning] = useState<ExtraExerciseWarning | null>(null);
+  const [addingAnyway, setAddingAnyway] = useState(false);
 
   const today = todayLocalDate();
 
@@ -78,12 +84,13 @@ export default function TrainTab() {
     useCallback(async () => {
       if (!userId) return null;
 
-      const [plan, session, bodyWeight, sleep, sleepDue] = await Promise.all([
+      const [plan, session, bodyWeight, sleep, sleepDue, recovery] = await Promise.all([
         getPlanDayForDate(userId, today),
         getSessionForDate(userId, today),
         getCurrentBodyWeightKg(userId),
         getSleepForDate(userId, today),
         shouldAskSleep(userId, today),
+        getRecoverySnapshot(userId),
       ]);
 
       if (!session) {
@@ -96,6 +103,7 @@ export default function TrainTab() {
           bodyWeight,
           sleepMinutes: sleep?.duration_minutes ?? null,
           sleepDue,
+          recovery,
           setCounts: new Map<string, number>(),
           maxWeights: new Map<string, number | null>(),
           lastSessions: new Map<string, Awaited<ReturnType<typeof getExerciseHistory>>[number] | null>(),
@@ -141,6 +149,7 @@ export default function TrainTab() {
         bodyWeight,
         sleepMinutes: sleep?.duration_minutes ?? null,
         sleepDue,
+        recovery,
         setCounts,
         maxWeights,
         lastSessions,
@@ -176,13 +185,54 @@ export default function TrainTab() {
     }
   };
 
-  const handleAddExercise = async (exercise: Exercise) => {
+  const commitAddExercise = async (exercise: Exercise) => {
     if (!data?.session) return;
     await addExerciseToSession(data.session, exercise);
     setPickerOpen(false);
     setQuery('');
+    setPendingExercise(null);
+    setFatigueWarning(null);
     nudge();
     await screen.reload();
+  };
+
+  const handleAddExercise = async (exercise: Exercise) => {
+    if (!data?.session) return;
+
+    const totalIfAdded = data.exercises.length + 1;
+    const groups = exercise.muscleGroups.length > 0 ? exercise.muscleGroups : [exercise.primaryMuscleGroup];
+    const warning = data.recovery
+      ? assessExerciseAddition(data.recovery, totalIfAdded, groups)
+      : { level: 'none' as const, reasons: [] };
+
+    if (warning.level === 'high') {
+      setPickerOpen(false);
+      setQuery('');
+      setPendingExercise(exercise);
+      setFatigueWarning(warning);
+      return;
+    }
+
+    if (warning.level === 'moderate') {
+      show({ message: warning.reasons[0] ?? 'Keep an eye on recovery today.', tone: 'warning', icon: 'alert' });
+    }
+
+    await commitAddExercise(exercise);
+  };
+
+  const handleConfirmAddAnyway = async () => {
+    if (!pendingExercise) return;
+    setAddingAnyway(true);
+    try {
+      await commitAddExercise(pendingExercise);
+    } finally {
+      setAddingAnyway(false);
+    }
+  };
+
+  const handleCancelAdd = () => {
+    setPendingExercise(null);
+    setFatigueWarning(null);
   };
 
   const handleFinish = async () => {
@@ -560,6 +610,46 @@ export default function TrainTab() {
           onSkipped={() => void screen.reload()}
         />
       )}
+
+      {/* --- Fatigue warning on a risky add -------------------- */}
+      <Sheet
+        visible={!!(pendingExercise && fatigueWarning)}
+        onClose={handleCancelAdd}
+        title="That might be too much today"
+        subtitle={pendingExercise ? `Adding ${pendingExercise.name}` : undefined}
+        footer={
+          <>
+            <Button
+              label="Not today"
+              onPress={handleCancelAdd}
+              fullWidth
+            />
+            <Button
+              label={`Add ${pendingExercise?.name ?? 'anyway'}`}
+              onPress={() => void handleConfirmAddAnyway()}
+              loading={addingAnyway}
+              variant="secondary"
+              fullWidth
+            />
+          </>
+        }
+      >
+        {data?.recovery && (
+          <Row gap={spacing.sm} align="center">
+            <RecoveryBadge label={data.recovery.label} />
+            <AppText variant="small" tone="muted" style={styles.flex}>
+              Based on this week&apos;s sessions, sets and sleep.
+            </AppText>
+          </Row>
+        )}
+        <View style={styles.list}>
+          {fatigueWarning?.reasons.map((reason) => (
+            <AppText key={reason} variant="small" tone="muted">
+              {reason}
+            </AppText>
+          ))}
+        </View>
+      </Sheet>
     </Screen>
   );
 }
