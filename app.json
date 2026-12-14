@@ -110,7 +110,6 @@
         {
           "android": {
             "minSdkVersion": 26,
-            "cmakeVersion": "4.1.2",
             "compileSdkVersion": 37,
             "targetSdkVersion": 37
           }
