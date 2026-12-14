@@ -11,13 +11,21 @@
  *
  * The sleep check-in is offered before the first set of a new calendar day and
  * is always skippable — it never blocks logging.
+ *
+ * ### Layout order
+ *
+ * Ordered by what a person standing at a rack actually needs, not by what
+ * describes the exercise best: the rest timer (when it is running), then the
+ * entry controls, then the sets already logged. The exercise's illustration,
+ * muscles, history and instructions are reference material and sit below —
+ * they are read once, while the entry controls are used between every set.
  */
 
 import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { PRDetection, WorkoutSet } from '@/types';
-import { palette, radius, spacing } from '@/constants/theme';
+import { control, palette, radius, spacing } from '@/constants/theme';
 import { AppText } from '@/components/Text';
 import { Button, IconButton, PressableCard } from '@/components/Button';
 import { Card, Divider, Gap, Row, Screen, ScreenScroll } from '@/components/Surface';
@@ -26,6 +34,7 @@ import {
   DetailRow,
   EmptyState,
   Loading,
+  ProgressBar,
   ProgressRing,
   SectionHeader,
 } from '@/components/Feedback';
@@ -240,6 +249,8 @@ export default function ExerciseLogger() {
   const done = targetSets != null && sets.length >= targetSets;
   const nextSetNumber = sets.length + 1;
   const extraSetNumber = done ? nextSetNumber - (targetSets as number) : null;
+  const setProgress = targetSets != null && targetSets > 0 ? sets.length / targetSets : 0;
+  const latestSetId = sets.length > 0 ? sets[sets.length - 1]!.id : null;
 
   return (
     <Screen>
@@ -249,7 +260,7 @@ export default function ExerciseLogger() {
           label="Back"
           onPress={() => router.back()}
           size={40}
-          icon={<Icon name="chevronLeft" size={18} color={palette.text} />}
+          icon={<Icon name="chevronLeft" size={control.iconSm} color={palette.text} />}
         />
         <View style={styles.flex}>
           <AppText variant="overline" tone="accent" uppercase>
@@ -263,86 +274,75 @@ export default function ExerciseLogger() {
             {exercise.name}
           </AppText>
         </View>
-        {done && <Badge label="Target met" tone="accent" />}
+        {done && <Badge label="Target met" tone="accent" dot />}
       </Row>
 
-      <ScreenScroll>
-        {/* --- Exercise card --------------------------------- */}
-        <Card tone="default">
-          <Row gap={spacing.lg} align="flex-start">
-            <ExerciseIllustration exercise={exercise} height={120} />
-            <View style={styles.flex}>
-              <Row gap={spacing.xs} wrap>
-                {exercise.muscleGroups.map((group) => (
-                  <Chip
-                    key={group}
-                    label={muscleGroupLabel(group)}
-                    size="sm"
-                    selected
-                    color={muscleGroupColor(group)}
-                  />
-                ))}
-              </Row>
-              <AppText variant="caption" tone="faint" style={styles.gapTop}>
-                {EQUIPMENT_LABELS[exercise.equipment] ?? exercise.equipment}
-              </AppText>
-              <MuscleLegend exercise={exercise} />
-              {maxWeight != null && (
-                <AppText variant="caption" tone="gold" style={styles.gapTop}>
-                  Best ever: {formatWeight(maxWeight, unit)}
-                  {best1RM != null ? ` · est. 1RM ${trimNumber(best1RM, 1)} kg` : ''}
-                </AppText>
-              )}
-            </View>
-          </Row>
-        </Card>
+      {targetSets != null && (
+        <ProgressBar progress={setProgress} height={3} style={styles.headerProgress} />
+      )}
 
-        <Gap size={spacing.lg} />
-
+      <ScreenScroll keyboardShouldPersistTaps="handled">
         {/* --- Rest timer ------------------------------------ */}
         {timer.running && (
           <>
-            <Card tone={timer.complete ? 'accent' : 'raised'}>
-              <Row justify="space-between" align="center">
-                <Row gap={spacing.lg} align="center" style={styles.flex}>
-                  <ProgressRing
-                    progress={timer.progress}
-                    label={formatTimer(
+            <Gap size={spacing.lg} />
+            <Card tone={timer.complete ? 'accent' : 'raised'} style={styles.restCard}>
+              <Row justify="space-between" align="center" gap={spacing.lg}>
+                <View style={styles.flex}>
+                  <AppText
+                    variant="overline"
+                    tone={timer.complete ? 'accent' : 'muted'}
+                    uppercase
+                  >
+                    {timer.complete ? 'Rest complete' : 'Resting'}
+                  </AppText>
+                  {/* The one number on this screen that gets read from across
+                      a gym, so it is set at the readout size. */}
+                  <AppText
+                    variant="readout"
+                    tone={timer.complete ? 'accent' : 'default'}
+                    numeric
+                  >
+                    {formatTimer(
                       timer.remainingSeconds != null && !timer.complete
                         ? timer.remainingSeconds
                         : timer.elapsedSeconds,
                     )}
-                    sublabel={timer.complete ? 'over' : 'rest'}
-                    size={72}
+                  </AppText>
+                  <AppText variant="caption" tone="muted">
+                    {timer.targetSeconds != null
+                      ? `Target ${formatTimer(timer.targetSeconds)} · actual rest is recorded`
+                      : 'Counting up — actual rest is recorded'}
+                  </AppText>
+                </View>
+
+                <View style={styles.restRight}>
+                  <ProgressRing
+                    progress={timer.progress}
+                    size={64}
+                    thickness={7}
                     color={timer.complete ? palette.success : palette.accent}
+                    // Redrawn every second already; animating each tick would
+                    // make the ring lag the number beside it.
+                    animate={false}
                   />
-                  <View style={styles.flex}>
-                    <AppText variant="bodyStrong">
-                      {timer.complete ? 'Rest complete' : 'Resting'}
-                    </AppText>
-                    <AppText variant="caption" tone="muted">
-                      {timer.targetSeconds != null
-                        ? `Target ${formatTimer(timer.targetSeconds)} · actual rest is recorded`
-                        : 'Counting up — actual rest is recorded'}
-                    </AppText>
-                  </View>
-                </Row>
-                <IconButton
-                  label="Skip rest"
-                  onPress={() => {
-                    timer.stop();
-                    tapLight();
-                  }}
-                  size={40}
-                  icon={<Icon name="skip" size={16} color={palette.textMuted} filled />}
-                />
+                  <IconButton
+                    label="Skip rest"
+                    onPress={() => {
+                      timer.stop();
+                      tapLight();
+                    }}
+                    size={40}
+                    icon={<Icon name="skip" size={control.iconSm} color={palette.textMuted} filled />}
+                  />
+                </View>
               </Row>
             </Card>
-            <Gap size={spacing.lg} />
           </>
         )}
 
         {/* --- Entry ---------------------------------------- */}
+        <Gap size={spacing.lg} />
         <SectionHeader
           title={extraSetNumber != null ? `Log extra set ${extraSetNumber}` : `Log set ${nextSetNumber}`}
           subtitle={
@@ -396,6 +396,7 @@ export default function ExerciseLogger() {
               onPress={() => setNotesOpen(true)}
               variant="ghost"
               size="sm"
+              icon={<Icon name="edit" size={13} color={palette.textMuted} />}
             />
           </>
         )}
@@ -407,6 +408,7 @@ export default function ExerciseLogger() {
           loading={saving}
           size="lg"
           fullWidth
+          icon={<Icon name="check" size={15} color={palette.onAccent} strokeWidth={2.6} />}
         />
 
         {lastCalories != null && (
@@ -416,7 +418,7 @@ export default function ExerciseLogger() {
           </AppText>
         )}
 
-        <Gap size={spacing.xl} />
+        <Gap size={spacing.xxl} />
 
         {/* --- This session -------------------------------- */}
         <SectionHeader
@@ -433,29 +435,43 @@ export default function ExerciseLogger() {
             compact
             title="Nothing logged yet"
             message="Set your weight and reps above, then hit save. The rest timer starts on its own."
-            icon={<Icon name="dumbbell" size={22} color={palette.textFaint} />}
+            icon={<Icon name="dumbbell" size={control.iconLg} color={palette.textFaint} />}
           />
         ) : (
           <Card tone="default" padded={false}>
             {sets.map((set, index) => (
               <View key={set.id}>
                 {index > 0 && <Divider />}
-                <Row justify="space-between" align="center" style={styles.setRow}>
+                <Row
+                  justify="space-between"
+                  align="center"
+                  style={[styles.setRow, set.id === latestSetId && styles.setRowLatest]}
+                >
                   <Row gap={spacing.md} align="center" style={styles.flex}>
+                    {/* Completed sets carry a filled marker; a PR takes the
+                        achievement colour. Nothing pending looks like this. */}
                     <View style={[styles.setNumber, set.is_pr && styles.setNumberPR]}>
-                      <AppText variant="caption" tone={set.is_pr ? 'gold' : 'muted'} numeric>
-                        {set.set_number}
-                      </AppText>
+                      {set.is_pr ? (
+                        <Icon name="trophy" size={13} color={palette.gold} />
+                      ) : (
+                        <Icon name="check" size={13} color={palette.accent} strokeWidth={2.8} />
+                      )}
                     </View>
                     <View style={styles.flex}>
                       <Row gap={spacing.sm} align="center">
-                        <AppText variant="bodyStrong" numeric>
-                          {trimNumber(set.weight_kg, 1)} {unit} × {set.reps}
+                        <AppText variant="statSmall" numeric>
+                          {trimNumber(set.weight_kg, 1)}
+                          <AppText variant="caption" tone="muted">
+                            {' '}
+                            {unit}
+                          </AppText>
+                          {'  ×  '}
+                          {set.reps}
                         </AppText>
                         {set.is_pr && <Badge label="PR" tone="gold" />}
                       </Row>
                       <AppText variant="caption" tone="faint">
-                        {formatCalories(set.estimated_calories)}
+                        Set {set.set_number} · {formatCalories(set.estimated_calories)}
                         {set.rest_before_seconds != null
                           ? ` · ${formatTimer(set.rest_before_seconds)} rest before`
                           : ''}
@@ -481,7 +497,49 @@ export default function ExerciseLogger() {
           </Card>
         )}
 
-        <Gap size={spacing.xl} />
+        <Gap size={spacing.xxl} />
+
+        {/* --- Exercise reference -------------------------- */}
+        <SectionHeader title="This exercise" />
+        <Card tone="default">
+          <Row gap={spacing.lg} align="flex-start">
+            <ExerciseIllustration exercise={exercise} height={112} />
+            <View style={styles.flex}>
+              <Row gap={spacing.xs} wrap>
+                {exercise.muscleGroups.map((group) => (
+                  <Chip
+                    key={group}
+                    label={muscleGroupLabel(group)}
+                    size="sm"
+                    selected
+                    color={muscleGroupColor(group)}
+                  />
+                ))}
+              </Row>
+              <AppText variant="caption" tone="faint" style={styles.gapTop}>
+                {EQUIPMENT_LABELS[exercise.equipment] ?? exercise.equipment}
+              </AppText>
+              <MuscleLegend exercise={exercise} />
+              {maxWeight != null && (
+                <View style={styles.bestBlock}>
+                  <AppText variant="caption" tone="faint" uppercase>
+                    Best ever
+                  </AppText>
+                  <AppText variant="statSmall" tone="gold" numeric>
+                    {formatWeight(maxWeight, unit)}
+                  </AppText>
+                  {best1RM != null && (
+                    <AppText variant="caption" tone="muted" numeric>
+                      est. 1RM {trimNumber(best1RM, 1)} kg
+                    </AppText>
+                  )}
+                </View>
+              )}
+            </View>
+          </Row>
+        </Card>
+
+        <Gap size={spacing.xxl} />
 
         {/* --- Previous sessions -------------------------- */}
         <SectionHeader
@@ -504,7 +562,7 @@ export default function ExerciseLogger() {
             compact
             title="First time on this exercise"
             message="Once you log a session here, your previous weights and reps show up in this spot."
-            icon={<Icon name="clock" size={22} color={palette.textFaint} />}
+            icon={<Icon name="clock" size={control.iconLg} color={palette.textFaint} />}
           />
         ) : (
           <View style={styles.list}>
@@ -530,7 +588,7 @@ export default function ExerciseLogger() {
           </View>
         )}
 
-        <Gap size={spacing.xl} />
+        <Gap size={spacing.xxl} />
 
         {/* --- Instructions ------------------------------- */}
         {exercise.instructions.length > 0 && (
@@ -541,10 +599,12 @@ export default function ExerciseLogger() {
               </AppText>
               <Gap size={spacing.sm} />
               {exercise.instructions.map((line, index) => (
-                <Row key={index} gap={spacing.sm} align="flex-start" style={styles.instruction}>
-                  <AppText variant="caption" tone="accent" numeric>
-                    {index + 1}
-                  </AppText>
+                <Row key={index} gap={spacing.md} align="flex-start" style={styles.instruction}>
+                  <View style={styles.instructionNumber}>
+                    <AppText variant="caption" tone="accent" numeric>
+                      {index + 1}
+                    </AppText>
+                  </View>
                   <AppText variant="small" tone="muted" style={styles.flex}>
                     {line}
                   </AppText>
@@ -582,22 +642,50 @@ export default function ExerciseLogger() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   gapTop: { marginTop: spacing.xs },
-  header: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, paddingTop: spacing.sm },
+  header: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm },
+  headerProgress: { marginBottom: spacing.xs },
   list: { gap: spacing.sm },
+
+  restCard: { paddingVertical: spacing.lg },
+  restRight: { alignItems: 'center', gap: spacing.sm },
+
   setRow: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  // A left edge in the accent marks the set that was just saved, so the eye
+  // lands on it after a save without anything moving.
+  setRowLatest: {
+    borderLeftWidth: 2,
+    borderLeftColor: palette.accent,
+    backgroundColor: palette.accentSoft,
+  },
   setNumber: {
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: palette.surfaceHigh,
+    backgroundColor: palette.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: StyleSheet.hairlineWidth * 2,
-    borderColor: palette.border,
+    borderColor: palette.accentBorder,
   },
   setNumberPR: {
     backgroundColor: palette.goldSoft,
-    borderColor: 'rgba(255,154,60,0.5)',
+    borderColor: palette.goldBorder,
   },
-  instruction: { marginBottom: spacing.sm, borderRadius: radius.sm },
+
+  bestBlock: {
+    marginTop: spacing.md,
+    paddingTop: spacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth * 2,
+    borderTopColor: palette.border,
+  },
+
+  instruction: { marginBottom: spacing.md, borderRadius: radius.sm },
+  instructionNumber: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: palette.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

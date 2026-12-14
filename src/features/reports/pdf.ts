@@ -617,13 +617,13 @@ function styles(): string {
 
   /* --- Cover --- */
   .cover {
-    background: linear-gradient(160deg, #101319 0%, ${palette.base} 55%, #07080B 100%);
+    background: linear-gradient(160deg, ${palette.surfaceSunken} 0%, ${palette.base} 55%, #040505 100%);
     display: flex; flex-direction: column;
   }
   .cover-glow {
     position: absolute; top: -220px; right: -160px;
     width: 620px; height: 620px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(200,255,60,0.16) 0%, rgba(200,255,60,0.03) 45%, transparent 70%);
+    background: radial-gradient(circle, ${palette.accentGlow} 0%, ${palette.accentSoft} 45%, transparent 70%);
   }
   .brand { display: flex; align-items: center; gap: 9px; position: relative; }
   .brand-mark { display: inline-flex; }
@@ -688,7 +688,7 @@ function styles(): string {
     border: 1px solid ${palette.border};
     border-radius: 12px; padding: 13px 14px;
   }
-  .stat-card.estimate { border-left: 2px solid rgba(255,154,60,0.5); }
+  .stat-card.estimate { border-left: 2px solid ${palette.goldBorder}; }
   .stat-label {
     display: block; font-size: 8.5px; letter-spacing: 1.3px; text-transform: uppercase;
     color: ${palette.textFaint}; font-weight: 700;
@@ -744,7 +744,7 @@ function styles(): string {
     margin-top: 12px; padding: 15px 17px; border-radius: 13px;
     background: ${palette.surfaceRaised}; border: 1px solid ${palette.border};
   }
-  .callout.accent { background: rgba(200,255,60,0.07); border-color: rgba(200,255,60,0.3); }
+  .callout.accent { background: ${palette.accentSoft}; border-color: ${palette.accentBorder}; }
   .callout.warn { background: rgba(255,200,61,0.07); border-color: rgba(255,200,61,0.3); }
   .callout-title { margin: 0 0 7px; font-weight: 800; font-size: 12px; }
   .callout p { margin: 0 0 6px; }

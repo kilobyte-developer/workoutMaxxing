@@ -52,3 +52,9 @@ coverage/
 # Supabase CLI (local project link/session state)
 supabase/.temp/
 .supabase/
+
+# AI tooling / agent skill caches (local to this machine, not app code)
+.agents/
+.claude/
+.codex/
+skills-lock.json

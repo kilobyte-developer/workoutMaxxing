@@ -19,6 +19,7 @@ import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { Image, type ImageSource } from 'expo-image';
 import type { Exercise } from '@/types';
 import { palette, radius } from '@/constants/theme';
+import { LinearGradient } from 'expo-linear-gradient';
 import { AnatomyFigure } from './anatomy/AnatomyFigure';
 import { bestViewFor } from './anatomy/regions';
 
@@ -108,8 +109,25 @@ export function ExerciseIllustration({
 
   return (
     <View style={[styles.frame, { height }, style]}>
-      <View style={styles.frameGlow} />
+      {/* Key light from above, so the figure sits in a lit well rather than on
+          a flat plate. Drawn behind the content, never over it. */}
+      <LinearGradient
+        colors={[palette.accentSoft, 'transparent']}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 0.85 }}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
       {content}
+      {/* Vignette: grounds the figure and keeps the frame's lower edge from
+          competing with the text beside it. */}
+      <LinearGradient
+        colors={['transparent', 'rgba(8,10,10,0.55)']}
+        start={{ x: 0.5, y: 0.45 }}
+        end={{ x: 0.5, y: 1 }}
+        style={styles.frameVignette}
+        pointerEvents="none"
+      />
     </View>
   );
 }
@@ -117,21 +135,21 @@ export function ExerciseIllustration({
 const styles = StyleSheet.create({
   frame: {
     borderRadius: radius.md,
-    backgroundColor: palette.surfaceRaised,
+    backgroundColor: palette.surfaceSunken,
     borderWidth: StyleSheet.hairlineWidth * 2,
     borderColor: palette.border,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+    // Every exercise frame shares this ratio, with or without artwork, so the
+    // cards in a list line up. Registered assets are cut to match.
     aspectRatio: 0.72,
   },
-  frameGlow: {
+  frameVignette: {
     position: 'absolute',
-    top: -30,
-    left: -10,
-    right: -10,
-    height: 90,
-    backgroundColor: 'rgba(200,255,60,0.06)',
-    borderRadius: radius.pill,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: '55%',
   },
 });

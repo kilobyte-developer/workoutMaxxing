@@ -9,19 +9,30 @@
  * Live totals are read back from the database rather than kept in component
  * state, so they are correct after a background/foreground cycle or an app
  * restart mid-workout.
+ *
+ * ### Layout
+ *
+ * This screen is a console, not a dashboard. Once a session is running the top
+ * of the screen is a single live readout — set count large enough to check from
+ * arm's length, with duration, energy and rest in a sunken strip beneath it —
+ * and everything below is the list of work left to do. It deliberately does not
+ * reuse the dashboard's hero card: the dashboard is for deciding what to do,
+ * this is for doing it.
  */
 
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { Exercise } from '@/types';
-import { palette, radius, spacing } from '@/constants/theme';
+import { control, palette, radius, spacing } from '@/constants/theme';
 import { AppText } from '@/components/Text';
 import { Button, IconButton, PressableCard } from '@/components/Button';
-import { Card, Gap, Row, Screen, ScreenScroll } from '@/components/Surface';
+import { Card, Divider, Gap, Row, Screen, ScreenScroll } from '@/components/Surface';
 import {
   EmptyState,
+  HeroMetric,
   Loading,
+  ProgressBar,
   ProgressRing,
   RecoveryBadge,
   SectionHeader,
@@ -31,8 +42,10 @@ import { Icon } from '@/components/Icon';
 import { Chip, TextField } from '@/components/Inputs';
 import { Sheet } from '@/components/Sheet';
 import { SessionExerciseCard, ExerciseCatalogueCard } from '@/components/ExerciseCard';
+import { AthleteImage } from '@/components/AthleteImage';
 import { SleepCheckinSheet } from '@/features/sleep/SleepCheckinSheet';
 import { shouldAskSleep } from '@/features/prompts/prompts';
+import { estimatePlannedSession, focusTitle } from '@/features/planner/estimate';
 import { useAuth } from '@/providers/AuthProvider';
 import { useSync } from '@/providers/SyncProvider';
 import { useToast } from '@/providers/ToastProvider';
@@ -63,6 +76,11 @@ import { formatDuration, formatHoursMinutes, formatVolume, pluralize } from '@/u
 import { tapHeavy } from '@/utils/haptics';
 import { assessExerciseAddition, type ExtraExerciseWarning } from '@/utils/fatigue';
 
+/** Height of the imagery band on the pre-session card. */
+const READY_IMAGE_HEIGHT = 168;
+/** Cards rendered in the add-exercise sheet before the user must search. */
+const CATALOGUE_PAGE_SIZE = 40;
+
 export default function TrainTab() {
   const router = useRouter();
   const { userId, profile } = useAuth();
@@ -77,6 +95,19 @@ export default function TrainTab() {
   const [pendingExercise, setPendingExercise] = useState<Exercise | null>(null);
   const [fatigueWarning, setFatigueWarning] = useState<ExtraExerciseWarning | null>(null);
   const [addingAnyway, setAddingAnyway] = useState(false);
+
+  /**
+   * The add-exercise sheet renders plain cards rather than a virtualised list,
+   * so the catalogue is capped. With 200+ entries the cap is reached long
+   * before the end of the list, and the ordering is by muscle group — so
+   * without the count below, browsing without typing would look like the
+   * catalogue holds nothing past the first group or two.
+   */
+  const catalogueMatches = useMemo(() => searchExercises(query), [query]);
+  const visibleCatalogue = useMemo(
+    () => catalogueMatches.slice(0, CATALOGUE_PAGE_SIZE),
+    [catalogueMatches],
+  );
 
   const today = todayLocalDate();
 
@@ -270,16 +301,23 @@ export default function TrainTab() {
 
   /* --- Nothing planned, nothing started --------------------- */
   if (!session) {
+    const estimate = estimatePlannedSession(planned);
+    const groups = planned?.day.muscle_groups ?? [];
+
     return (
       <Screen withTabBar glow>
-        <ScreenScroll withTabBar>
+        {/* Grows to the viewport so a short branch can centre itself in the
+            leftover space; no effect once the content is taller. */}
+        <ScreenScroll withTabBar contentContainerStyle={styles.grow}>
           <Header date={today} subtitle="Train" />
 
           {planned?.day.is_rest_day ? (
             <>
               <Card tone="raised">
                 <Row gap={spacing.lg} align="center">
-                  <Icon name="moon" size={28} color={palette.info} />
+                  <View style={styles.restIcon}>
+                    <Icon name="moon" size={control.iconLg} color={palette.info} filled />
+                  </View>
                   <View style={styles.flex}>
                     <AppText variant="h3">Rest day</AppText>
                     <AppText variant="small" tone="muted">
@@ -300,64 +338,100 @@ export default function TrainTab() {
             </>
           ) : planned && planned.exercises.length > 0 ? (
             <>
-              <Card tone="default">
-                <Row gap={spacing.xs} wrap>
-                  {planned.day.muscle_groups.map((group) => (
-                    <Chip
-                      key={group}
-                      label={muscleGroupLabel(group)}
-                      size="sm"
-                      selected
-                      color={muscleGroupColor(group)}
+              {/* Pre-session: the plan presented as something to walk into. */}
+              <Card tone="default" hero padded={false} style={styles.readyCard}>
+                <AthleteImage muscleGroups={groups} height={READY_IMAGE_HEIGHT} />
+
+                <View style={[styles.readyTop, { height: READY_IMAGE_HEIGHT }]}>
+                  <AppText variant="overline" tone="accent" uppercase>
+                    Ready to train
+                  </AppText>
+                  <View>
+                    <AppText variant="h1" numberOfLines={2} style={styles.readyTitle}>
+                      {focusTitle(groups.map(muscleGroupLabel)) ?? 'Training day'}
+                    </AppText>
+                    <Row gap={spacing.xs} wrap style={styles.readyChips}>
+                      {groups.map((group) => (
+                        <Chip
+                          key={group}
+                          label={muscleGroupLabel(group)}
+                          size="sm"
+                          selected
+                          color={muscleGroupColor(group)}
+                        />
+                      ))}
+                    </Row>
+                  </View>
+                </View>
+
+                <View style={styles.readyBody}>
+                  <Row gap={spacing.md} align="center">
+                    <HeroMetric
+                      icon={<Icon name="clock" size={control.iconSm} color={palette.textFaint} />}
+                      value={formatDuration(estimate.durationSeconds)}
+                      label="Est. time"
                     />
-                  ))}
-                </Row>
-                <AppText variant="h2" style={styles.gapTop}>
-                  {planned.exercises.length} {pluralize(planned.exercises.length, 'exercise')} ready
-                </AppText>
-                <AppText variant="small" tone="muted" style={styles.gapTop}>
-                  {planned.exercises.map((entry) => entry.exercise_name_snapshot).join(' · ')}
-                </AppText>
-                <Button
-                  label="Start workout"
-                  onPress={handleStart}
-                  loading={starting}
-                  fullWidth
-                  style={styles.gapTopLarge}
-                  icon={<Icon name="play" size={15} color={palette.onAccent} filled />}
-                />
+                    <HeroMetric
+                      icon={<Icon name="dumbbell" size={control.iconSm} color={palette.textFaint} />}
+                      value={String(estimate.exerciseCount)}
+                      label={pluralize(estimate.exerciseCount, 'Exercise')}
+                    />
+                    <HeroMetric
+                      icon={<Icon name="target" size={control.iconSm} color={palette.textFaint} />}
+                      value={String(estimate.setCount)}
+                      label="Sets"
+                    />
+                  </Row>
+
+                  <AppText variant="small" tone="muted" style={styles.readyList} numberOfLines={3}>
+                    {planned.exercises.map((entry) => entry.exercise_name_snapshot).join(' · ')}
+                  </AppText>
+
+                  <Button
+                    label="Start workout"
+                    onPress={handleStart}
+                    loading={starting}
+                    fullWidth
+                    size="lg"
+                    style={styles.gapTopLarge}
+                    icon={<Icon name="play" size={14} color={palette.onAccent} filled />}
+                  />
+                </View>
               </Card>
 
               <Gap size={spacing.lg} />
               <Row gap={spacing.md}>
                 <StatTile
-                  label="Planned sets"
-                  value={String(
-                    planned.exercises.reduce((sum, entry) => sum + entry.target_sets, 0),
-                  )}
-                  detail="across all exercises"
+                  label="Recovery"
+                  value={data?.recovery ? String(data.recovery.score) : '—'}
+                  detail={data?.recovery.reasons[0] ?? 'No training recorded yet.'}
                   size="sm"
+                  icon={<Icon name="heart" size={control.iconSm} color={palette.textFaint} />}
                 />
                 <StatTile
                   label="Sleep"
                   value={
                     data?.sleepMinutes != null
                       ? formatHoursMinutes(data.sleepMinutes)
-                      : 'Not recorded'
+                      : '—'
                   }
                   detail={data?.sleepMinutes != null ? 'Recorded today' : 'Asked before your first set'}
                   size="sm"
+                  icon={<Icon name="moon" size={control.iconSm} color={palette.textFaint} />}
                 />
               </Row>
             </>
           ) : (
-            <>
+            // Centred in the space under the header rather than stacked at
+            // the top: this branch is short, and pinned up there it left
+            // roughly 290dp of blank screen below it.
+            <View style={styles.emptyBody}>
               <EmptyState
                 title="Nothing planned for today"
                 message="Plan today in a few taps, or start an unplanned session and add exercises as you go."
                 actionLabel="Plan today"
                 onAction={() => router.push(`/plan/${today}`)}
-                icon={<Icon name="calendar" size={26} color={palette.textFaint} />}
+                icon={<Icon name="calendar" size={control.iconLg} color={palette.textFaint} />}
               />
               <Gap size={spacing.md} />
               <Button
@@ -367,7 +441,7 @@ export default function TrainTab() {
                 loading={starting}
                 fullWidth
               />
-            </>
+            </View>
           )}
         </ScreenScroll>
 
@@ -391,60 +465,69 @@ export default function TrainTab() {
   return (
     <Screen withTabBar glow>
       <ScreenScroll withTabBar>
-        <Header date={today} subtitle={completed ? 'Workout complete' : 'In progress'} />
+        <Header date={today} subtitle={completed ? 'Workout complete' : 'In progress'} live={!completed} />
 
-        {/* --- Live summary ---------------------------------- */}
-        <Card tone={completed ? 'accent' : 'default'}>
-          <Row justify="space-between" align="center">
-            <View style={styles.flex}>
-              <AppText variant="overline" tone={completed ? 'accent' : 'muted'} uppercase>
-                {completed ? 'Completed' : 'Session running'}
-              </AppText>
-              <AppText variant="statLarge" numeric>
-                {totals?.setCount ?? 0}
-                <AppText variant="body" tone="muted">
-                  {' '}
-                  {pluralize(totals?.setCount ?? 0, 'set')}
+        {/* --- Live console --------------------------------- */}
+        <Card tone={completed ? 'accent' : 'default'} padded={false} style={styles.console}>
+          <View style={styles.consoleTop}>
+            <Row justify="space-between" align="center" gap={spacing.lg}>
+              <View style={styles.flex}>
+                <Row gap={spacing.sm} align="center">
+                  {!completed && <LiveDot />}
+                  <AppText variant="overline" tone={completed ? 'accent' : 'muted'} uppercase>
+                    {completed ? 'Completed' : 'Session running'}
+                  </AppText>
+                </Row>
+                <Row gap={spacing.sm} align="baseline" style={styles.gapTop}>
+                  <AppText variant="readout" numeric>
+                    {totals?.setCount ?? 0}
+                  </AppText>
+                  <AppText variant="body" tone="muted">
+                    {pluralize(totals?.setCount ?? 0, 'set')}
+                  </AppText>
+                </Row>
+                <AppText variant="small" tone="muted" numeric>
+                  {formatVolume(totals?.volumeKg ?? 0, unit)} · {totals?.totalReps ?? 0} reps
                 </AppText>
-              </AppText>
-              <AppText variant="small" tone="muted">
-                {formatVolume(totals?.volumeKg ?? 0, unit)} · {totals?.totalReps ?? 0} reps
-              </AppText>
-            </View>
+              </View>
+
+              {plannedSets > 0 && (
+                <ProgressRing
+                  progress={progress}
+                  label={`${Math.min(100, Math.round(progress * 100))}%`}
+                  sublabel="of plan"
+                  size={84}
+                />
+              )}
+            </Row>
 
             {plannedSets > 0 && (
-              <ProgressRing
-                progress={progress}
-                label={`${Math.min(100, Math.round(progress * 100))}%`}
-                sublabel="of plan"
-                size={78}
-              />
+              <ProgressBar progress={progress} style={styles.consoleBar} />
             )}
+          </View>
+
+          <Divider />
+
+          {/* Secondary numbers sit in a recessed strip: present when looked
+              for, never competing with the set count. */}
+          <Row gap={spacing.md} align="center" style={styles.consoleStrip}>
+            <HeroMetric
+              icon={<Icon name="clock" size={control.iconSm} color={palette.textFaint} />}
+              value={formatDuration(totals?.durationSeconds ?? 0)}
+              label="Elapsed"
+            />
+            <HeroMetric
+              icon={<Icon name="flame" size={control.iconSm} color={palette.textFaint} filled />}
+              value={formatCalories(totals?.strengthCalories ?? 0)}
+              label="Energy"
+            />
+            <HeroMetric
+              icon={<Icon name="pause" size={control.iconSm} color={palette.textFaint} />}
+              value={formatDuration(totals?.totalRestSeconds ?? 0)}
+              label="Rest"
+            />
           </Row>
         </Card>
-
-        <Gap size={spacing.md} />
-
-        <Row gap={spacing.md}>
-          <StatTile
-            label="Duration"
-            value={formatDuration(totals?.durationSeconds ?? 0)}
-            detail="since you started"
-            size="sm"
-          />
-          <StatTile
-            label="Energy"
-            value={formatCalories(totals?.strengthCalories ?? 0)}
-            detail="from logged sets"
-            size="sm"
-          />
-          <StatTile
-            label="Rest"
-            value={formatDuration(totals?.totalRestSeconds ?? 0)}
-            detail="measured"
-            size="sm"
-          />
-        </Row>
 
         {data?.sleepDue && !completed && (
           <>
@@ -452,21 +535,21 @@ export default function TrainTab() {
             <PressableCard onPress={() => setSleepOpen(true)} accessibilityLabel="Record sleep">
               <Card tone="raised">
                 <Row gap={spacing.md} align="center">
-                  <Icon name="moon" size={20} color={palette.info} />
+                  <Icon name="moon" size={control.iconMd} color={palette.info} filled />
                   <View style={styles.flex}>
                     <AppText variant="bodyStrong">Add last night&apos;s sleep</AppText>
                     <AppText variant="caption" tone="faint">
                       Two taps. It gives the AI review recovery context.
                     </AppText>
                   </View>
-                  <Icon name="chevronRight" size={18} color={palette.textFaint} />
+                  <Icon name="chevronRight" size={control.iconSm} color={palette.textFaint} />
                 </Row>
               </Card>
             </PressableCard>
           </>
         )}
 
-        <Gap size={spacing.xl} />
+        <Gap size={spacing.xxl} />
 
         {/* --- Exercises ------------------------------------- */}
         <SectionHeader
@@ -479,7 +562,7 @@ export default function TrainTab() {
                 onPress={() => setPickerOpen(true)}
                 tone="accent"
                 size={36}
-                icon={<Icon name="plus" size={16} color={palette.accent} />}
+                icon={<Icon name="plus" size={control.iconSm} color={palette.accent} />}
               />
             )
           }
@@ -491,7 +574,7 @@ export default function TrainTab() {
             message="Add the exercises you are doing and start logging sets."
             actionLabel="Add an exercise"
             onAction={() => setPickerOpen(true)}
-            icon={<Icon name="dumbbell" size={24} color={palette.textFaint} />}
+            icon={<Icon name="dumbbell" size={control.iconLg} color={palette.textFaint} />}
           />
         ) : (
           <View style={styles.list}>
@@ -509,7 +592,7 @@ export default function TrainTab() {
           </View>
         )}
 
-        <Gap size={spacing.xl} />
+        <Gap size={spacing.xxl} />
 
         {/* --- Cardio --------------------------------------- */}
         <SectionHeader title="Cardio" subtitle="Optional, every day" />
@@ -521,12 +604,12 @@ export default function TrainTab() {
             <Row justify="space-between" align="center">
               <Row gap={spacing.md} align="center" style={styles.flex}>
                 <View style={styles.cardioIcon}>
-                  <Icon name="activity" size={20} color={palette.accent} />
+                  <Icon name="activity" size={control.iconMd} color={palette.accent} />
                 </View>
                 <View style={styles.flex}>
                   {data?.cardio ? (
                     <>
-                      <AppText variant="bodyStrong">
+                      <AppText variant="bodyStrong" numeric>
                         {formatHoursMinutes(data.cardio.durationSeconds / 60)}
                         {data.cardio.distanceKm > 0 ? ` · ${data.cardio.distanceKm} km` : ''}
                       </AppText>
@@ -544,7 +627,7 @@ export default function TrainTab() {
                   )}
                 </View>
               </Row>
-              <Icon name="chevronRight" size={18} color={palette.textFaint} />
+              <Icon name="chevronRight" size={control.iconSm} color={palette.textFaint} />
             </Row>
           </Card>
         </PressableCard>
@@ -557,6 +640,7 @@ export default function TrainTab() {
             label="View workout summary"
             onPress={() => router.push(`/workout/summary?session=${session.id}`)}
             fullWidth
+            size="lg"
           />
         ) : (
           <>
@@ -566,8 +650,9 @@ export default function TrainTab() {
               loading={finishing}
               fullWidth
               size="lg"
+              icon={<Icon name="check" size={15} color={palette.onAccent} strokeWidth={2.6} />}
             />
-            <AppText variant="caption" tone="faint" center style={styles.gapTop}>
+            <AppText variant="caption" tone="faint" center style={styles.finishNote}>
               You can finish with exercises left — every set you logged is kept.
             </AppText>
           </>
@@ -592,7 +677,7 @@ export default function TrainTab() {
           autoCorrect={false}
         />
         <View style={styles.list}>
-          {searchExercises(query).slice(0, 40).map((exercise) => (
+          {visibleCatalogue.map((exercise) => (
             <ExerciseCatalogueCard
               key={exercise.id}
               exercise={exercise}
@@ -600,6 +685,11 @@ export default function TrainTab() {
             />
           ))}
         </View>
+        {catalogueMatches.length > visibleCatalogue.length && (
+          <AppText variant="caption" tone="faint" center style={styles.pickerNote}>
+            {`Showing ${visibleCatalogue.length} of ${catalogueMatches.length} exercises. Search to narrow it down.`}
+          </AppText>
+        )}
       </Sheet>
 
       {sleepOpen && (
@@ -654,11 +744,28 @@ export default function TrainTab() {
   );
 }
 
-function Header({ date, subtitle }: { date: string; subtitle: string }) {
+/** Pulsing dot marking a session that is genuinely running right now. */
+function LiveDot() {
+  return (
+    <View style={styles.liveDotOuter}>
+      <View style={styles.liveDot} />
+    </View>
+  );
+}
+
+function Header({
+  date,
+  subtitle,
+  live = false,
+}: {
+  date: string;
+  subtitle: string;
+  live?: boolean;
+}) {
   return (
     <Row justify="space-between" align="center" style={styles.header}>
       <View style={styles.flex}>
-        <AppText variant="overline" tone="accent" uppercase>
+        <AppText variant="overline" tone={live ? 'accent' : 'muted'} uppercase>
           {subtitle}
         </AppText>
         <AppText variant="h2">{formatLongDate(date)}</AppText>
@@ -669,10 +776,54 @@ function Header({ date, subtitle }: { date: string; subtitle: string }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  grow: { flexGrow: 1 },
+  emptyBody: { flex: 1, justifyContent: 'center' },
   gapTop: { marginTop: spacing.xs },
   gapTopLarge: { marginTop: spacing.lg },
-  header: { paddingTop: spacing.md, marginBottom: spacing.lg },
+  header: { paddingTop: spacing.sm, marginBottom: spacing.lg },
   list: { gap: spacing.sm },
+
+  restIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: radius.pill,
+    backgroundColor: palette.infoSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  readyCard: { overflow: 'hidden' },
+  readyTop: { padding: spacing.lg, justifyContent: 'space-between' },
+  readyTitle: { maxWidth: '82%' },
+  readyChips: { marginTop: spacing.sm },
+  readyBody: {
+    padding: spacing.lg,
+    paddingTop: spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth * 2,
+    borderTopColor: palette.border,
+    backgroundColor: palette.surface,
+  },
+  readyList: { marginTop: spacing.md },
+
+  console: { overflow: 'hidden' },
+  consoleTop: { padding: spacing.lg },
+  consoleBar: { marginTop: spacing.lg },
+  consoleStrip: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    backgroundColor: palette.surfaceSunken,
+  },
+
+  liveDotOuter: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: palette.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: palette.accent },
+
   cardioIcon: {
     width: 40,
     height: 40,
@@ -681,4 +832,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+
+  finishNote: { marginTop: spacing.md },
+  pickerNote: { marginTop: spacing.md },
 });

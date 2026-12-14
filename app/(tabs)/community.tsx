@@ -122,7 +122,7 @@ export default function CommunityTab() {
             <AppText variant="overline" tone="accent" uppercase>
               Community
             </AppText>
-            <AppText variant="h2">Build in public</AppText>
+            <AppText variant="h1">Build in public</AppText>
           </View>
 
           <Card tone="default">
@@ -203,7 +203,7 @@ export default function CommunityTab() {
             <AppText variant="overline" tone="accent" uppercase>
               Community
             </AppText>
-            <AppText variant="h2">Build in public</AppText>
+            <AppText variant="h1">Build in public</AppText>
           </View>
           <IconButton
             label="New post"

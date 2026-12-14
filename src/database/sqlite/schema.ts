@@ -212,6 +212,10 @@ CREATE TABLE IF NOT EXISTS cardio_segments (
   environment TEXT NOT NULL CHECK (environment IN ('treadmill','outdoor')),
   duration_seconds INTEGER NOT NULL,
   distance_km REAL,
+  -- NOTE: the steps column is deliberately absent here and added by
+  -- MIGRATION_2. Migrations are append-only, so a column added later must
+  -- never also be written into an earlier migration CREATE TABLE: a fresh
+  -- database runs every migration in order and would try to add it twice.
   estimated_calories REAL NOT NULL DEFAULT 0,
   sort_order INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
@@ -313,10 +317,20 @@ CREATE TABLE IF NOT EXISTS app_meta (
 `;
 
 /**
+ * Adds automatic step capture to cardio segments.
+ *
+ * Nullable on purpose: null means "this segment predates step capture, or
+ * was entered by hand", which is different from a recorded zero.
+ */
+const MIGRATION_2 = `
+ALTER TABLE cardio_segments ADD COLUMN steps INTEGER;
+`;
+
+/**
  * Append-only migration list. The array index + 1 is the `user_version` the
  * migration brings the database to.
  */
-export const MIGRATIONS: string[] = [MIGRATION_1];
+export const MIGRATIONS: string[] = [MIGRATION_1, MIGRATION_2];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;
 

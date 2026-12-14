@@ -9,7 +9,7 @@
  */
 
 import type { AnatomyView, MuscleRegion } from '@/types';
-import { palette } from '@/constants/theme';
+import { anatomy, palette } from '@/constants/theme';
 import {
   BODY_CENTRE,
   BODY_PAIRED,
@@ -82,17 +82,17 @@ export function anatomySvg(options: {
   return `<svg width="${width}" height="${height}" viewBox="0 0 ${VIEW_BOX_WIDTH} ${VIEW_BOX_HEIGHT}" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="body-${uid}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#333A47"/>
-      <stop offset="0.55" stop-color="#262C37"/>
-      <stop offset="1" stop-color="#1A1F28"/>
+      <stop offset="0" stop-color="${anatomy.bodyHigh}"/>
+      <stop offset="0.55" stop-color="${anatomy.bodyMid}"/>
+      <stop offset="1" stop-color="${anatomy.bodyLow}"/>
     </linearGradient>
     <linearGradient id="primary-${uid}" x1="0" y1="0" x2="0.6" y2="1">
       <stop offset="0" stop-color="${palette.accent}"/>
-      <stop offset="1" stop-color="#8FCB1F"/>
+      <stop offset="1" stop-color="${anatomy.primaryDeep}"/>
     </linearGradient>
     <linearGradient id="secondary-${uid}" x1="0" y1="0" x2="0.6" y2="1">
       <stop offset="0" stop-color="${palette.gold}"/>
-      <stop offset="1" stop-color="#D2701F"/>
+      <stop offset="1" stop-color="${anatomy.secondaryDeep}"/>
     </linearGradient>
   </defs>
   ${groupMarkup(BODY_CENTRE, false, `url(#body-${uid})`)}

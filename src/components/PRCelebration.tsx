@@ -66,7 +66,9 @@ export function PRCelebration({
       120,
       withRepeat(
         withTiming(1, { duration: motion.celebrate, easing: Easing.inOut(Easing.quad) }),
-        -1,
+        // Three breaths, then it rests. An indefinite pulse behind a dialog the
+        // user has to dismiss turns a reward into a distraction.
+        3,
         true,
       ),
     );
@@ -208,7 +210,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.surface,
     borderRadius: radius.xl,
     borderWidth: StyleSheet.hairlineWidth * 3,
-    borderColor: 'rgba(255,154,60,0.45)',
+    borderColor: palette.goldBorder,
     padding: spacing.xl,
     alignItems: 'stretch',
     gap: spacing.xs,
@@ -221,7 +223,7 @@ const styles = StyleSheet.create({
     borderRadius: 36,
     backgroundColor: palette.goldSoft,
     borderWidth: StyleSheet.hairlineWidth * 3,
-    borderColor: 'rgba(255,154,60,0.5)',
+    borderColor: palette.goldBorder,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.sm,

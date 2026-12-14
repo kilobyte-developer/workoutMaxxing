@@ -38,7 +38,7 @@ If you ever need to double check your values:
 
 ## Step 2 — Create the database tables (SQL Editor)
 
-This project ships 4 migration files. You'll paste each one into the
+This project ships 5 migration files. You'll paste each one into the
 dashboard's SQL Editor and run it, in order. This is the one step order
 genuinely matters for — each file depends on tables or functions the previous
 one created.
@@ -58,6 +58,7 @@ Run these **in this exact order**:
 | 2 | `supabase/migrations/20260101000001_row_level_security.sql` | Row Level Security policies — every private table locked to its own owner |
 | 3 | `supabase/migrations/20260101000002_community_views.sql` | The 3 read-only views that power the public community feed |
 | 4 | `supabase/migrations/20260101000003_conflict_triggers.sql` | Triggers: workout logs can never be silently rewritten; edits use last-write-wins |
+| 5 | `supabase/migrations/20261213000000_cardio_segment_steps.sql` | Adds `steps` to `cardio_segments`, so automatically captured step counts sync instead of staying on the device |
 
 **Verify it worked.** Paste this into a new SQL Editor query and run it:
 
@@ -188,7 +189,7 @@ how to confirm it works once you have the app installed.
 
 ## Step 5 — Deploy the AI Edge Functions (dashboard editor)
 
-The app calls three server-side functions so the Gemini key never reaches the
+The app calls four server-side functions so the Gemini key never reaches the
 device. You already set the `GEMINI_API_KEY` secret — this step deploys the
 function *code* that uses it.
 
@@ -200,11 +201,12 @@ function *code* that uses it.
 > it needs into one paste-able file. You deploy the **bundle**, not the
 > modular source; functionally they're identical.
 
-Repeat these sub-steps **three times**, once per function:
+Repeat these sub-steps **four times**, once per function:
 
 | Function name (exact) | File to paste |
 |---|---|
 | `analyze-workout-plan` | `supabase/functions/analyze-workout-plan/dashboard-bundle.ts` |
+| `review-plan-day` | `supabase/functions/review-plan-day/dashboard-bundle.ts` |
 | `generate-weekly-report` | `supabase/functions/generate-weekly-report/dashboard-bundle.ts` |
 | `analyze-date-range` | `supabase/functions/analyze-date-range/dashboard-bundle.ts` |
 
@@ -221,8 +223,8 @@ Repeat these sub-steps **three times**, once per function:
 7. Click **Deploy** (or **Save and Deploy**).
 8. Wait for the status to show **Active** / green.
 
-After all three are deployed, open **Edge Functions** in the sidebar — you
-should see exactly three functions listed, each **Active**.
+After all four are deployed, open **Edge Functions** in the sidebar — you
+should see exactly four functions listed, each **Active**.
 
 ### Confirm the Gemini secret is visible to them
 
@@ -237,7 +239,7 @@ should see exactly three functions listed, each **Active**.
 
 ### Quick smoke test (optional but recommended)
 
-1. Open any one of the three functions in the dashboard.
+1. Open any one of the four functions in the dashboard.
 2. Click its **Invoke** / **Test** tab if present, or check the **Logs** tab
    after the app has called it once.
 3. A call with no `Authorization` header should return a `401` with
@@ -247,14 +249,14 @@ should see exactly three functions listed, each **Active**.
 ### Keeping the bundles in sync if you ever edit the functions
 
 If you (or I, in a future session) change anything under
-`supabase/functions/_shared/` or the three `index.ts` files, regenerate the
+`supabase/functions/_shared/` or any function's `index.ts`, regenerate the
 dashboard bundles before re-pasting them:
 
 ```bash
 npm run functions:bundle
 ```
 
-This rewrites all three `dashboard-bundle.ts` files from the current source.
+This rewrites every `dashboard-bundle.ts` file from the current source.
 You don't need to run this now — the bundles already in the repo match the
 current code.
 

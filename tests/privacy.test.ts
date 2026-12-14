@@ -517,7 +517,7 @@ describe('edge functions derive identity from the token', () => {
 
   it('authenticates every handler', () => {
     const handlers = functions.filter((file) => file.path.endsWith('index.ts'));
-    expect(handlers.length).toBe(3);
+    expect(handlers.length).toBe(4);
     for (const handler of handlers) {
       expect(handler.body).toContain('await authenticate(request)');
       expect(handler.body).toMatch(/if \(!auth\.ok\) return failure/);
@@ -542,11 +542,12 @@ describe('edge functions derive identity from the token', () => {
     const config = readFileSync(join(ROOT, 'supabase/config.toml'), 'utf8');
     for (const name of [
       'analyze-workout-plan',
+      'review-plan-day',
       'generate-weekly-report',
       'analyze-date-range',
     ]) {
       expect(config).toContain(`[functions.${name}]`);
     }
-    expect(config.match(/verify_jwt = true/g)).toHaveLength(3);
+    expect(config.match(/verify_jwt = true/g)).toHaveLength(4);
   });
 });

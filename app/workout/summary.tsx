@@ -12,7 +12,7 @@
 import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { palette, radius, spacing } from '@/constants/theme';
+import { control, palette, radius, spacing } from '@/constants/theme';
 import { AppText } from '@/components/Text';
 import { Button, IconButton } from '@/components/Button';
 import { Card, Divider, Gap, Row, Screen, ScreenScroll } from '@/components/Surface';
@@ -112,7 +112,7 @@ export default function WorkoutSummary() {
           label="Back"
           onPress={() => router.back()}
           size={40}
-          icon={<Icon name="chevronLeft" size={18} color={palette.text} />}
+          icon={<Icon name="chevronLeft" size={control.iconSm} color={palette.text} />}
         />
         <View style={styles.flex}>
           <AppText variant="overline" tone={incomplete ? 'warning' : 'accent'} uppercase>
@@ -124,23 +124,31 @@ export default function WorkoutSummary() {
 
       <ScreenScroll>
         {/* --- Headline ------------------------------------- */}
-        <Card tone={prs.length > 0 ? 'gold' : 'accent'}>
-          <Row justify="space-between" align="flex-start">
+        <Card tone={prs.length > 0 ? 'gold' : 'accent'} hero>
+          <Row justify="space-between" align="flex-start" gap={spacing.md}>
             <View style={styles.flex}>
-              <AppText variant="overline" tone="muted" uppercase>
+              <AppText
+                variant="overline"
+                tone={prs.length > 0 ? 'gold' : 'accent'}
+                uppercase
+              >
                 Total volume
               </AppText>
-              <AppText variant="display" numeric>
-                {trimNumber(totals.volumeKg, 0)}
-              </AppText>
-              <AppText variant="small" tone="muted">
-                {unit} lifted · {totals.setCount} {pluralize(totals.setCount, 'set')} ·{' '}
-                {totals.totalReps} reps
+              <Row gap={spacing.sm} align="baseline">
+                <AppText variant="display" numeric>
+                  {trimNumber(totals.volumeKg, 0)}
+                </AppText>
+                <AppText variant="h3" tone="muted">
+                  {unit}
+                </AppText>
+              </Row>
+              <AppText variant="small" tone="muted" numeric>
+                {totals.setCount} {pluralize(totals.setCount, 'set')} · {totals.totalReps} reps
               </AppText>
             </View>
             {prs.length > 0 && (
               <View style={styles.trophy}>
-                <Icon name="trophy" size={24} color={palette.gold} />
+                <Icon name="trophy" size={control.iconLg} color={palette.gold} />
               </View>
             )}
           </Row>
@@ -273,7 +281,7 @@ export default function WorkoutSummary() {
                   {formatDistance(cardio.distanceKm)} · {formatCalories(cardio.calories)}
                 </AppText>
               </View>
-              <Icon name="activity" size={22} color={palette.accent} />
+              <Icon name="activity" size={control.iconMd} color={palette.accent} />
             </Row>
             <Gap size={spacing.md} />
             {(['walking', 'jogging', 'running'] as const)
@@ -320,7 +328,7 @@ export default function WorkoutSummary() {
               }
               variant="secondary"
               fullWidth
-              icon={<Icon name="share" size={15} color={palette.text} />}
+              icon={<Icon name="share" size={14} color={palette.text} />}
             />
             <AppText variant="caption" tone="faint" center style={styles.gapTop}>
               You choose what to write. Nothing is posted automatically.
@@ -358,7 +366,9 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: radius.pill,
-    backgroundColor: 'rgba(255,154,60,0.18)',
+    backgroundColor: palette.goldSoft,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderColor: palette.goldBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },

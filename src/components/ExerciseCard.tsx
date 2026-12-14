@@ -8,16 +8,22 @@
  * `SessionExerciseCard` is the in-workout card: same visual language, but the
  * supporting text becomes live performance data — previous session, all-time
  * best, planned sets and progress.
+ *
+ * Both share one geometry so a list of either reads as a single column: the
+ * illustration frame on the left at a fixed aspect ratio, the body on the
+ * right, and the card's state carried by its tone rather than by moving things
+ * around.
  */
 
 import { StyleSheet, View } from 'react-native';
 import type { Exercise, ExerciseHistoryEntry } from '@/types';
-import { palette, radius, spacing } from '@/constants/theme';
+import { control, palette, radius, spacing } from '@/constants/theme';
 import { AppText } from './Text';
 import { Card, Row } from './Surface';
 import { PressableCard } from './Button';
-import { Badge, DetailRow } from './Feedback';
+import { Badge, DetailRow, ProgressBar } from './Feedback';
 import { Chip } from './Inputs';
+import { Icon } from './Icon';
 import { ExerciseIllustration } from './ExerciseIllustration';
 import { CATEGORY_LABELS, EQUIPMENT_LABELS, muscleGroupColor, regionLabel } from '@/constants/muscles';
 import { formatWeight, pluralize } from '@/utils/format';
@@ -38,7 +44,7 @@ export function ExerciseCatalogueCard({
   return (
     <PressableCard onPress={onPress} accessibilityLabel={exercise.name}>
       <Card tone={selected ? 'accent' : 'default'} style={styles.card}>
-        <Row gap={spacing.lg} align="flex-start">
+        <Row gap={spacing.md} align="flex-start">
           <ExerciseIllustration exercise={exercise} height={104} />
 
           <View style={styles.body}>
@@ -46,7 +52,11 @@ export function ExerciseCatalogueCard({
               <AppText variant="bodyStrong" style={styles.name} numberOfLines={2}>
                 {exercise.name}
               </AppText>
-              {selected && <Badge label="Added" tone="accent" />}
+              {selected && (
+                <View style={styles.check}>
+                  <Icon name="check" size={13} color={palette.onAccent} strokeWidth={2.8} />
+                </View>
+              )}
             </Row>
 
             <Row gap={spacing.xs} wrap style={styles.metaRow}>
@@ -114,27 +124,47 @@ export function SessionExerciseCard({
   onPress: () => void;
 }) {
   const done = targetSets != null && completedSets >= targetSets;
+  const progress = targetSets != null && targetSets > 0 ? completedSets / targetSets : 0;
 
   return (
     <PressableCard onPress={onPress} accessibilityLabel={`Open ${exercise.name}`}>
       <Card tone={done ? 'accent' : 'default'} style={styles.card}>
-        <Row gap={spacing.lg} align="flex-start">
-          <ExerciseIllustration exercise={exercise} height={96} />
+        <Row gap={spacing.md} align="flex-start">
+          <ExerciseIllustration exercise={exercise} height={96} faded={done} />
 
           <View style={styles.body}>
             <Row justify="space-between" align="flex-start" gap={spacing.sm}>
               <AppText variant="bodyStrong" style={styles.name} numberOfLines={2}>
                 {exercise.name}
               </AppText>
-              <Badge
-                label={
-                  targetSets != null
-                    ? `${completedSets}/${targetSets}`
-                    : `${completedSets} ${pluralize(completedSets, 'set')}`
-                }
-                tone={done ? 'accent' : completedSets > 0 ? 'info' : 'neutral'}
-              />
+              {done ? (
+                <View style={styles.check}>
+                  <Icon name="check" size={13} color={palette.onAccent} strokeWidth={2.8} />
+                </View>
+              ) : (
+                <Icon name="chevronRight" size={control.iconSm} color={palette.textFaint} />
+              )}
             </Row>
+
+            {/* Set progress reads as a number first, bar second — the number is
+                what gets checked mid-set, from arm's length. */}
+            <Row gap={spacing.sm} align="center" style={styles.metaRow}>
+              <AppText variant="statSmall" tone={done ? 'accent' : 'default'} numeric>
+                {targetSets != null ? `${completedSets}/${targetSets}` : String(completedSets)}
+              </AppText>
+              <AppText variant="caption" tone="faint" uppercase>
+                {pluralize(targetSets ?? completedSets, 'set')}
+              </AppText>
+            </Row>
+
+            {targetSets != null && (
+              <ProgressBar
+                progress={progress}
+                height={4}
+                color={done ? palette.accent : palette.accentPressed}
+                style={styles.progress}
+              />
+            )}
 
             <Row gap={spacing.xs} wrap style={styles.metaRow}>
               {exercise.muscleGroups.map((group) => (
@@ -157,7 +187,7 @@ export function SessionExerciseCard({
                 <AppText variant="caption" tone="faint" uppercase>
                   Last session
                 </AppText>
-                <AppText variant="caption" tone="muted" numberOfLines={2}>
+                <AppText variant="caption" tone="muted" numberOfLines={2} numeric>
                   {lastSession.sets
                     .map((set) => `${set.weightKg}kg × ${set.reps}`)
                     .join('  ·  ')}
@@ -180,10 +210,19 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xs, minWidth: 0 },
   name: { flex: 1 },
   metaRow: { marginTop: 2 },
+  progress: { marginTop: spacing.xs, marginBottom: spacing.xs },
   description: { marginTop: 2 },
   legend: { marginTop: spacing.xs, gap: 3 },
   legendText: { flex: 1 },
   dot: { width: 6, height: 6, borderRadius: 3 },
+  check: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: palette.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   previous: {
     marginTop: spacing.xs,
     paddingTop: spacing.xs,

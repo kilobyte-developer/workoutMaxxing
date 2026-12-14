@@ -23,6 +23,10 @@ Gemini.
 - **AI plan review.** Gemini compares a planned week against your recorded
   history and proposes changes you accept or reject one at a time. It never
   edits your plan on its own.
+- **AI day check.** Finish adding exercises to a day and ask whether it is the
+  right amount of work. The answer leads with a verdict — train it, cut it
+  back, add to it, or move it — against how recovered each muscle group is and
+  what the rest of the week already asks for.
 - **Reports.** Any week or arbitrary date range, exported as an LLM-friendly
   Markdown context document and as a designed PDF.
 - **Community.** Opt-in, off by default, with body measurements behind a second
@@ -302,6 +306,7 @@ in this project.
 
 ```bash
 supabase functions deploy analyze-workout-plan
+supabase functions deploy review-plan-day
 supabase functions deploy generate-weekly-report
 supabase functions deploy analyze-date-range
 ```
@@ -455,8 +460,8 @@ workoutmaxxing/
 ├── app/                      Expo Router routes (screens only)
 │   ├── (auth)/sign-in.tsx
 │   ├── (tabs)/               Home · Plan · Train · Progress · Community
-│   ├── plan/[date].tsx       Day planner
-│   ├── plan/review.tsx       AI plan review
+│   ├── plan/[date].tsx       Day planner, with the AI day check
+│   ├── plan/review.tsx       AI review of a whole week
 │   ├── workout/              Set logging, cardio, summary
 │   ├── reports/              Report generator and exports
 │   ├── community/            Composer, post detail, public profile
@@ -480,7 +485,7 @@ workoutmaxxing/
 │
 ├── supabase/
 │   ├── migrations/           Version-controlled SQL
-│   ├── functions/            Three Deno Edge Functions + shared modules
+│   ├── functions/            Four Deno Edge Functions + shared modules
 │   └── config.toml
 │
 ├── tests/                    201 tests across 10 suites

@@ -30,6 +30,7 @@ const segment = (
   environment,
   duration_seconds: Math.round(minutes * 60),
   distance_km: distanceKm,
+  steps: null,
 });
 
 describe('segment totals', () => {

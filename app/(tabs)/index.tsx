@@ -4,32 +4,49 @@
  * Shows what the user actually recorded. Every tile has either a real value or
  * an explicit empty state — nothing is filled with sample data, and a value
  * that was never measured says "Not recorded" rather than showing a zero.
+ *
+ * ### Hierarchy
+ *
+ * Today's workout is the hero in **every** state — planned, running, finished,
+ * rest day, or not planned at all. It is the one thing the screen is for, so it
+ * keeps the same position and the same visual weight rather than being
+ * displaced by whatever else happens to need attention. Supporting information
+ * (sync, the weekly check-in prompt, body stats, trends, records) sits below it
+ * in descending order of how often it is acted on.
+ *
+ * The sync indicator is a pill in the header rather than the full-width card it
+ * used to be: it still reports every state and still syncs on tap, but it no
+ * longer costs the hero its position.
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
-import { palette, radius, spacing } from '@/constants/theme';
+import type { MuscleGroup, PlanDayDetail } from '@/types';
+import { control, palette, radius, spacing } from '@/constants/theme';
 import { AppText } from '@/components/Text';
 import { Button, IconButton, PressableCard } from '@/components/Button';
-import { Card, Gap, Row, Screen, ScreenScroll } from '@/components/Surface';
+import { Card, Gap, Row, Screen, ScreenScroll, SCREEN_GUTTER } from '@/components/Surface';
 import {
   DetailRow,
   EmptyState,
+  HeroMetric,
   Loading,
-  ProgressRing,
+  ProgressBar,
   RecoveryBadge,
   SectionHeader,
   StatTile,
-  SyncBadge,
 } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
+import { BrandMark, Wordmark } from '@/components/Brand';
+import { AthleteImage } from '@/components/AthleteImage';
 import { LineChart } from '@/components/charts/Charts';
 import { Chip } from '@/components/Inputs';
 import { CheckinSheet } from '@/features/checkin/CheckinSheet';
 import { SleepCheckinSheet } from '@/features/sleep/SleepCheckinSheet';
 import { shouldAskCheckin } from '@/features/prompts/prompts';
+import { estimatePlannedSession, focusTitle } from '@/features/planner/estimate';
 import { useAuth } from '@/providers/AuthProvider';
 import { useSync } from '@/providers/SyncProvider';
 import { useAsyncData } from '@/hooks/useAsyncData';
@@ -47,6 +64,7 @@ import {
 } from '@/utils/date';
 import {
   formatDelta,
+  formatDuration,
   formatHoursMinutes,
   formatPercent,
   formatVolume,
@@ -57,10 +75,19 @@ import {
 import { prKindLabel, prValueUnit } from '@/utils/pr';
 import { describeStatus } from '@/database/sync/syncEngine';
 
+/** Height of the hero's imagery band. */
+const HERO_IMAGE_HEIGHT = 190;
+
 export default function Home() {
   const router = useRouter();
   const { userId, profile, offlineGrace } = useAuth();
   const { status, syncNow } = useSync();
+  // The trend chart used to be pinned at 300dp, which left it narrower than
+  // its card on this screen and wrong on every other screen width. Derived
+  // from the window instead: page gutters either side, then the chart card's
+  // own horizontal padding.
+  const { width: windowWidth } = useWindowDimensions();
+  const chartWidth = windowWidth - SCREEN_GUTTER * 2 - spacing.sm * 2;
 
   const [checkinOpen, setCheckinOpen] = useState(false);
   const [sleepOpen, setSleepOpen] = useState(false);
@@ -118,6 +145,7 @@ export default function Home() {
   const plannedSets = data?.todayProgress.plannedSets ?? 0;
   const completedSets = data?.todayProgress.completedSets ?? 0;
   const progress = plannedSets > 0 ? completedSets / plannedSets : 0;
+  const firstName = profile?.display_name?.split(' ')[0] ?? null;
 
   return (
     <Screen withTabBar glow withTopInset>
@@ -133,17 +161,25 @@ export default function Home() {
           />
         }
       >
-        {/* --- Header --------------------------------------------- */}
-        <Row justify="space-between" align="center" style={styles.header}>
-          <View style={styles.headerText}>
-            <AppText variant="small" tone="muted">
-              {greetingForHour(now.getHours())}
-              {profile?.display_name ? `, ${profile.display_name.split(' ')[0]}` : ''}
-            </AppText>
-            <AppText variant="h2">{formatLongDate(today)}</AppText>
-          </View>
+        {/* --- Top navigation ------------------------------------- */}
+        <Row justify="space-between" align="center" style={styles.topNav}>
+          <Row gap={spacing.sm} align="center">
+            <BrandMark size={22} />
+            <Wordmark size="sm" />
+          </Row>
 
-          <PressableCard onPress={() => router.push('/profile')} accessibilityLabel="Profile and settings">
+          <Row gap={spacing.sm} align="center">
+            <IconButton
+              label="Reminders and settings"
+              onPress={() => router.push('/profile')}
+              size={38}
+              icon={<Icon name="bell" size={control.iconSm} color={palette.textMuted} />}
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Profile and settings"
+              onPress={() => router.push('/profile')}
+            >
               {profile?.avatar_url ? (
                 <Image
                   source={{ uri: profile.avatar_url }}
@@ -154,211 +190,164 @@ export default function Home() {
                 />
               ) : (
                 <View style={[styles.avatar, styles.avatarFallback]}>
-                  <Icon name="user" size={20} color={palette.accent} />
+                  <Icon name="user" size={control.iconMd} color={palette.accent} />
                 </View>
-            )}
-          </PressableCard>
+              )}
+            </Pressable>
+          </Row>
         </Row>
 
-        {/* --- Sync state ----------------------------------------- */}
-        <PressableCard onPress={handleRefresh} accessibilityLabel="Synchronisation status, tap to sync">
-          <Card tone={status.kind === 'failed' ? 'danger' : 'raised'} style={styles.syncCard}>
-            <Row justify="space-between" align="center">
-              <Row gap={spacing.md} align="center" style={styles.syncText}>
-                <Icon
-                  name={status.kind === 'synced' ? 'cloud' : status.kind === 'failed' ? 'alert' : 'sync'}
-                  size={18}
-                  color={status.kind === 'failed' ? palette.danger : palette.textMuted}
-                />
-                <View style={styles.syncCopy}>
-                  <AppText variant="small" tone={status.kind === 'failed' ? 'danger' : 'default'}>
-                    {describeStatus(status).label}
-                  </AppText>
-                  <AppText variant="caption" tone="faint" numberOfLines={2}>
-                    {offlineGrace
-                      ? 'Signed in on this device. Reconnect to sync and use AI.'
-                      : describeStatus(status).detail}
-                  </AppText>
-                </View>
-              </Row>
-              <SyncBadge status={status} />
-            </Row>
-          </Card>
-        </PressableCard>
+        {/* --- Welcome -------------------------------------------- */}
+        <View style={styles.welcome}>
+          <AppText variant="overline" tone="muted" uppercase>
+            {formatLongDate(today)}
+          </AppText>
+          <AppText variant="h1" style={styles.greeting}>
+            {greetingForHour(now.getHours())}
+            {firstName ? `,\n${firstName}` : ''}
+          </AppText>
+          <AppText variant="small" tone="muted" style={styles.greetingSub}>
+            {describeDay({
+              isRestDay: todayPlanned?.day.is_rest_day ?? false,
+              exerciseCount: todayPlanned?.exercises.length ?? 0,
+              completedSets,
+              plannedSets,
+              completed: data?.todaySession?.completion_status === 'completed',
+              started: data?.todaySession != null,
+            })}
+          </AppText>
 
-        <Gap size={spacing.lg} />
+          <SyncPill
+            label={describeStatus(status).label}
+            detail={
+              offlineGrace
+                ? 'Signed in on this device. Reconnect to sync and use AI.'
+                : describeStatus(status).detail
+            }
+            kind={status.kind}
+            onPress={handleRefresh}
+          />
+        </View>
+
+        {/* --- Today's workout: the hero -------------------------- */}
+        <TodayHero
+          plan={todayPlanned}
+          completedSets={completedSets}
+          plannedSets={plannedSets}
+          progress={progress}
+          started={data?.todaySession != null}
+          completed={data?.todaySession?.completion_status === 'completed'}
+          onStart={() => router.push('/(tabs)/train')}
+          onPlan={() => router.push(`/plan/${today}`)}
+        />
 
         {/* --- Check-in prompt ------------------------------------ */}
         {checkinDue && (
           <>
-            <Card tone="accent">
-              <Row gap={spacing.md} align="flex-start">
-                <Icon name="scale" size={22} color={palette.accent} />
-                <View style={styles.promptText}>
-                  <AppText variant="bodyStrong">Weekly check-in</AppText>
-                  <AppText variant="small" tone="muted" style={styles.promptBody}>
-                    Record this week&apos;s body weight so volume, calorie estimates
-                    and trends stay accurate.
-                  </AppText>
-                  <Button
-                    label="Record check-in"
-                    onPress={() => setCheckinOpen(true)}
-                    size="sm"
-                    style={styles.promptAction}
-                  />
-                </View>
-              </Row>
-            </Card>
             <Gap size={spacing.lg} />
+            <PressableCard
+              onPress={() => setCheckinOpen(true)}
+              accessibilityLabel="Record this week's check-in"
+            >
+              <Card tone="accent">
+                <Row gap={spacing.md} align="center">
+                  <View style={styles.promptIcon}>
+                    <Icon name="scale" size={control.iconMd} color={palette.accent} />
+                  </View>
+                  <View style={styles.flex}>
+                    <AppText variant="bodyStrong">Weekly check-in due</AppText>
+                    <AppText variant="caption" tone="muted">
+                      Record your body weight to keep volume and trends accurate.
+                    </AppText>
+                  </View>
+                  <Icon name="chevronRight" size={control.iconSm} color={palette.accent} />
+                </Row>
+              </Card>
+            </PressableCard>
           </>
         )}
 
-        {/* --- Today ---------------------------------------------- */}
-        <SectionHeader
-          title="Today"
-          subtitle={
-            todayPlanned?.day.is_rest_day
-              ? 'Planned rest day'
-              : todayPlanned && todayPlanned.exercises.length > 0
-                ? `${todayPlanned.exercises.length} ${pluralize(todayPlanned.exercises.length, 'exercise')} planned`
-                : 'Nothing planned yet'
-          }
-        />
+        <Gap size={spacing.xxl} />
 
-        {todayPlanned?.day.is_rest_day ? (
-          <Card tone="raised">
-            <Row gap={spacing.lg} align="center">
-              <Icon name="moon" size={26} color={palette.info} />
-              <View style={styles.restText}>
-                <AppText variant="bodyStrong">Rest day</AppText>
-                <AppText variant="small" tone="muted">
-                  Recovery is part of the plan. You can still log cardio or an
-                  unplanned session from Train.
-                </AppText>
-              </View>
-            </Row>
-          </Card>
-        ) : todayPlanned && todayPlanned.exercises.length > 0 ? (
-          <PressableCard onPress={() => router.push('/(tabs)/train')} accessibilityLabel="Open today's workout">
-            <Card tone="default">
-              <Row justify="space-between" align="center">
-                <View style={styles.todayText}>
-                  <Row gap={spacing.xs} wrap>
-                    {todayPlanned.day.muscle_groups.map((group) => (
-                      <Chip
-                        key={group}
-                        label={muscleGroupLabel(group)}
-                        size="sm"
-                        selected
-                        color={muscleGroupColor(group)}
-                      />
-                    ))}
-                  </Row>
-                  <AppText variant="h3" style={styles.todayTitle}>
-                    {todayPlanned.exercises
-                      .slice(0, 2)
-                      .map((entry) => entry.exercise_name_snapshot)
-                      .join(' · ')}
-                    {todayPlanned.exercises.length > 2
-                      ? ` +${todayPlanned.exercises.length - 2}`
-                      : ''}
-                  </AppText>
-                  <AppText variant="small" tone="muted">
-                    {completedSets} of {plannedSets} planned {pluralize(plannedSets, 'set')} logged
-                  </AppText>
-                </View>
+        {/* --- Quick statistics ----------------------------------- */}
+        <SectionHeader title="Right now" subtitle="Your latest recorded measurements" />
 
-                <ProgressRing
-                  progress={progress}
-                  label={`${Math.round(progress * 100)}%`}
-                  sublabel="done"
-                  size={78}
-                />
-              </Row>
-
-              <Button
-                label={
-                  data?.todaySession?.completion_status === 'completed'
-                    ? 'View workout summary'
-                    : completedSets > 0
-                      ? 'Continue workout'
-                      : 'Start workout'
-                }
-                onPress={() => router.push('/(tabs)/train')}
-                fullWidth
-                style={styles.todayAction}
-              />
-            </Card>
-          </PressableCard>
-        ) : (
-          <EmptyState
-            title="No workout planned for today"
-            message="Pick one or two muscle groups for today and choose your exercises. It takes about a minute."
-            actionLabel="Plan today"
-            onAction={() => router.push(`/plan/${today}`)}
-            icon={<Icon name="calendar" size={26} color={palette.textFaint} />}
-          />
-        )}
-
-        <Gap size={spacing.xl} />
-
-        {/* --- Body + recovery ------------------------------------ */}
-        <SectionHeader title="Right now" />
         <Row gap={spacing.md}>
           <StatTile
             label="Body weight"
-            value={data?.latestCheckin ? formatWeight(data.latestCheckin.weight_kg, unit) : 'Not recorded'}
+            value={data?.latestCheckin ? formatWeight(data.latestCheckin.weight_kg, unit) : '—'}
             detail={
               weightDelta != null
                 ? `${formatDelta(weightDelta, unit)} vs last week`
                 : data?.latestCheckin
                   ? `Week of ${formatDayMonth(data.latestCheckin.week_start_date)}`
-                  : 'Record it to track trends'
+                  : 'Not recorded yet'
             }
-            icon={<Icon name="scale" size={16} color={palette.textFaint} />}
+            trend={
+              weightDelta == null || weightDelta === 0
+                ? undefined
+                : weightDelta > 0
+                  ? 'up'
+                  : 'down'
+            }
+            icon={<Icon name="scale" size={control.iconSm} color={palette.textFaint} />}
           />
           <StatTile
             label="Body fat"
             value={
               data?.latestCheckin?.body_fat_percentage != null
                 ? formatPercent(data.latestCheckin.body_fat_percentage)
-                : 'Not recorded'
+                : '—'
             }
-            detail="Optional measurement"
-            icon={<Icon name="target" size={16} color={palette.textFaint} />}
+            detail={
+              data?.latestCheckin?.body_fat_percentage != null
+                ? 'From your last check-in'
+                : 'Optional measurement'
+            }
+            icon={<Icon name="target" size={control.iconSm} color={palette.textFaint} />}
           />
         </Row>
 
         <Gap size={spacing.md} />
 
-        <Row gap={spacing.md}>
-          <StatTile
-            label="Sleep last night"
-            value={
-              data?.todaySleepMinutes != null
-                ? formatHoursMinutes(data.todaySleepMinutes)
-                : 'Not recorded'
-            }
-            detail={data?.todaySleepMinutes != null ? 'Recorded today' : 'Tap to add'}
-            icon={<Icon name="moon" size={16} color={palette.textFaint} />}
-          />
-          <PressableCard onPress={() => setSleepOpen(true)} accessibilityLabel="Record sleep" style={styles.flex}>
-            <Card tone="raised" style={styles.recoveryCard}>
-              <Row justify="space-between" align="flex-start">
-                <AppText variant="overline" tone="muted" uppercase>
-                  Recovery
-                </AppText>
-                {data && <RecoveryBadge label={data.recovery.label} />}
-              </Row>
-              <AppText variant="stat">{data ? `${data.recovery.score}` : '—'}</AppText>
-              <AppText variant="caption" tone="faint" numberOfLines={2}>
-                {data?.recovery.reasons[0] ?? 'No training recorded yet.'}
-              </AppText>
-            </Card>
+        {/* `stretch`, not the default `center`: the recovery card runs two
+            lines of reason text and the sleep tile one, and centred children
+            would leave the pair with different top edges. */}
+        <Row gap={spacing.md} align="stretch">
+          <PressableCard
+            onPress={() => setSleepOpen(true)}
+            accessibilityLabel="Record sleep"
+            style={styles.flex}
+          >
+            <StatTile
+              label="Sleep"
+              value={
+                data?.todaySleepMinutes != null
+                  ? formatHoursMinutes(data.todaySleepMinutes)
+                  : '—'
+              }
+              detail={data?.todaySleepMinutes != null ? 'Recorded today' : 'Tap to add last night'}
+              icon={<Icon name="moon" size={control.iconSm} color={palette.textFaint} />}
+            />
           </PressableCard>
+
+          <Card tone="raised" style={[styles.flex, styles.recoveryCard]}>
+            <Row justify="space-between" align="center" gap={spacing.sm}>
+              <AppText variant="overline" tone="muted" uppercase>
+                Recovery
+              </AppText>
+              {data && <RecoveryBadge label={data.recovery.label} />}
+            </Row>
+            <AppText variant="stat" numeric>
+              {data ? `${data.recovery.score}` : '—'}
+            </AppText>
+            <AppText variant="caption" tone="faint" numberOfLines={2}>
+              {data?.recovery.reasons[0] ?? 'No training recorded yet.'}
+            </AppText>
+          </Card>
         </Row>
 
-        <Gap size={spacing.xl} />
+        <Gap size={spacing.xxl} />
 
         {/* --- This week ----------------------------------------- */}
         <SectionHeader
@@ -370,12 +359,12 @@ export default function Home() {
               onPress={() => router.push('/(tabs)/plan')}
               size={36}
               tone="transparent"
-              icon={<Icon name="chevronRight" size={18} color={palette.textMuted} />}
+              icon={<Icon name="chevronRight" size={control.iconSm} color={palette.textMuted} />}
             />
           }
         />
 
-        <Card tone="default" padded={false} style={styles.weekCard}>
+        <Card tone="sunken" padded={false} style={styles.weekCard}>
           <Row gap={0} style={styles.weekStrip}>
             {weekDates(currentWeekStart()).map((date) => {
               const day = data?.weekPlan?.days.find((entry) => entry.day.workout_date === date);
@@ -418,7 +407,8 @@ export default function Home() {
             label="Weekly volume"
             value={data && data.weeklyVolumeKg > 0 ? formatVolume(data.weeklyVolumeKg, unit) : '0'}
             detail="Load × reps, this week"
-            icon={<Icon name="dumbbell" size={16} color={palette.textFaint} />}
+            size="sm"
+            icon={<Icon name="dumbbell" size={control.iconSm} color={palette.textFaint} />}
           />
           <StatTile
             label="Weekly cardio"
@@ -428,15 +418,40 @@ export default function Home() {
                 : 'None yet'
             }
             detail="Across all segments"
-            icon={<Icon name="activity" size={16} color={palette.textFaint} />}
+            size="sm"
+            icon={<Icon name="activity" size={control.iconSm} color={palette.textFaint} />}
           />
         </Row>
 
-        <Gap size={spacing.xl} />
+        <Gap size={spacing.xxl} />
 
-        {/* --- Recent PR ----------------------------------------- */}
+        {/* --- Progress ------------------------------------------ */}
+        <SectionHeader title="Weight trend" subtitle="From your weekly check-ins" />
+        {weightPoints.length > 1 ? (
+          <Card tone="sunken" padded={false} style={styles.chartCard}>
+            <LineChart points={weightPoints} unit="" minSpan={2} width={chartWidth} height={168} />
+          </Card>
+        ) : (
+          <EmptyState
+            compact
+            title={weightPoints.length === 1 ? 'One check-in so far' : 'No check-ins yet'}
+            message={
+              weightPoints.length === 1
+                ? 'Record next week to see your first trend line.'
+                : 'Record your body weight to start the trend.'
+            }
+            actionLabel="Record check-in"
+            onAction={() => setCheckinOpen(true)}
+            icon={<Icon name="trending" size={control.iconLg} color={palette.textFaint} />}
+          />
+        )}
+
+        <Gap size={spacing.xxl} />
+
+        {/* --- Recent achievement -------------------------------- */}
         <SectionHeader
           title="Latest record"
+          overline={data?.recentPR ? 'Personal best' : undefined}
           action={
             data?.recentPR ? (
               <IconButton
@@ -444,7 +459,7 @@ export default function Home() {
                 onPress={() => router.push('/prs')}
                 size={36}
                 tone="transparent"
-                icon={<Icon name="chevronRight" size={18} color={palette.textMuted} />}
+                icon={<Icon name="chevronRight" size={control.iconSm} color={palette.textMuted} />}
               />
             ) : undefined
           }
@@ -453,10 +468,10 @@ export default function Home() {
         {data?.recentPR ? (
           <PressableCard onPress={() => router.push('/prs')} accessibilityLabel="Personal record history">
             <Card tone="gold">
-              <Row justify="space-between" align="center">
+              <Row justify="space-between" align="center" gap={spacing.md}>
                 <Row gap={spacing.md} align="center" style={styles.prText}>
                   <View style={styles.prIcon}>
-                    <Icon name="trophy" size={22} color={palette.gold} />
+                    <Icon name="trophy" size={control.iconMd} color={palette.gold} />
                   </View>
                   <View style={styles.flex}>
                     <AppText variant="bodyStrong" numberOfLines={1}>
@@ -489,40 +504,21 @@ export default function Home() {
             compact
             title="No records yet"
             message="Log your first sets and WorkoutMaxxing will start tracking your bests automatically."
-            icon={<Icon name="trophy" size={22} color={palette.textFaint} />}
+            icon={<Icon name="trophy" size={control.iconLg} color={palette.textFaint} />}
           />
         )}
 
-        <Gap size={spacing.xl} />
-
-        {/* --- Weight trend -------------------------------------- */}
-        <SectionHeader title="Weight trend" subtitle="From your weekly check-ins" />
-        {weightPoints.length > 1 ? (
-          <Card tone="default" padded={false} style={styles.chartCard}>
-            <LineChart points={weightPoints} unit="" minSpan={2} width={300} height={168} />
-          </Card>
-        ) : (
-          <EmptyState
-            compact
-            title={weightPoints.length === 1 ? 'One check-in so far' : 'No check-ins yet'}
-            message={
-              weightPoints.length === 1
-                ? 'Record next week to see your first trend line.'
-                : 'Record your body weight to start the trend.'
-            }
-            actionLabel="Record check-in"
-            onAction={() => setCheckinOpen(true)}
-            icon={<Icon name="trending" size={22} color={palette.textFaint} />}
-          />
-        )}
-
-        <Gap size={spacing.xl} />
+        <Gap size={spacing.xxl} />
 
         {/* --- Shortcuts ----------------------------------------- */}
-        <Row gap={spacing.md}>
+        {/* "Markdown + PDF exports" wraps to two lines and "Full PR history"
+            does not, so these two have to stretch to stay level. */}
+        <Row gap={spacing.md} align="stretch">
           <PressableCard onPress={() => router.push('/reports')} accessibilityLabel="Reports" style={styles.flex}>
             <Card tone="raised" style={styles.shortcut}>
-              <Icon name="file" size={20} color={palette.accent} />
+              <View style={styles.shortcutIcon}>
+                <Icon name="file" size={control.iconMd} color={palette.accent} />
+              </View>
               <AppText variant="bodyStrong">Reports</AppText>
               <AppText variant="caption" tone="faint">
                 Markdown + PDF exports
@@ -531,7 +527,9 @@ export default function Home() {
           </PressableCard>
           <PressableCard onPress={() => router.push('/prs')} accessibilityLabel="Records" style={styles.flex}>
             <Card tone="raised" style={styles.shortcut}>
-              <Icon name="trophy" size={20} color={palette.gold} />
+              <View style={[styles.shortcutIcon, styles.shortcutIconGold]}>
+                <Icon name="trophy" size={control.iconMd} color={palette.gold} />
+              </View>
               <AppText variant="bodyStrong">Records</AppText>
               <AppText variant="caption" tone="faint">
                 Full PR history
@@ -545,7 +543,7 @@ export default function Home() {
             <Gap size={spacing.lg} />
             <Card tone="raised">
               <Row gap={spacing.md} align="center">
-                <Icon name="cloud" size={18} color={palette.textMuted} />
+                <Icon name="cloud" size={control.iconSm} color={palette.textMuted} />
                 <AppText variant="caption" tone="muted" style={styles.flex}>
                   {status.pending} {pluralize(status.pending, 'change')} saved on this device.
                   They will upload automatically when you are back online.
@@ -580,28 +578,326 @@ export default function Home() {
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* Hero                                                                 */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Today's workout.
+ *
+ * One component for all five states the day can be in, because they are the
+ * same object at different points in its life and swapping layouts between them
+ * would make the screen feel like it jumped. The imagery, the title, the metric
+ * row and the action all change; the shape does not.
+ */
+function TodayHero({
+  plan,
+  completedSets,
+  plannedSets,
+  progress,
+  started,
+  completed,
+  onStart,
+  onPlan,
+}: {
+  plan: PlanDayDetail | null;
+  completedSets: number;
+  plannedSets: number;
+  progress: number;
+  started: boolean;
+  completed: boolean;
+  onStart: () => void;
+  onPlan: () => void;
+}) {
+  const groups: MuscleGroup[] = plan?.day.muscle_groups ?? [];
+  const isRestDay = plan?.day.is_rest_day ?? false;
+  const hasExercises = (plan?.exercises.length ?? 0) > 0;
+
+  // Derived from the same plan detail the dashboard already loaded, so the hero
+  // costs no extra query.
+  const estimate = estimatePlannedSession(plan);
+
+  const title = isRestDay
+    ? 'Rest day'
+    : hasExercises
+      ? (focusTitle(groups.map(muscleGroupLabel)) ?? 'Training day')
+      : 'Nothing planned';
+
+  const statusLabel = completed
+    ? 'Completed'
+    : started
+      ? 'In progress'
+      : isRestDay
+        ? 'Recovery'
+        : hasExercises
+          ? 'Ready'
+          : 'Unplanned';
+
+  return (
+    <Card tone="default" hero padded={false} style={styles.hero}>
+      <AthleteImage
+        muscleGroups={groups}
+        height={HERO_IMAGE_HEIGHT}
+        resting={isRestDay || completed}
+      />
+
+      <View style={[styles.heroTop, { height: HERO_IMAGE_HEIGHT }]}>
+        <Row justify="space-between" align="flex-start" gap={spacing.sm}>
+          <AppText variant="overline" tone="accent" uppercase>
+            Today
+          </AppText>
+          <View style={styles.heroStatus}>
+            <AppText variant="caption" tone="muted" uppercase>
+              {statusLabel}
+            </AppText>
+          </View>
+        </Row>
+
+        <View style={styles.heroTitleBlock}>
+          <AppText variant="h1" numberOfLines={2} style={styles.heroTitle}>
+            {title}
+          </AppText>
+          {groups.length > 0 && !isRestDay && (
+            <Row gap={spacing.xs} wrap style={styles.heroChips}>
+              {groups.map((group) => (
+                <Chip
+                  key={group}
+                  label={muscleGroupLabel(group)}
+                  size="sm"
+                  selected
+                  color={muscleGroupColor(group)}
+                />
+              ))}
+            </Row>
+          )}
+        </View>
+      </View>
+
+      <View style={styles.heroBody}>
+        {isRestDay ? (
+          <>
+            <Row gap={spacing.md} align="center">
+              <Icon name="moon" size={control.iconLg} color={palette.info} filled />
+              <AppText variant="small" tone="muted" style={styles.flex}>
+                Recovery is part of the plan. You can still log cardio or an
+                unplanned session from Train.
+              </AppText>
+            </Row>
+            <Button
+              label="Open Train"
+              onPress={onStart}
+              variant="secondary"
+              fullWidth
+              style={styles.heroAction}
+            />
+          </>
+        ) : hasExercises ? (
+          <>
+            <Row gap={spacing.md} align="center">
+              <HeroMetric
+                icon={<Icon name="clock" size={control.iconSm} color={palette.textFaint} />}
+                value={formatDuration(estimate.durationSeconds)}
+                label="Est. time"
+              />
+              <HeroMetric
+                icon={<Icon name="dumbbell" size={control.iconSm} color={palette.textFaint} />}
+                value={String(estimate.exerciseCount)}
+                label={pluralize(estimate.exerciseCount, 'Exercise')}
+              />
+              <HeroMetric
+                icon={<Icon name="target" size={control.iconSm} color={palette.textFaint} />}
+                value={started ? `${completedSets}/${plannedSets}` : String(plannedSets)}
+                label="Sets"
+                tone={started ? 'accent' : 'default'}
+              />
+            </Row>
+
+            {started && plannedSets > 0 && (
+              <ProgressBar progress={progress} style={styles.heroProgress} />
+            )}
+
+            <Button
+              label={
+                completed ? 'View workout summary' : started ? 'Continue workout' : 'Start workout'
+              }
+              onPress={onStart}
+              variant={completed ? 'secondary' : 'primary'}
+              size="lg"
+              fullWidth
+              style={styles.heroAction}
+              icon={
+                completed ? undefined : (
+                  <Icon name="play" size={14} color={palette.onAccent} filled />
+                )
+              }
+            />
+          </>
+        ) : (
+          <>
+            <AppText variant="small" tone="muted">
+              Pick one or two muscle groups for today and choose your exercises.
+              It takes about a minute.
+            </AppText>
+            <Button
+              label="Plan today"
+              onPress={onPlan}
+              fullWidth
+              size="lg"
+              style={styles.heroAction}
+              icon={<Icon name="calendar" size={14} color={palette.onAccent} />}
+            />
+          </>
+        )}
+      </View>
+    </Card>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Sync pill                                                            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Compact sync state. Reports the same five states the old full-width card
+ * did and still syncs on tap — it just does not take the hero's place to do it.
+ */
+function SyncPill({
+  label,
+  detail,
+  kind,
+  onPress,
+}: {
+  label: string;
+  detail: string;
+  kind: string;
+  onPress: () => void;
+}) {
+  const tone =
+    kind === 'failed'
+      ? palette.danger
+      : kind === 'synced'
+        ? palette.success
+        : kind === 'offline'
+          ? palette.textFaint
+          : palette.info;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label}. ${detail}. Tap to sync.`}
+      onPress={onPress}
+      style={styles.syncPill}
+      hitSlop={8}
+    >
+      <View style={[styles.syncDot, { backgroundColor: tone }]} />
+      <AppText variant="caption" tone="muted" numberOfLines={1} style={styles.flex}>
+        {label}
+      </AppText>
+      <Icon name="sync" size={12} color={palette.textFaint} />
+    </Pressable>
+  );
+}
+
+/**
+ * The one-line subtitle under the greeting.
+ *
+ * Every branch reports something the user actually did or planned — there is
+ * deliberately no generic motivational copy here, because a line that says the
+ * same thing every morning stops being read by the second day.
+ */
+function describeDay({
+  isRestDay,
+  exerciseCount,
+  completedSets,
+  plannedSets,
+  completed,
+  started,
+}: {
+  isRestDay: boolean;
+  exerciseCount: number;
+  completedSets: number;
+  plannedSets: number;
+  completed: boolean;
+  started: boolean;
+}): string {
+  if (completed) {
+    return `Session done — ${completedSets} ${pluralize(completedSets, 'set')} logged today.`;
+  }
+  if (started) {
+    return `${completedSets} of ${plannedSets} ${pluralize(plannedSets, 'set')} logged so far.`;
+  }
+  if (isRestDay) return 'Rest day. Recovery is part of the plan.';
+  if (exerciseCount > 0) {
+    return `${exerciseCount} ${pluralize(exerciseCount, 'exercise')} ready when you are.`;
+  }
+  return 'Nothing planned for today yet.';
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  header: { paddingTop: spacing.md, marginBottom: spacing.lg },
-  headerText: { flex: 1 },
-  avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: palette.surfaceHigh },
+
+  topNav: { paddingTop: spacing.sm, marginBottom: spacing.xl },
+  avatar: { width: 38, height: 38, borderRadius: 19, backgroundColor: palette.surfaceHigh },
   avatarFallback: {
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: StyleSheet.hairlineWidth * 2,
+    borderColor: palette.accentBorder,
+  },
+
+  welcome: { marginBottom: spacing.xl },
+  greeting: { marginTop: spacing.xs },
+  greetingSub: { marginTop: spacing.sm, maxWidth: 320 },
+  syncPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    alignSelf: 'flex-start',
+    marginTop: spacing.md,
+    paddingVertical: 5,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    backgroundColor: palette.surface,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderColor: palette.border,
+    maxWidth: '100%',
+  },
+  syncDot: { width: 6, height: 6, borderRadius: 3 },
+
+  hero: { overflow: 'hidden' },
+  heroTop: { padding: spacing.lg, justifyContent: 'space-between' },
+  heroStatus: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+    borderRadius: radius.pill,
+    backgroundColor: palette.surfaceSunken,
+    borderWidth: StyleSheet.hairlineWidth * 2,
     borderColor: palette.border,
   },
-  syncCard: { paddingVertical: spacing.md },
-  syncText: { flex: 1 },
-  syncCopy: { flex: 1 },
-  promptText: { flex: 1 },
-  promptBody: { marginTop: 2 },
-  promptAction: { marginTop: spacing.md, alignSelf: 'flex-start' },
-  restText: { flex: 1 },
-  todayText: { flex: 1, gap: spacing.xs },
-  todayTitle: { marginTop: spacing.xs },
-  todayAction: { marginTop: spacing.lg },
-  recoveryCard: { gap: spacing.xs },
+  heroTitleBlock: { gap: spacing.sm },
+  heroTitle: { maxWidth: '82%' },
+  heroChips: { marginTop: 2 },
+  heroBody: {
+    padding: spacing.lg,
+    paddingTop: spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth * 2,
+    borderTopColor: palette.border,
+    backgroundColor: palette.surface,
+  },
+  heroProgress: { marginTop: spacing.md },
+  heroAction: { marginTop: spacing.lg },
+
+  promptIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: radius.pill,
+    backgroundColor: palette.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  recoveryCard: { gap: spacing.xs, paddingVertical: spacing.md, paddingHorizontal: spacing.md },
+
   weekCard: { paddingVertical: spacing.md },
   weekStrip: { paddingHorizontal: spacing.xs },
   weekDay: { flex: 1 },
@@ -622,6 +918,7 @@ const styles = StyleSheet.create({
   },
   weekDotPlanned: { backgroundColor: palette.accent, borderColor: palette.accent },
   weekDotRest: { backgroundColor: palette.info, borderColor: palette.info },
+
   prText: { flex: 1 },
   prIcon: {
     width: 42,
@@ -632,6 +929,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   prValue: { alignItems: 'flex-end' },
+
   chartCard: { paddingVertical: spacing.lg, paddingHorizontal: spacing.sm, alignItems: 'center' },
-  shortcut: { gap: spacing.xs, alignItems: 'flex-start' },
+
+  // `flex` so the card fills a row whose children stretch, rather than
+  // collapsing to its own content height inside a taller pressable.
+  shortcut: { gap: spacing.xs, alignItems: 'flex-start', flex: 1 },
+  shortcutIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: radius.pill,
+    backgroundColor: palette.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.xs,
+  },
+  shortcutIconGold: { backgroundColor: palette.goldSoft },
 });

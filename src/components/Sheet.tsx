@@ -15,9 +15,10 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { motion, palette, radius, spacing } from '@/constants/theme';
+import { control, motion, palette, radius, spacing } from '@/constants/theme';
 import { AppText } from './Text';
 import { IconButton } from './Button';
+import { Icon } from './Icon';
 
 export interface SheetProps {
   visible: boolean;
@@ -107,13 +108,8 @@ export function Sheet({
               <IconButton
                 label="Close"
                 onPress={onClose}
-                tone="transparent"
                 size={36}
-                icon={
-                  <AppText variant="h3" tone="muted">
-                    ×
-                  </AppText>
-                }
+                icon={<Icon name="close" size={control.iconSm} color={palette.textMuted} />}
               />
             </View>
           )}
@@ -138,9 +134,9 @@ const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end' },
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: palette.scrim },
   panel: {
-    backgroundColor: palette.surface,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
+    backgroundColor: palette.surfaceHigh,
+    borderTopLeftRadius: radius.xxl,
+    borderTopRightRadius: radius.xxl,
     borderTopWidth: StyleSheet.hairlineWidth * 2,
     borderColor: palette.borderStrong,
     paddingHorizontal: spacing.lg,
@@ -167,5 +163,10 @@ const styles = StyleSheet.create({
   headerText: { flex: 1 },
   subtitle: { marginTop: 2 },
   content: { paddingBottom: spacing.lg, gap: spacing.lg },
-  footer: { paddingTop: spacing.md, gap: spacing.sm },
+  footer: {
+    paddingTop: spacing.md,
+    gap: spacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth * 2,
+    borderTopColor: palette.border,
+  },
 });

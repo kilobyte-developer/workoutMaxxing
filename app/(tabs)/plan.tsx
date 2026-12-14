@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { palette, radius, spacing } from '@/constants/theme';
+import { control, palette, radius, spacing } from '@/constants/theme';
 import { AppText } from '@/components/Text';
 import { Button, IconButton, PressableCard } from '@/components/Button';
 import { Card, Gap, Row, Screen, ScreenScroll } from '@/components/Surface';
@@ -117,7 +117,7 @@ export default function PlanTab() {
           <IconButton
             label="Previous week"
             onPress={() => setWeekStart(addDays(weekStart, -7))}
-            icon={<Icon name="chevronLeft" size={18} color={palette.textMuted} />}
+            icon={<Icon name="chevronLeft" size={control.iconSm} color={palette.textMuted} />}
             size={40}
           />
           <View style={styles.headerCentre}>
@@ -131,7 +131,7 @@ export default function PlanTab() {
           <IconButton
             label="Next week"
             onPress={() => setWeekStart(addDays(weekStart, 7))}
-            icon={<Icon name="chevronRight" size={18} color={palette.textMuted} />}
+            icon={<Icon name="chevronRight" size={control.iconSm} color={palette.textMuted} />}
             size={40}
           />
         </Row>
@@ -153,7 +153,7 @@ export default function PlanTab() {
           <>
             <Card tone="accent">
               <Row gap={spacing.md} align="flex-start">
-                <Icon name="scale" size={22} color={palette.accent} />
+                <Icon name="scale" size={control.iconMd} color={palette.accent} />
                 <View style={styles.flex}>
                   <AppText variant="bodyStrong">Before you plan this week</AppText>
                   <AppText variant="small" tone="muted" style={styles.gapTop}>
@@ -223,6 +223,24 @@ export default function PlanTab() {
                   <Row justify="space-between" align="center">
                     <View style={styles.dayLeft}>
                       <Row gap={spacing.sm} align="center">
+                        {/*
+                          State reads from a dot rather than a bar down the
+                          card's left edge: a 3dp border against the card's
+                          1dp one mitres along an 18dp corner radius on
+                          Android and renders as a crescent overhanging the
+                          corner. The dot is also the same cue the dashboard's
+                          week strip already uses for these three states.
+                        */}
+                        <View
+                          style={[
+                            styles.dayDot,
+                            day.is_rest_day
+                              ? styles.dayDotRest
+                              : exercises.length > 0
+                                ? styles.dayDotPlanned
+                                : styles.dayDotEmpty,
+                          ]}
+                        />
                         <AppText variant="bodyStrong">
                           {WEEKDAY_LABELS[weekdayIndex(day.workout_date)]}
                         </AppText>
@@ -234,7 +252,7 @@ export default function PlanTab() {
 
                       {day.is_rest_day ? (
                         <Row gap={spacing.xs} align="center" style={styles.gapTop}>
-                          <Icon name="moon" size={14} color={palette.info} />
+                          <Icon name="moon" size={13} color={palette.info} filled />
                           <AppText variant="small" tone="muted">
                             Rest day
                           </AppText>
@@ -279,7 +297,7 @@ export default function PlanTab() {
                           </AppText>
                         </>
                       )}
-                      <Icon name="chevronRight" size={18} color={palette.textFaint} />
+                      <Icon name="chevronRight" size={control.iconSm} color={palette.textFaint} />
                     </View>
                   </Row>
                 </Card>
@@ -295,7 +313,7 @@ export default function PlanTab() {
           <Card tone="default">
             <Row gap={spacing.md} align="flex-start">
               <View style={styles.aiIcon}>
-                <Icon name="sparkles" size={20} color={palette.accent} />
+                <Icon name="sparkles" size={control.iconMd} color={palette.accent} />
               </View>
               <View style={styles.flex}>
                 <AppText variant="bodyStrong">Analyse my week with AI</AppText>
@@ -324,7 +342,7 @@ export default function PlanTab() {
           <EmptyState
             title="Plan something first"
             message="Pick muscle groups and exercises for at least one day, then the AI review will have a plan to look at."
-            icon={<Icon name="sparkles" size={24} color={palette.textFaint} />}
+            icon={<Icon name="sparkles" size={control.iconLg} color={palette.textFaint} />}
           />
         )}
 
@@ -349,7 +367,7 @@ export default function PlanTab() {
           <>
             <Gap size={spacing.lg} />
             <Row gap={spacing.sm} align="center" justify="center">
-              <Icon name="check" size={16} color={palette.success} />
+              <Icon name="check" size={control.iconSm} color={palette.success} strokeWidth={2.4} />
               <AppText variant="small" tone="success">
                 This week is locked in
               </AppText>
@@ -382,8 +400,18 @@ const styles = StyleSheet.create({
   header: { paddingTop: spacing.md, marginBottom: spacing.md },
   headerCentre: { flex: 1 },
   days: { gap: spacing.sm },
+  // Even padding now that nothing has to be offset against a 3dp left border.
   dayCard: { paddingVertical: spacing.md },
-  dayCardToday: { borderColor: 'rgba(200,255,60,0.4)' },
+  dayCardToday: { borderColor: palette.accentBorder },
+  dayDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+  },
+  dayDotPlanned: { backgroundColor: palette.accent, borderColor: palette.accent },
+  dayDotRest: { backgroundColor: palette.info, borderColor: palette.info },
+  dayDotEmpty: { backgroundColor: palette.surfaceHigh, borderColor: palette.borderStrong },
   dayLeft: { flex: 1 },
   dayRight: { alignItems: 'flex-end', gap: 2, minWidth: 48 },
   aiIcon: {

@@ -16,7 +16,7 @@ import {
   APP_BUNDLE_ID,
   IS_SUPABASE_CONFIGURED,
 } from '@/constants/config';
-import { palette, spacing } from '@/constants/theme';
+import { control, palette, spacing } from '@/constants/theme';
 import { AppText } from '@/components/Text';
 import { Button, IconButton } from '@/components/Button';
 import { Card, Divider, Gap, Row, Screen, ScreenScroll } from '@/components/Surface';
@@ -161,7 +161,7 @@ export default function ProfileScreen() {
           label="Back"
           onPress={() => router.back()}
           size={40}
-          icon={<Icon name="chevronLeft" size={18} color={palette.text} />}
+          icon={<Icon name="chevronLeft" size={control.iconSm} color={palette.text} />}
         />
         <View style={styles.flex}>
           <AppText variant="overline" tone="accent" uppercase>

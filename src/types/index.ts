@@ -401,6 +401,12 @@ export interface CardioSegment extends SyncMeta {
   environment: CardioEnvironment;
   duration_seconds: number;
   distance_km: number | null;
+  /**
+   * Steps captured automatically for this segment, or null when it was
+   * entered by hand or predates step capture. A recorded 0 is a real reading
+   * and stays distinct from null.
+   */
+  steps: number | null;
   estimated_calories: number;
   sort_order: number;
   created_at: ISODateTime;
@@ -413,6 +419,8 @@ export interface CardioSegmentDraft {
   environment: CardioEnvironment;
   duration_seconds: number;
   distance_km: number | null;
+  /** Populated by automatic capture; null when the user typed the numbers. */
+  steps: number | null;
 }
 
 export interface CardioActivityTotals {
@@ -483,6 +491,56 @@ export interface PlanAnalysis {
   undertrained: MuscleGroup[];
   /** Muscle groups the model judged at risk of excessive volume. */
   overloaded: MuscleGroup[];
+  generatedAt: ISODateTime;
+  model: string;
+}
+
+/**
+ * The verdict of a single-day check.
+ *
+ * One value, chosen by the model, because the question the user asked has one
+ * answer: train this day as planned, cut it back, add to it, or move it.
+ */
+export type DayReviewVerdict = 'ready' | 'reduce' | 'add' | 'reschedule';
+
+/** How recovered one muscle group is, as the review read it. */
+export type ReadinessState =
+  | 'recovered'
+  | 'partially_recovered'
+  | 'not_recovered'
+  /** Nothing recorded for this group — never guessed at. */
+  | 'unknown';
+
+/** Systemic load across the week, as distinct from one muscle group. */
+export type SystemicLoadState = 'low' | 'moderate' | 'high' | 'unknown';
+
+export interface MuscleReadiness {
+  muscleGroup: MuscleGroup;
+  state: ReadinessState;
+  /** The recorded numbers behind the state, for the user to check. */
+  detail: string;
+}
+
+/**
+ * A single planned day, reviewed before the user commits to it.
+ *
+ * Shares `PlanSuggestion` with the week review on purpose: both are applied
+ * through `applySuggestion`, so there is one audited path from AI output to a
+ * changed plan rather than two.
+ *
+ * Not persisted in `ai_recommendations`. This is a gate the user passes through
+ * in the moment — what survives it is the plan itself, which is already stored
+ * and synced. The week review is the analysis that gets kept.
+ */
+export interface DayReview {
+  focusDate: LocalDate;
+  verdict: DayReviewVerdict;
+  /** One short line, shown first. */
+  headline: string;
+  summary: string;
+  readiness: MuscleReadiness[];
+  wholeBody: { state: SystemicLoadState; detail: string };
+  suggestions: PlanSuggestion[];
   generatedAt: ISODateTime;
   model: string;
 }

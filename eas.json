@@ -12,7 +12,9 @@
         "gradleCommand": ":app:assembleDebug"
       },
       "env": {
-        "EXPO_PUBLIC_ENV": "development"
+        "EXPO_PUBLIC_ENV": "development",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://skfussgegxdbbbeknjgt.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_7Y_uJnhVc8rVFVynD9fKNA_p3v7TLO7"
       }
     },
     "preview": {
@@ -21,7 +23,9 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_ENV": "preview"
+        "EXPO_PUBLIC_ENV": "preview",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://skfussgegxdbbbeknjgt.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_7Y_uJnhVc8rVFVynD9fKNA_p3v7TLO7"
       }
     },
     "production": {
@@ -30,7 +34,9 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_ENV": "production"
+        "EXPO_PUBLIC_ENV": "production",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://skfussgegxdbbbeknjgt.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_7Y_uJnhVc8rVFVynD9fKNA_p3v7TLO7"
       }
     },
     "production-apk": {
@@ -40,7 +46,9 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_ENV": "production"
+        "EXPO_PUBLIC_ENV": "production",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://skfussgegxdbbbeknjgt.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_7Y_uJnhVc8rVFVynD9fKNA_p3v7TLO7"
       }
     }
   },

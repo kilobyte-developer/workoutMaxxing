@@ -253,7 +253,17 @@ export async function finaliseDelete(entity: SyncableEntity, id: UUID): Promise<
   await run(`DELETE FROM ${entity} WHERE id = ? AND deleted_at IS NOT NULL`, [id]);
 }
 
-/** Local-only bookkeeping columns that must not be sent to Postgres. */
+/**
+ * Columns that must never reach Postgres.
+ *
+ * `sync_state` is local bookkeeping and has no remote equivalent by design.
+ * It is the only one: every other local column is real data and is pushed.
+ *
+ * A column the *server* does not have yet is a different problem, and is not
+ * solved here — see `unknownRemoteColumn` below and its use in the sync
+ * engine, which learns such a column from the rejection and retries without
+ * it rather than stalling the queue behind a schema that has not caught up.
+ */
 const LOCAL_ONLY_COLUMNS = new Set(['sync_state']);
 
 export function toRemotePayload(row: DbRow): Record<string, DbValue> {
@@ -263,6 +273,48 @@ export function toRemotePayload(row: DbRow): Record<string, DbValue> {
     payload[key] = value;
   }
   return payload;
+}
+
+/**
+ * The column name in a PostgREST rejection that names a column the server does
+ * not have, or null when the error is about something else.
+ *
+ * This exists so a local migration can ship before the matching Postgres
+ * migration has been applied. The push payload is every column of the local
+ * row, so one unknown column would otherwise fail the whole upsert and the row
+ * would retry forever — the data is not lost, but nothing else in that table
+ * syncs either.
+ *
+ * Two message shapes are matched, because which one comes back depends on
+ * whether PostgREST rejects the payload against its cached schema or Postgres
+ * rejects the statement:
+ *
+ * - PGRST204: `Could not find the 'steps' column of 'cardio_segments' in the
+ *   schema cache`
+ * - 42703:    `column "steps" of relation "cardio_segments" does not exist`
+ */
+export function unknownRemoteColumn(message: string): string | null {
+  const cached = /could not find the '([^']+)' column of '([^']+)'/i.exec(message);
+  if (cached?.[1]) return cached[1];
+
+  const missing = /column "([^"]+)" of relation "([^"]+)" does not exist/i.exec(message);
+  if (missing?.[1]) return missing[1];
+
+  return null;
+}
+
+/** Copy of `row` without the named keys. */
+export function withoutColumns(
+  row: Record<string, unknown>,
+  drop: ReadonlySet<string>,
+): Record<string, unknown> {
+  if (drop.size === 0) return row;
+  const result: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(row)) {
+    if (drop.has(key)) continue;
+    result[key] = value;
+  }
+  return result;
 }
 
 /** Reset the cached column lists. Tests re-open a fresh database per case. */

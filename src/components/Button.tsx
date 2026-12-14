@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { motion, palette, radius, shadow, spacing } from '@/constants/theme';
+import { control, motion, palette, radius, shadow, spacing } from '@/constants/theme';
 import { AppText, type TextTone } from './Text';
 import { tapLight } from '@/utils/haptics';
 
@@ -32,7 +32,11 @@ export interface ButtonProps {
   accessibilityHint?: string;
 }
 
-const HEIGHT: Record<ButtonSize, number> = { sm: 36, md: 48, lg: 56 };
+const HEIGHT: Record<ButtonSize, number> = {
+  sm: control.heightSm,
+  md: control.heightMd,
+  lg: control.heightLg,
+};
 const PADDING: Record<ButtonSize, number> = { sm: spacing.md, md: spacing.xl, lg: spacing.xxl };
 
 export function Button({
@@ -68,6 +72,12 @@ export function Button({
   const textTone: TextTone =
     variant === 'primary' ? 'onAccent' : variant === 'gold' ? 'onAccent' : variant === 'danger' ? 'danger' : 'default';
 
+  // `sm` is a 36dp control — the "Change", "Record check-in" and "On/Off"
+  // buttons. Padding the hit area out to Android's 48dp minimum keeps it
+  // visually compact without making it a small target, the same way
+  // `IconButton` already does.
+  const slop = Math.max(0, Math.ceil((control.touchMin - HEIGHT[size]) / 2));
+
   const content = (
     <View style={styles.content}>
       {loading ? (
@@ -101,6 +111,7 @@ export function Button({
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         disabled={inactive}
+        hitSlop={slop}
         style={[
           styles.base,
           { height: HEIGHT[size], paddingHorizontal: PADDING[size] },
@@ -151,12 +162,18 @@ export function IconButton({
   onPress: () => void;
   label: string;
   tone?: 'default' | 'accent' | 'danger' | 'transparent';
+  /** Visual diameter. Hit area is padded out to the Android minimum. */
   size?: number;
   disabled?: boolean;
   style?: ViewStyle;
 }) {
   const scale = useSharedValue(1);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+
+  // Several call sites want a visually compact 34-40dp button. Padding the hit
+  // area out to Android's 48dp minimum keeps them tappable without changing how
+  // large they look.
+  const slop = Math.max(0, Math.ceil((control.touchMin - size) / 2));
 
   return (
     <Animated.View style={[animatedStyle, style]}>
@@ -165,6 +182,7 @@ export function IconButton({
         accessibilityLabel={label}
         accessibilityState={{ disabled }}
         disabled={disabled}
+        hitSlop={slop}
         onPress={() => {
           if (disabled) return;
           tapLight();
@@ -226,6 +244,10 @@ export function PressableCard({
         onPressOut={() => {
           scale.value = withTiming(1, { duration: motion.fast });
         }}
+        // Lets the card inside fill a row that stretches its children, so two
+        // pressable cards side by side keep one top edge and one height even
+        // when one of them carries an extra line of text.
+        style={styles.pressableFill}
       >
         {children}
       </Pressable>
@@ -243,6 +265,7 @@ const styles = StyleSheet.create({
     ...shadow.card,
   },
   fullWidth: { width: '100%' },
+  pressableFill: { flex: 1 },
   content: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   label: { letterSpacing: 0.2 },
   secondary: {
@@ -254,7 +277,7 @@ const styles = StyleSheet.create({
   danger: {
     backgroundColor: palette.dangerSoft,
     borderWidth: StyleSheet.hairlineWidth * 2,
-    borderColor: 'rgba(255,95,109,0.4)',
+    borderColor: palette.dangerBorder,
   },
   inactive: { opacity: 0.45 },
   disabledFill: { ...StyleSheet.absoluteFill, backgroundColor: palette.surfaceHigh },
@@ -265,7 +288,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth * 2,
     borderColor: palette.border,
   },
-  iconAccent: { backgroundColor: palette.accentSoft, borderColor: 'rgba(200,255,60,0.4)' },
-  iconDanger: { backgroundColor: palette.dangerSoft, borderColor: 'rgba(255,95,109,0.4)' },
+  iconAccent: { backgroundColor: palette.accentSoft, borderColor: palette.accentBorder },
+  iconDanger: { backgroundColor: palette.dangerSoft, borderColor: palette.dangerBorder },
   iconTransparent: { backgroundColor: 'transparent', borderColor: 'transparent' },
 });

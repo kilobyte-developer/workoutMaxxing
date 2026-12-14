@@ -16,7 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import type { CardioActivity, CardioEnvironment, CardioSegmentDraft } from '@/types';
-import { palette, spacing } from '@/constants/theme';
+import { control, palette, spacing } from '@/constants/theme';
 import { AppText } from '@/components/Text';
 import { Button, IconButton } from '@/components/Button';
 import { Card, Divider, Gap, Row, Screen, ScreenScroll } from '@/components/Surface';
@@ -41,8 +41,19 @@ import {
   formatCalories,
   sumCardioSegments,
 } from '@/utils/calories';
-import { formatDistance, formatHoursMinutes, formatPace, formatSpeed, pluralize, trimNumber } from '@/utils/format';
+import {
+  formatCount,
+  formatDistance,
+  formatHoursMinutes,
+  formatPace,
+  formatSpeed,
+  formatTimer,
+  pluralize,
+  trimNumber,
+} from '@/utils/format';
 import { tapLight, tapMedium } from '@/utils/haptics';
+import { useStepRecorder, type StepRecorder } from '@/hooks/useStepRecorder';
+import { stepSourceLabel, type SegmentReading } from '@/features/steps';
 
 const ACTIVITY_OPTIONS: { value: CardioActivity; label: string }[] = [
   { value: 'walking', label: 'Walk' },
@@ -73,6 +84,8 @@ export default function CardioEditor() {
 
   const [drafts, setDrafts] = useState<CardioSegmentDraft[] | null>(null);
   const [saving, setSaving] = useState(false);
+  const recorder = useStepRecorder();
+  const [lastReading, setLastReading] = useState<SegmentReading | null>(null);
   // What was actually stored, to diff against the drafts for the leave guard.
   const [storedSegments, setStoredSegments] = useState<CardioSegmentDraft[] | null>(null);
   // Guards the one-time seeding below against running again on re-fetch.
@@ -165,6 +178,49 @@ export default function CardioEditor() {
     setDrafts((current) => (current ?? []).filter((draft) => draft.id !== id));
   };
 
+  /**
+   * Turn a finished recording into a draft segment.
+   *
+   * The duration is always trustworthy — it is two clock readings — so a
+   * segment is appended even when no step source could account for the
+   * window. That case leaves the distance blank for the user to fill rather
+   * than writing a zero that would quietly deflate their totals.
+   */
+  const finishRecording = async (
+    activity: CardioActivity,
+    environment: CardioEnvironment,
+  ) => {
+    const result = await recorder.stop();
+    if (!result) return;
+    const { durationSeconds, reading } = result;
+
+    setDrafts((current) => [
+      ...(current ?? []),
+      {
+        ...newDraft(activity, environment),
+        duration_seconds: durationSeconds,
+        distance_km: reading?.distanceKm ?? null,
+        steps: reading?.steps ?? null,
+      },
+    ]);
+    setLastReading(reading);
+    tapMedium();
+
+    show(
+      reading
+        ? {
+            message: `${formatCount(reading.steps)} steps from ${stepSourceLabel(reading.source)}`,
+            tone: 'success',
+            icon: 'check',
+          }
+        : {
+            message: 'Timed the segment, but no step data was available. Add the distance yourself.',
+            tone: 'warning',
+            icon: 'info',
+          },
+    );
+  };
+
   const handleSave = async () => {
     const session = screen.data?.session;
     if (!session) return;
@@ -199,8 +255,9 @@ export default function CardioEditor() {
   if (!screen.data?.session) {
     return (
       <Screen>
-        <ScreenScroll>
-          <Gap size={spacing.xxl} />
+        {/* The whole screen is this one state, so it sits in the middle of
+            the viewport rather than at the top of an empty page. */}
+        <ScreenScroll center>
           <EmptyState
             title="No workout session"
             message="Start today's workout first, then add cardio to it."
@@ -219,7 +276,7 @@ export default function CardioEditor() {
           label="Back"
           onPress={() => router.back()}
           size={40}
-          icon={<Icon name="chevronLeft" size={18} color={palette.text} />}
+          icon={<Icon name="chevronLeft" size={control.iconSm} color={palette.text} />}
         />
         <View style={styles.flex}>
           <AppText variant="overline" tone="accent" uppercase>
@@ -236,7 +293,7 @@ export default function CardioEditor() {
           <>
             <Card tone="raised">
               <Row gap={spacing.md} align="center">
-                <Icon name="info" size={18} color={palette.warning} />
+                <Icon name="info" size={control.iconSm} color={palette.warning} />
                 <AppText variant="caption" tone="muted" style={styles.flex}>
                   No body weight recorded yet, so calorie estimates use a 70 kg
                   default. Record a check-in for figures based on your own weight.
@@ -250,10 +307,10 @@ export default function CardioEditor() {
         {/* --- Totals --------------------------------------- */}
         {list.length > 0 && (
           <>
-            <Card tone="default">
+            <Card tone="default" hero>
               <Row gap={spacing.md}>
                 <View style={styles.flex}>
-                  <AppText variant="overline" tone="muted" uppercase>
+                  <AppText variant="overline" tone="accent" uppercase>
                     Total
                   </AppText>
                   <AppText variant="statLarge" numeric>
@@ -305,6 +362,10 @@ export default function CardioEditor() {
             <Gap size={spacing.xl} />
           </>
         )}
+
+        {/* --- Record --------------------------------------- */}
+        <RecorderCard recorder={recorder} lastReading={lastReading} onStop={finishRecording} />
+        <Gap size={spacing.xl} />
 
         {/* --- Segments ------------------------------------- */}
         <SectionHeader
@@ -495,6 +556,161 @@ function SegmentCard({
   );
 }
 
+/**
+ * Record a segment from the phone instead of typing one.
+ *
+ * Three states, and the card is the same height in each so starting and
+ * stopping does not shift the page under the user's thumb:
+ *
+ * - **Unavailable** — nothing on this phone can count steps, or access has
+ *   not been granted. Says which, offers the prompt, and otherwise keeps out
+ *   of the way: manual entry below still works and is not disparaged.
+ * - **Idle** — pick the activity and environment, press start.
+ * - **Recording** — elapsed time is the hero, with the live step count beside
+ *   it. The live number is explicitly labelled as provisional, because on a
+ *   phone with Health Connect the saved figure will be higher than whatever
+ *   the screen last managed to see.
+ */
+function RecorderCard({
+  recorder,
+  lastReading,
+  onStop,
+}: {
+  recorder: StepRecorder;
+  lastReading: SegmentReading | null;
+  onStop: (activity: CardioActivity, environment: CardioEnvironment) => void;
+}) {
+  const [activity, setActivity] = useState<CardioActivity>('walking');
+  const [environment, setEnvironment] = useState<CardioEnvironment>('outdoor');
+  const { capability, recording, elapsedSeconds, liveSteps, finishing } = recorder;
+
+  // Still probing. Renders nothing rather than flashing an "unavailable"
+  // card that would be wrong a few hundred milliseconds later.
+  if (!capability) return null;
+
+  if (!capability.authority) {
+    return (
+      <Card tone="raised">
+        <Row gap={spacing.md} align="center">
+          <Icon name="activity" size={control.iconSm} color={palette.textFaint} />
+          <View style={styles.flex}>
+            <AppText variant="small">Automatic recording unavailable</AppText>
+            <AppText variant="caption" tone="faint" style={styles.gapTop}>
+              {capability.needsPermission
+                ? 'This phone can count your steps, but has not been given access yet.'
+                : 'Nothing on this phone is recording steps. Add segments by hand below.'}
+            </AppText>
+          </View>
+        </Row>
+        {capability.needsPermission && (
+          <Button
+            label="Allow step access"
+            onPress={recorder.requestAccess}
+            variant="secondary"
+            fullWidth
+            style={styles.recorderAction}
+          />
+        )}
+      </Card>
+    );
+  }
+
+  if (recording) {
+    return (
+      <Card tone="accent">
+        <Row justify="space-between" align="flex-start">
+          <AppText variant="overline" tone="accent" uppercase>
+            Recording
+          </AppText>
+          <AppText variant="caption" tone="muted" uppercase>
+            {activity} · {environment}
+          </AppText>
+        </Row>
+
+        <Row gap={spacing.lg} align="flex-end" style={styles.gapTop}>
+          <View style={styles.flex}>
+            <AppText variant="statLarge" numeric>
+              {formatTimer(elapsedSeconds)}
+            </AppText>
+            <AppText variant="caption" tone="faint">
+              elapsed
+            </AppText>
+          </View>
+          {capability.live && (
+            <View>
+              <AppText variant="stat" numeric>
+                {formatCount(liveSteps)}
+              </AppText>
+              <AppText variant="caption" tone="faint">
+                steps so far
+              </AppText>
+            </View>
+          )}
+        </Row>
+
+        {capability.authority.id === 'health-connect' && (
+          <AppText variant="caption" tone="faint" style={styles.recorderNote}>
+            Keep walking with the phone anywhere — the saved total comes from
+            Health Connect, so it counts while the screen is off.
+          </AppText>
+        )}
+
+        <Button
+          label={finishing ? 'Finishing…' : 'Stop and add segment'}
+          onPress={() => onStop(activity, environment)}
+          disabled={finishing}
+          fullWidth
+          icon={<Icon name="check" size={15} color={palette.onAccent} />}
+          style={styles.recorderAction}
+        />
+      </Card>
+    );
+  }
+
+  return (
+    <Card tone="raised">
+      <Row justify="space-between" align="center">
+        <AppText variant="small">Record a segment</AppText>
+        <AppText variant="caption" tone="faint">
+          {stepSourceLabel(capability.authority.id)}
+        </AppText>
+      </Row>
+
+      {lastReading && (
+        <AppText variant="caption" tone="muted" style={styles.gapTop}>
+          Last: {formatCount(lastReading.steps)} steps ·{' '}
+          {formatDistance(lastReading.distanceKm)}
+          {lastReading.distanceMeasured ? ' measured' : ' estimated from stride'}
+        </AppText>
+      )}
+
+      <Gap size={spacing.md} />
+      <SegmentedControl
+        options={ACTIVITY_OPTIONS}
+        value={activity}
+        onChange={setActivity}
+      />
+      <Gap size={spacing.sm} />
+      <SegmentedControl
+        options={ENVIRONMENT_OPTIONS}
+        value={environment}
+        onChange={setEnvironment}
+      />
+
+      <Button
+        label="Start recording"
+        onPress={() => {
+          tapMedium();
+          recorder.start(activity, environment);
+        }}
+        fullWidth
+        icon={<Icon name="activity" size={15} color={palette.onAccent} />}
+        style={styles.recorderAction}
+      />
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   gapTop: { marginTop: spacing.xs },
@@ -510,6 +726,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  recorderAction: { marginTop: spacing.lg },
+  recorderNote: { marginTop: spacing.md },
   segmentDivider: { marginVertical: spacing.lg },
   segmentMeta: { flexDirection: 'row', gap: spacing.xs, flexWrap: 'wrap', justifyContent: 'flex-end' },
 });

@@ -26,7 +26,12 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
 const functionsDir = resolve(root, 'supabase/functions');
 
-const FUNCTIONS = ['analyze-workout-plan', 'generate-weekly-report', 'analyze-date-range'];
+const FUNCTIONS = [
+  'analyze-workout-plan',
+  'review-plan-day',
+  'generate-weekly-report',
+  'analyze-date-range',
+];
 
 /** Resolve a relative import spec from `./foo.ts` or `../_shared/foo.ts` to a path. */
 function resolveImport(fromFile, spec) {

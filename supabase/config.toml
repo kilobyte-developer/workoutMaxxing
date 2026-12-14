@@ -95,5 +95,8 @@ verify_jwt = true
 [functions.analyze-date-range]
 verify_jwt = true
 
+[functions.review-plan-day]
+verify_jwt = true
+
 [analytics]
 enabled = false

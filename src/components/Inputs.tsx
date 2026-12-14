@@ -6,7 +6,7 @@
  * is directly editable, and increments chosen per equipment type.
  */
 
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -15,8 +15,15 @@ import {
   View,
   type ViewStyle,
 } from 'react-native';
-import { palette, radius, spacing } from '@/constants/theme';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { control, font, motion, palette, radius, spacing } from '@/constants/theme';
 import { AppText } from './Text';
+import { Icon } from './Icon';
 import { clamp, parseNumber, trimNumber } from '@/utils/format';
 import { tapLight } from '@/utils/haptics';
 
@@ -138,10 +145,9 @@ export function NumberStepper({
             apply(value - step);
           }}
           style={styles.stepperButton}
+          hitSlop={6}
         >
-          <AppText variant="h3" tone="accent">
-            −
-          </AppText>
+          <Icon name="minus" size={control.iconMd} color={palette.accent} strokeWidth={2.4} />
         </Pressable>
 
         <View style={styles.stepperValue}>
@@ -176,10 +182,9 @@ export function NumberStepper({
             apply(value + step);
           }}
           style={styles.stepperButton}
+          hitSlop={6}
         >
-          <AppText variant="h3" tone="accent">
-            +
-          </AppText>
+          <Icon name="plus" size={control.iconMd} color={palette.accent} strokeWidth={2.4} />
         </Pressable>
       </View>
     </View>
@@ -241,6 +246,10 @@ export function Chip({
       accessibilityState={{ selected, disabled }}
       accessibilityLabel={label}
       disabled={disabled}
+      // A chip stands 36dp tall at `md` and 28dp at `sm`; the muscle-group
+      // chips are the primary interaction on the planner, so the hit area is
+      // padded out to Android's 48dp minimum without changing the shape.
+      hitSlop={size === 'sm' ? 10 : 6}
       onPress={() => {
         tapLight();
         onPress();
@@ -260,6 +269,9 @@ export interface SegmentedOption<T extends string> {
   label: string;
 }
 
+/** Inner padding of the track, needed to place the sliding pill. */
+const SEGMENT_INSET = 3;
+
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -271,24 +283,72 @@ export function SegmentedControl<T extends string>({
   onChange: (value: T) => void;
   style?: ViewStyle;
 }) {
+  // Measured so the selected pill can slide between positions the way the tab
+  // bar's capsule does, rather than cutting from one segment to the next —
+  // the same affordance should not have two different motion answers.
+  const [trackWidth, setTrackWidth] = useState(0);
+  const index = Math.max(
+    0,
+    options.findIndex((option) => option.value === value),
+  );
+  const segmentWidth = trackWidth > 0 ? trackWidth / options.length : 0;
+
+  const slide = useSharedValue(0);
+  const lastWidth = useRef(0);
+
+  useEffect(() => {
+    if (segmentWidth <= 0) return;
+    const target = index * segmentWidth;
+    const resized = lastWidth.current !== segmentWidth;
+    lastWidth.current = segmentWidth;
+    // Snap on first measurement and on resize; animate only real changes.
+    slide.value = resized
+      ? target
+      : withTiming(target, { duration: motion.normal, easing: Easing.out(Easing.cubic) });
+  }, [index, segmentWidth, slide]);
+
+  const pillStyle = useAnimatedStyle(() => ({ transform: [{ translateX: slide.value }] }));
+
   return (
-    <View style={[styles.segmented, style]}>
+    <View
+      style={[styles.segmented, style]}
+      onLayout={(event) => setTrackWidth(event.nativeEvent.layout.width - SEGMENT_INSET * 2)}
+    >
+      {segmentWidth > 0 && (
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.segmentPill, { width: segmentWidth }, pillStyle]}
+        />
+      )}
       {options.map((option) => {
         const selected = option.value === value;
         return (
           <Pressable
             key={option.value}
-            accessibilityRole="button"
+            accessibilityRole="tab"
             accessibilityState={{ selected }}
             accessibilityLabel={option.label}
+            // The segment itself stands 40dp; the extra 4dp top and bottom
+            // takes the target to Android's 48dp minimum. Vertical only —
+            // widening it sideways would overlap the neighbouring segment.
+            hitSlop={{ top: 4, bottom: 4 }}
             onPress={() => {
               if (selected) return;
               tapLight();
               onChange(option.value);
             }}
-            style={[styles.segment, selected && styles.segmentSelected]}
+            style={styles.segment}
           >
-            <AppText variant="small" tone={selected ? 'onAccent' : 'muted'}>
+            <AppText
+              variant="small"
+              tone={selected ? 'onAccent' : 'muted'}
+              numberOfLines={1}
+              // Five options on a 360dp screen give each segment about 64dp.
+              // Shrinking a long label slightly is better than eliding it,
+              // and it is what keeps the control intact at larger font scales.
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+            >
               {option.label}
             </AppText>
           </Pressable>
@@ -372,8 +432,8 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     color: palette.text,
+    fontFamily: font.bodyMedium,
     fontSize: 15,
-    fontWeight: '600',
     paddingVertical: spacing.md,
   },
   suffix: { marginLeft: spacing.sm },
@@ -387,8 +447,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   stepperButton: {
-    width: 52,
-    height: 56,
+    width: 56,
+    height: 64,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: palette.surfaceHigh,
@@ -402,11 +462,13 @@ const styles = StyleSheet.create({
   },
   stepperInput: {
     color: palette.text,
-    fontSize: 24,
-    fontWeight: '800',
+    fontFamily: font.displayBold,
+    fontSize: 30,
+    letterSpacing: -1,
     textAlign: 'center',
     minWidth: 64,
     paddingVertical: spacing.sm,
+    // Tabular so tapping from 9 to 10 does not shift the +/- buttons.
     fontVariant: ['tabular-nums'],
   },
   stepperSuffix: { paddingBottom: 2 },
@@ -427,7 +489,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: palette.surfaceRaised,
     borderRadius: radius.pill,
-    padding: 3,
+    padding: SEGMENT_INSET,
     borderWidth: StyleSheet.hairlineWidth * 2,
     borderColor: palette.border,
   },
@@ -435,10 +497,23 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    // Brings the control to 48dp overall, Android's touch minimum — the
+    // segments were a 34dp target before.
+    minHeight: control.touchMin - SEGMENT_INSET * 2 - 2,
     paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.xs,
     borderRadius: radius.pill,
   },
-  segmentSelected: { backgroundColor: palette.accent },
+  // Sits behind the labels and slides, rather than each segment switching its
+  // own background on and off.
+  segmentPill: {
+    position: 'absolute',
+    top: SEGMENT_INSET,
+    bottom: SEGMENT_INSET,
+    left: SEGMENT_INSET,
+    borderRadius: radius.pill,
+    backgroundColor: palette.accent,
+  },
   toggleRow: {
     flexDirection: 'row',
     alignItems: 'center',

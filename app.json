@@ -7,8 +7,8 @@
     "icon": "./assets/images/icon.png",
     "scheme": "workoutmaxxing",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0A0B0E",
-    "primaryColor": "#C8FF3C",
+    "backgroundColor": "#06090C",
+    "primaryColor": "#4FD8F5",
     "platforms": [
       "android",
       "ios",
@@ -32,7 +32,10 @@
         "android.permission.VIBRATE",
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.SCHEDULE_EXACT_ALARM",
-        "android.permission.RECEIVE_BOOT_COMPLETED"
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.ACTIVITY_RECOGNITION",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_DISTANCE"
       ],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
@@ -83,12 +86,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0A0B0E",
+          "backgroundColor": "#06090C",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 160,
           "resizeMode": "contain",
           "dark": {
-            "backgroundColor": "#0A0B0E",
+            "backgroundColor": "#06090C",
             "image": "./assets/images/splash-icon.png",
             "imageWidth": 160
           }
@@ -98,7 +101,7 @@
         "expo-notifications",
         {
           "icon": "./assets/images/notification-icon.png",
-          "color": "#C8FF3C",
+          "color": "#4FD8F5",
           "defaultChannel": "workoutmaxxing-reminders"
         }
       ],
@@ -106,12 +109,14 @@
         "expo-build-properties",
         {
           "android": {
-            "minSdkVersion": 24,
+            "minSdkVersion": 26,
+            "cmakeVersion": "4.1.2",
             "compileSdkVersion": 37,
             "targetSdkVersion": 37
           }
         }
-      ]
+      ],
+      "react-native-health-connect"
     ],
     "experiments": {
       "reactCompiler": true,

@@ -8,21 +8,25 @@
  * The screen is honest about configuration: when Supabase credentials are
  * missing it says so and explains the next step instead of showing a button
  * that cannot work.
+ *
+ * Layout note: the hero scrolls and the actions are pinned. On a short Android
+ * screen the three selling points can scroll away, but "Continue with Google"
+ * never does.
  */
 
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
-import { APP_NAME, APP_TAGLINE, ENABLE_TEST_ACCESS, IS_SUPABASE_CONFIGURED } from '@/constants/config';
-import { palette, radius, spacing } from '@/constants/theme';
+import { APP_TAGLINE, ENABLE_TEST_ACCESS, IS_SUPABASE_CONFIGURED } from '@/constants/config';
+import { control, palette, radius, spacing } from '@/constants/theme';
 import { AppText } from '@/components/Text';
 import { Button } from '@/components/Button';
-import { Card, Row, Screen } from '@/components/Surface';
-import { Icon } from '@/components/Icon';
+import { Card, Row, Screen, ScreenScroll } from '@/components/Surface';
+import { Icon, type IconName } from '@/components/Icon';
+import { BrandLockup } from '@/components/Brand';
 import { AnatomyFigure } from '@/components/anatomy/AnatomyFigure';
 import { useAuth } from '@/providers/AuthProvider';
-import { Wordmark } from '../index';
 
 export default function SignIn() {
   const { signInWithGoogle, signInAsTestUser, signingIn, lastSignInOutcome, dismissSignInOutcome } =
@@ -42,139 +46,136 @@ export default function SignIn() {
 
   return (
     <Screen glow>
-      <LinearGradient
-        colors={['rgba(200,255,60,0.07)', 'transparent']}
-        style={styles.topGlow}
-        pointerEvents="none"
-      />
+      <ScreenScroll contentContainerStyle={styles.scroll}>
+        <BrandLockup size="md" tagline={APP_TAGLINE} style={styles.lockup} />
 
-      <View style={styles.content}>
-        <View style={styles.hero}>
-          <Row gap={spacing.md} align="center">
-            <Wordmark size={40} />
-            <View>
-              <AppText variant="h2" style={styles.brand}>
-                {APP_NAME}
-              </AppText>
-              <AppText variant="caption" tone="accent" uppercase>
-                {APP_TAGLINE}
-              </AppText>
-            </View>
-          </Row>
-
+        {/* --- Hero figures ------------------------------------- */}
+        <View style={styles.stage}>
+          <LinearGradient
+            colors={[palette.accentSoft, 'transparent']}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
           <View style={styles.figures}>
             <AnatomyFigure
               view="front"
               primaryRegions={['pec_upper', 'pec_lower', 'quad']}
               secondaryRegions={['delt_front', 'abs_upper']}
-              height={168}
+              height={176}
             />
             <AnatomyFigure
               view="back"
               primaryRegions={['lat', 'glute', 'hamstring']}
               secondaryRegions={['triceps', 'calf']}
-              height={168}
+              height={176}
             />
-          </View>
-
-          <AppText variant="h1" style={styles.headline}>
-            Plan the week.{'\n'}Log every set.{'\n'}See what changed.
-          </AppText>
-          <AppText variant="body" tone="muted" style={styles.subhead}>
-            A training log that keeps working when the gym Wi-Fi does not, and
-            tells you what your own data actually shows.
-          </AppText>
-
-          <View style={styles.points}>
-            <Point icon="dumbbell" text="Log sets offline — nothing is ever lost" />
-            <Point icon="sparkles" text="AI reviews your plan against real history" />
-            <Point icon="file" text="Export Markdown and PDF training reports" />
           </View>
         </View>
 
-        <View style={styles.actions}>
-          {!IS_SUPABASE_CONFIGURED ? (
-            <Card tone="danger" style={styles.notice}>
-              <Row gap={spacing.sm} align="flex-start">
-                <Icon name="alert" size={18} color={palette.danger} />
-                <View style={styles.noticeText}>
-                  <AppText variant="bodyStrong" tone="danger">
-                    Supabase is not configured
-                  </AppText>
-                  <AppText variant="small" tone="muted" style={styles.noticeBody}>
-                    Google sign-in needs `EXPO_PUBLIC_SUPABASE_URL` and
-                    `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in your `.env`, and the
-                    Google provider enabled in the Supabase dashboard. README
-                    sections 2 to 7 walk through it.
-                  </AppText>
-                </View>
-              </Row>
-            </Card>
-          ) : (
-            <>
-              {lastSignInOutcome?.status === 'error' && (
-                <Card tone="danger" style={styles.notice}>
-                  <AppText variant="small" tone="danger">
-                    {lastSignInOutcome.message}
-                  </AppText>
-                </Card>
-              )}
-              {lastSignInOutcome?.status === 'offline' && (
-                <Card tone="danger" style={styles.notice}>
-                  <AppText variant="small" tone="muted">
-                    No connection. The first sign-in needs internet; after that the
-                    app works offline.
-                  </AppText>
-                </Card>
-              )}
-              {cancelledOnce && lastSignInOutcome?.status === 'cancelled' && (
-                <Card tone="default" style={styles.notice}>
-                  <AppText variant="small" tone="muted">
-                    Sign-in was cancelled. Tap below whenever you are ready.
-                  </AppText>
-                </Card>
-              )}
+        <AppText variant="h1" style={styles.headline}>
+          Plan the week.{'\n'}Log every set.{'\n'}
+          <AppText variant="h1" tone="accent">
+            See what changed.
+          </AppText>
+        </AppText>
 
+        <AppText variant="body" tone="muted" style={styles.subhead}>
+          A training log that keeps working when the gym Wi-Fi does not, and
+          tells you what your own data actually shows.
+        </AppText>
+
+        <View style={styles.points}>
+          <Point icon="dumbbell" text="Log sets offline — nothing is ever lost" />
+          <Point icon="sparkles" text="AI reviews your plan against real history" />
+          <Point icon="file" text="Export Markdown and PDF training reports" />
+        </View>
+      </ScreenScroll>
+
+      {/* --- Actions (pinned) ----------------------------------- */}
+      <View style={styles.actions}>
+        {!IS_SUPABASE_CONFIGURED ? (
+          <Card tone="danger" style={styles.notice}>
+            <Row gap={spacing.sm} align="flex-start">
+              <Icon name="alert" size={control.iconSm} color={palette.danger} />
+              <View style={styles.noticeText}>
+                <AppText variant="bodyStrong" tone="danger">
+                  Supabase is not configured
+                </AppText>
+                <AppText variant="small" tone="muted" style={styles.noticeBody}>
+                  Google sign-in needs `EXPO_PUBLIC_SUPABASE_URL` and
+                  `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in your `.env`, and the
+                  Google provider enabled in the Supabase dashboard. README
+                  sections 2 to 7 walk through it.
+                </AppText>
+              </View>
+            </Row>
+          </Card>
+        ) : (
+          <>
+            {lastSignInOutcome?.status === 'error' && (
+              <Card tone="danger" style={styles.notice}>
+                <AppText variant="small" tone="danger">
+                  {lastSignInOutcome.message}
+                </AppText>
+              </Card>
+            )}
+            {lastSignInOutcome?.status === 'offline' && (
+              <Card tone="danger" style={styles.notice}>
+                <AppText variant="small" tone="muted">
+                  No connection. The first sign-in needs internet; after that the
+                  app works offline.
+                </AppText>
+              </Card>
+            )}
+            {cancelledOnce && lastSignInOutcome?.status === 'cancelled' && (
+              <Card tone="raised" style={styles.notice}>
+                <AppText variant="small" tone="muted">
+                  Sign-in was cancelled. Tap below whenever you are ready.
+                </AppText>
+              </Card>
+            )}
+
+            <Button
+              label="Continue with Google"
+              onPress={handleSignIn}
+              loading={signingIn}
+              size="lg"
+              fullWidth
+              icon={<GoogleMark />}
+              accessibilityHint="Opens Google sign-in in a secure browser tab"
+            />
+
+            {ENABLE_TEST_ACCESS && (
               <Button
-                label="Continue with Google"
-                onPress={handleSignIn}
+                label="Continue as Test User (Dev)"
+                onPress={handleTestSignIn}
                 loading={signingIn}
                 size="lg"
                 fullWidth
-                icon={<GoogleMark />}
-                accessibilityHint="Opens Google sign-in in a secure browser tab"
+                variant="secondary"
+                accessibilityHint="Signs in with a local test account, skipping Google"
               />
+            )}
+          </>
+        )}
 
-              {ENABLE_TEST_ACCESS && (
-                <Button
-                  label="Continue as Test User (Dev)"
-                  onPress={handleTestSignIn}
-                  loading={signingIn}
-                  size="lg"
-                  fullWidth
-                  variant="secondary"
-                  accessibilityHint="Signs in with a local test account, skipping Google"
-                />
-              )}
-            </>
-          )}
-
-          <AppText variant="caption" tone="faint" center style={styles.legal}>
-            WorkoutMaxxing requests only your name, email address and profile
-            picture. Your training records stay private unless you explicitly
-            share them.
-          </AppText>
-        </View>
+        <AppText variant="caption" tone="faint" center style={styles.legal}>
+          WorkoutMaxxing requests only your name, email address and profile
+          picture. Your training records stay private unless you explicitly
+          share them.
+        </AppText>
       </View>
     </Screen>
   );
 }
 
-function Point({ icon, text }: { icon: 'dumbbell' | 'sparkles' | 'file'; text: string }) {
+function Point({ icon, text }: { icon: IconName; text: string }) {
   return (
     <Row gap={spacing.md} align="center">
       <View style={styles.pointIcon}>
-        <Icon name={icon} size={16} color={palette.accent} />
+        <Icon name={icon} size={control.iconSm} color={palette.accent} />
       </View>
       <AppText variant="small" tone="muted" style={styles.pointText}>
         {text}
@@ -208,16 +209,21 @@ function GoogleMark() {
 }
 
 const styles = StyleSheet.create({
-  topGlow: { position: 'absolute', top: 0, left: 0, right: 0, height: 320 },
-  content: { flex: 1, paddingHorizontal: spacing.xl, justifyContent: 'space-between' },
-  hero: { flex: 1, paddingTop: spacing.xxl },
-  brand: { letterSpacing: 0.4 },
+  scroll: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xl },
+  lockup: { marginTop: spacing.xl, marginBottom: spacing.lg },
+  stage: {
+    borderRadius: radius.xl,
+    backgroundColor: palette.surfaceSunken,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderColor: palette.border,
+    overflow: 'hidden',
+    paddingVertical: spacing.lg,
+    marginBottom: spacing.xxl,
+  },
   figures: {
     flexDirection: 'row',
     justifyContent: 'center',
     gap: spacing.xl,
-    marginTop: spacing.xl,
-    marginBottom: spacing.lg,
   },
   headline: { marginTop: spacing.sm },
   subhead: { marginTop: spacing.md, maxWidth: 340 },
@@ -231,9 +237,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pointText: { flex: 1 },
-  actions: { paddingBottom: spacing.xxl, gap: spacing.lg },
+  actions: {
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth * 2,
+    borderTopColor: palette.border,
+    backgroundColor: palette.base,
+  },
   notice: { marginBottom: spacing.xs },
   noticeText: { flex: 1 },
   noticeBody: { marginTop: spacing.xs },
-  legal: { maxWidth: 330, alignSelf: 'center' },
+  legal: { maxWidth: 330, alignSelf: 'center', marginTop: spacing.xs },
 });

@@ -8,7 +8,7 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { palette, spacing } from '@/constants/theme';
+import { control, palette, spacing } from '@/constants/theme';
 import { AppText } from '@/components/Text';
 import { Button, IconButton, PressableCard } from '@/components/Button';
 import { Card, Divider, Gap, Row, Screen, ScreenScroll } from '@/components/Surface';
@@ -130,7 +130,7 @@ export default function PostDetail() {
           label="Back"
           onPress={() => router.back()}
           size={40}
-          icon={<Icon name="chevronLeft" size={18} color={palette.text} />}
+          icon={<Icon name="chevronLeft" size={control.iconSm} color={palette.text} />}
         />
         <View style={styles.flex}>
           <AppText variant="overline" tone="accent" uppercase>

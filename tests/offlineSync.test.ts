@@ -32,6 +32,7 @@ import {
   logSet,
   startSession,
 } from '@/database/repositories/workoutRepo';
+import { newDraft, saveCardioSegments } from '@/database/repositories/cardioRepo';
 import { exerciseById } from '@/data/exerciseCatalog';
 import { todayLocalDate } from '@/utils/date';
 
@@ -447,6 +448,104 @@ describe('synchronisation', () => {
     expect(fakeServer.rows('workout_sets')[0]!.deleted_at).toBeTruthy();
     // ...and gone locally.
     expect(await getSetsForExercise(benchExercise.id)).toHaveLength(0);
+  });
+});
+
+describe('a column the server does not have yet', () => {
+  /** A finished session with one walked segment carrying a step count. */
+  async function logWalkWithSteps() {
+    const session = await startTestSession();
+    const saved = await saveCardioSegments(
+      session,
+      [{ ...newDraft('walking', 'outdoor'), duration_seconds: 20 * 60, distance_km: 1.8, steps: 2480 }],
+      82,
+    );
+    return { session, segment: saved.segments[0]! };
+  }
+
+  it('pushes the step count once Postgres has the column', async () => {
+    const { segment } = await logWalkWithSteps();
+    await syncEngine.sync('manual');
+
+    const remote = fakeServer.rows('cardio_segments')[0]!;
+    expect(remote.id).toBe(segment.id);
+    expect(remote.steps).toBe(2480);
+    // Local bookkeeping still never goes up.
+    expect(remote.sync_state).toBeUndefined();
+    expect(await pendingCount()).toBe(0);
+  });
+
+  it('still pushes the rest of the row when the column is missing remotely', async () => {
+    fakeServer.dropColumn('cardio_segments', 'steps');
+    const { segment } = await logWalkWithSteps();
+
+    const result = await syncEngine.sync('manual');
+
+    // The row landed, minus the one column the server rejected...
+    const remote = fakeServer.rows('cardio_segments')[0]!;
+    expect(remote.id).toBe(segment.id);
+    expect(remote.steps).toBeUndefined();
+    expect(remote.distance_km).toBe(1.8);
+    expect(remote.duration_seconds).toBe(20 * 60);
+    // ...and the queue is empty, so nothing is stuck behind the mismatch.
+    expect(result.failed).toBe(0);
+    expect(await pendingCount()).toBe(0);
+  });
+
+  it('keeps the step count locally so it syncs after the migration', async () => {
+    fakeServer.dropColumn('cardio_segments', 'steps');
+    const { session, segment } = await logWalkWithSteps();
+    await syncEngine.sync('manual');
+
+    // The device never lost the reading.
+    const local = await getDatabase().then((db) =>
+      db.getFirstAsync<{ steps: number | null }>(
+        'SELECT steps FROM cardio_segments WHERE id = ?',
+        [segment.id],
+      ),
+    );
+    expect(local?.steps).toBe(2480);
+
+    // Apply the migration, re-save the row as any later edit would, and it
+    // carries its steps up.
+    fakeServer.missingColumns.clear();
+    await saveCardioSegments(
+      session,
+      [
+        {
+          id: segment.id,
+          activity_type: 'walking',
+          environment: 'outdoor',
+          duration_seconds: 20 * 60,
+          distance_km: 1.8,
+          steps: 2480,
+        },
+      ],
+      82,
+    );
+    await syncEngine.sync('manual');
+
+    expect(fakeServer.rows('cardio_segments')[0]!.steps).toBe(2480);
+  });
+
+  it('learns the gap once rather than per row', async () => {
+    fakeServer.dropColumn('cardio_segments', 'steps');
+    const session = await startTestSession();
+    await saveCardioSegments(
+      session,
+      [
+        { ...newDraft('walking', 'outdoor'), duration_seconds: 600, distance_km: 0.9, steps: 1200 },
+        { ...newDraft('jogging', 'outdoor'), duration_seconds: 600, distance_km: 2.1, steps: 1900 },
+      ],
+      82,
+    );
+
+    await syncEngine.sync('manual');
+
+    expect(fakeServer.count('cardio_segments')).toBe(2);
+    // Two rows, three requests: the first is rejected and retried, the second
+    // already knows to leave the column out.
+    expect(fakeServer.countRequests('cardio_segments', 'upsert')).toBe(3);
   });
 });
 

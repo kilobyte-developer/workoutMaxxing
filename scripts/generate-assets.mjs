@@ -28,10 +28,10 @@ const outDir = resolve(root, 'assets/images');
 /* Palette — mirrors src/constants/theme.ts                            */
 /* ------------------------------------------------------------------ */
 
-const BASE = [10, 11, 14];
-const SURFACE = [26, 29, 37];
-const ACCENT = [200, 255, 60];
-const ACCENT_DEEP = [143, 203, 31];
+const BASE = [6, 9, 12];           // palette.base          #06090C
+const SURFACE = [32, 39, 48];      // palette.surfaceRaised #202730
+const ACCENT = [79, 216, 245];     // palette.accent        #4FD8F5
+const ACCENT_DEEP = [47, 184, 214]; // palette.accentPressed #2FB8D6
 const WHITE = [255, 255, 255];
 
 /* ------------------------------------------------------------------ */

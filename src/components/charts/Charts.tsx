@@ -7,9 +7,16 @@
  * maths both paths share.
  */
 
+import { useEffect } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import Svg, { Defs, G, Line, LinearGradient, Path, Rect, Stop, Circle } from 'react-native-svg';
-import { palette, radius, spacing } from '@/constants/theme';
+import { motion, palette, radius, spacing } from '@/constants/theme';
 import { AppText } from '../Text';
 import { withAlpha } from '../Inputs';
 import {
@@ -22,7 +29,35 @@ import {
 } from '@/utils/chartScale';
 import { trimNumber } from '@/utils/format';
 
-const GRID_COLOR = 'rgba(255,255,255,0.06)';
+/**
+ * Grid lines are deliberately at the edge of visible. They exist to let a value
+ * be read off the axis, not to decorate the plot, so they sit just above the
+ * card they are drawn on and no higher.
+ */
+const GRID_COLOR = 'rgba(245,246,243,0.055)';
+
+/**
+ * Fade-and-rise used by every chart on mount.
+ *
+ * Charts resolve after their screen does, so they would otherwise pop in. One
+ * shared entrance keeps that from reading as a glitch — and it is a transform
+ * and an opacity only, both of which stay on the UI thread.
+ */
+function useChartEntrance() {
+  const progress = useSharedValue(0);
+
+  useEffect(() => {
+    progress.value = withTiming(1, {
+      duration: motion.slow,
+      easing: Easing.out(Easing.cubic),
+    });
+  }, [progress]);
+
+  return useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ translateY: (1 - progress.value) * 10 }],
+  }));
+}
 
 /* ------------------------------------------------------------------ */
 /* Line chart                                                          */
@@ -60,9 +95,10 @@ export function LineChart({
   };
   const scale = buildScale(points, box, { includeZero, minSpan });
   const ticks = yTicks(scale, 4);
+  const entrance = useChartEntrance();
 
   return (
-    <View style={style}>
+    <Animated.View style={[style, entrance]}>
       <Svg width={width} height={height}>
         <Defs>
           <LinearGradient id="wm-line-area" x1="0" y1="0" x2="0" y2="1">
@@ -98,17 +134,31 @@ export function LineChart({
         )}
 
         {showDots &&
-          points.map((point, index) => (
-            <Circle
-              key={index}
-              cx={scale.x(point.x)}
-              cy={scale.y(point.y)}
-              r={index === points.length - 1 ? 4.5 : 2.5}
-              fill={index === points.length - 1 ? color : palette.base}
-              stroke={color}
-              strokeWidth={index === points.length - 1 ? 0 : 2}
-            />
-          ))}
+          points.map((point, index) => {
+            const isLatest = index === points.length - 1;
+            return (
+              <G key={index}>
+                {/* Halo on the most recent reading: on a trend line, "where I
+                    am now" is the one point that gets looked for. */}
+                {isLatest && (
+                  <Circle
+                    cx={scale.x(point.x)}
+                    cy={scale.y(point.y)}
+                    r={9}
+                    fill={withAlpha(color, 0.18)}
+                  />
+                )}
+                <Circle
+                  cx={scale.x(point.x)}
+                  cy={scale.y(point.y)}
+                  r={isLatest ? 4.5 : 2.5}
+                  fill={isLatest ? color : palette.base}
+                  stroke={color}
+                  strokeWidth={isLatest ? 0 : 2}
+                />
+              </G>
+            );
+          })}
       </Svg>
 
       {/* Axis labels are React Native text so they inherit the app's font. */}
@@ -133,7 +183,7 @@ export function LineChart({
           )}
         </View>
       )}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -163,9 +213,10 @@ export function BarChart({
 }: BarChartProps) {
   const box = { width, height, padding: { top: showValues ? 20 : 10, right: 4, bottom: 22, left: 4 } };
   const { bars, baseline } = barLayout(data, box);
+  const entrance = useChartEntrance();
 
   return (
-    <View style={style}>
+    <Animated.View style={[style, entrance]}>
       <Svg width={width} height={height}>
         <Defs>
           <LinearGradient id="wm-bar" x1="0" y1="0" x2="0" y2="1">
@@ -210,7 +261,7 @@ export function BarChart({
           </View>
         ))}
       </View>
-    </View>
+    </Animated.View>
   );
 }
 

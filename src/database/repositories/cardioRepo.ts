@@ -42,6 +42,7 @@ interface SegmentRow {
   environment: string;
   duration_seconds: number;
   distance_km: number | null;
+  steps: number | null;
   estimated_calories: number;
   sort_order: number;
   created_at: string;
@@ -68,6 +69,7 @@ const mapSegment = (row: SegmentRow): CardioSegment => ({
   activity_type: row.activity_type as CardioActivity,
   environment: row.environment as CardioEnvironment,
   duration_seconds: row.duration_seconds,
+  steps: row.steps ?? null,
   distance_km: row.distance_km,
   estimated_calories: row.estimated_calories,
   sort_order: row.sort_order,
@@ -163,6 +165,7 @@ export async function saveCardioSegments(
       environment: draft.environment,
       duration_seconds: draft.duration_seconds,
       distance_km: draft.distance_km,
+      steps: draft.steps,
       estimated_calories: estimate.calories,
       sort_order: index,
       created_at: previous?.created_at ?? now,
@@ -268,6 +271,7 @@ export function toDrafts(segments: CardioSegment[]): CardioSegmentDraft[] {
     environment: segment.environment,
     duration_seconds: segment.duration_seconds,
     distance_km: segment.distance_km,
+    steps: segment.steps,
   }));
 }
 
@@ -281,5 +285,6 @@ export function newDraft(
     environment,
     duration_seconds: 10 * 60,
     distance_km: null,
+    steps: null,
   };
 }

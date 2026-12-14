@@ -17,7 +17,7 @@ import { authenticate } from '../_shared/auth.ts';
 import { buildTrainingContext } from '../_shared/context.ts';
 import { callGemini } from '../_shared/gemini.ts';
 import { failure, json, preflight, readJson } from '../_shared/http.ts';
-import { reportPrompt, SYSTEM_INSTRUCTION } from '../_shared/prompts.ts';
+import { reportPrompt, SYSTEM_INSTRUCTION_REPORT } from '../_shared/prompts.ts';
 import {
   NARRATIVE_JSON_SCHEMA,
   NARRATIVE_LEGACY_SCHEMA,
@@ -64,7 +64,7 @@ Deno.serve(async (request: Request) => {
   }
 
   const result = await callGemini({
-    systemInstruction: SYSTEM_INSTRUCTION,
+    systemInstruction: SYSTEM_INSTRUCTION_REPORT,
     prompt: reportPrompt(context, { start, end }, 'one training week'),
     legacySchema: NARRATIVE_LEGACY_SCHEMA,
     jsonSchema: NARRATIVE_JSON_SCHEMA,

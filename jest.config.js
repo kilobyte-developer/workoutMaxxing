@@ -24,6 +24,8 @@ module.exports = {
     '^expo-crypto$': '<rootDir>/tests/mocks/expo-crypto.ts',
     '^expo-constants$': '<rootDir>/tests/mocks/expo-constants.ts',
     '^expo-haptics$': '<rootDir>/tests/mocks/expo-haptics.ts',
+    '^expo-sensors$': '<rootDir>/tests/mocks/expo-sensors.ts',
+    '^react-native-health-connect$': '<rootDir>/tests/mocks/react-native-health-connect.ts',
     '^@/(.*)$': '<rootDir>/src/$1',
   },
   clearMocks: true,

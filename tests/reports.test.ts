@@ -11,6 +11,7 @@
  */
 
 import type { NarrativeAnalysis, ReportData } from '@/types';
+import { palette } from '@/constants/theme';
 import { fakeServer } from './helpers/fakeSupabase';
 import { __resetDatabases } from './mocks/expo-sqlite';
 import { closeDatabase, getDatabase } from '@/database/sqlite/db';
@@ -309,8 +310,11 @@ describe('pdf export', () => {
 
   it('uses the app theme and carries the branding', () => {
     const html = buildPdfHtml(report);
-    expect(html).toContain('#C8FF3C');
-    expect(html).toContain('#0A0B0E');
+    // Asserted against the tokens rather than literal hexes: the point of the
+    // test is that the export tracks the app's theme, so retuning the palette
+    // should not require editing this file.
+    expect(html).toContain(palette.accent);
+    expect(html).toContain(palette.base);
     expect(html).toContain('WORKOUT<strong>MAXXING</strong>');
   });
 

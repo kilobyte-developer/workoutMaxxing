@@ -32,6 +32,15 @@ class FakeServer {
    * retry would duplicate data.
    */
   failAfterWrite = 0;
+  /**
+   * Columns this server does not have, per table.
+   *
+   * Models a Postgres schema that has not caught up with the device's: an
+   * upsert naming one of these columns is rejected whole, with PostgREST's own
+   * wording, exactly as the hosted project does before its migration is
+   * applied.
+   */
+  missingColumns = new Map<string, Set<string>>();
   requests: RequestRecord[] = [];
   session: { user: { id: string } } | null = { user: { id: 'test-user' } };
 
@@ -40,8 +49,26 @@ class FakeServer {
     this.online = true;
     this.failures = 0;
     this.failAfterWrite = 0;
+    this.missingColumns.clear();
     this.requests = [];
     this.session = { user: { id: 'test-user' } };
+  }
+
+  /** Declare a column absent from this server's schema. */
+  dropColumn(table: string, column: string): void {
+    const existing = this.missingColumns.get(table);
+    if (existing) existing.add(column);
+    else this.missingColumns.set(table, new Set([column]));
+  }
+
+  /** The column this server would reject in `body`, if any. */
+  rejectedColumn(table: string, body: Row): string | null {
+    const missing = this.missingColumns.get(table);
+    if (!missing) return null;
+    for (const key of Object.keys(body)) {
+      if (missing.has(key)) return key;
+    }
+    return null;
   }
 
   table(name: string): Map<string, Row> {
@@ -215,6 +242,19 @@ class TableClient {
       if (fakeServer.failures > 0) fakeServer.failures -= 1;
       fakeServer.requests.push({ table: this.tableName, op: 'upsert', failed: true });
       return { data: null, error: { message: new NetworkError().message } };
+    }
+
+    // Schema mismatch is rejected before anything is written, and the whole
+    // row is rejected — PostgREST does not partially apply a payload.
+    const rejected = fakeServer.rejectedColumn(this.tableName, body);
+    if (rejected) {
+      fakeServer.requests.push({ table: this.tableName, op: 'upsert', failed: true });
+      return {
+        data: null,
+        error: {
+          message: `Could not find the '${rejected}' column of '${this.tableName}' in the schema cache`,
+        },
+      };
     }
 
     const table = fakeServer.table(this.tableName);

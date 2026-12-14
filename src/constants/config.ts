@@ -68,6 +68,7 @@ export const APP_BUNDLE_ID = 'com.workoutmaxxing.app';
 /** Edge Function names, kept in one place so callers cannot drift. */
 export const EDGE_FUNCTIONS = {
   analyzeWorkoutPlan: 'analyze-workout-plan',
+  reviewPlanDay: 'review-plan-day',
   generateWeeklyReport: 'generate-weekly-report',
   analyzeDateRange: 'analyze-date-range',
 } as const;

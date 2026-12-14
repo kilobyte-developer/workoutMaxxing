@@ -4,16 +4,19 @@
  * Flow, in the order the spec lays out: pick one or two muscle groups (or mark
  * the day as rest), browse the matching exercise catalogue, add as many or as
  * few exercises as you want, then reorder, remove, or tune sets / rep range /
- * rest per exercise.
+ * rest per exercise. In the catalogue a tap adds and a second tap removes, so
+ * changing your mind never means closing the picker to undo.
  *
- * No arbitrary exercise count is enforced.
+ * No arbitrary exercise count is enforced by the app. "Check with AI" reviews
+ * the day against recorded recovery and says whether the volume looks right,
+ * but it only ever advises: the final plan is the user's.
  */
 
 import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import type { Exercise, MuscleGroup, PlannedExercise } from '@/types';
-import { palette, spacing } from '@/constants/theme';
+import type { DayReview, Exercise, MuscleGroup, PlannedExercise, PlanSuggestion } from '@/types';
+import { control, palette, spacing } from '@/constants/theme';
 import { AppText } from '@/components/Text';
 import { Button, IconButton, PressableCard } from '@/components/Button';
 import { Card, Divider, Gap, Row, Screen, ScreenScroll } from '@/components/Surface';
@@ -21,6 +24,8 @@ import { Badge, EmptyState, Loading, SectionHeader } from '@/components/Feedback
 import { Icon } from '@/components/Icon';
 import { Chip, NumberStepper, SegmentedControl, TextField } from '@/components/Inputs';
 import { Sheet } from '@/components/Sheet';
+import { DayReviewSheet } from '@/components/DayReviewSheet';
+import type { Decision } from '@/components/SuggestionCard';
 import { ExerciseCatalogueCard } from '@/components/ExerciseCard';
 import { ExerciseIllustration } from '@/components/ExerciseIllustration';
 import { useAuth } from '@/providers/AuthProvider';
@@ -37,6 +42,8 @@ import {
   setRestDay,
   updatePlannedExercise,
 } from '@/database/repositories/planRepo';
+import { reviewPlanDay } from '@/services/ai';
+import { applySuggestion } from '@/features/planner/applySuggestion';
 import { exerciseById, exerciseOrFallback, searchExercises } from '@/data/exerciseCatalog';
 import { MUSCLE_GROUPS, muscleGroupLabel } from '@/constants/muscles';
 import { formatLongDate, isValidLocalDate, todayLocalDate, weekStartDate } from '@/utils/date';
@@ -48,7 +55,7 @@ export default function DayPlanner() {
   const router = useRouter();
   const { userId } = useAuth();
   const { show } = useToast();
-  const { nudge } = useSync();
+  const { nudge, online } = useSync();
 
   const date = params.date && isValidLocalDate(params.date) ? params.date : todayLocalDate();
 
@@ -56,6 +63,18 @@ export default function DayPlanner() {
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<PlannedExercise | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Catalogue id currently being added or removed, if any. */
+  const [toggling, setToggling] = useState<string | null>(null);
+
+  /* The day check. Held in screen state and not persisted: it is a gate the
+     user passes through now, and what survives it is the plan itself. The
+     week review in `plan/review` is the analysis that gets stored. */
+  const [checkOpen, setCheckOpen] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [review, setReview] = useState<DayReview | null>(null);
+  const [checkFailure, setCheckFailure] = useState<string | null>(null);
+  const [decisions, setDecisions] = useState<Record<string, Decision>>({});
+  const [reviewStale, setReviewStale] = useState(false);
 
   const day = useAsyncData(
     useCallback(async () => {
@@ -72,6 +91,19 @@ export default function DayPlanner() {
     if (!detail) return [];
     return searchExercises(query, detail.day.muscle_groups);
   }, [query, detail]);
+
+  /**
+   * Every card draws an inline anatomy SVG, and the sheet is a plain view
+   * rather than a virtualised list. Scoping to the day's muscle groups used to
+   * keep this under about fifteen cards; with a 200+ entry catalogue a
+   * two-group day matches four times that, which is enough mounted SVG to be
+   * felt when the sheet opens. Paging keeps the first paint cheap and the
+   * count below tells the user the rest are reachable by searching.
+   */
+  const visibleCatalogue = useMemo(
+    () => catalogue.slice(0, CATALOGUE_PAGE_SIZE),
+    [catalogue],
+  );
 
   const selectedIds = useMemo(
     () => new Set((detail?.exercises ?? []).map((entry) => entry.exercise_id)),
@@ -142,15 +174,31 @@ export default function DayPlanner() {
     }
   };
 
-  const addExercise = async (exercise: Exercise) => {
-    if (selectedIds.has(exercise.id)) {
-      show({ message: `${exercise.name} is already in this day`, tone: 'neutral' });
-      return;
+  /**
+   * Tap a catalogue card to add it, tap it again to take it out.
+   *
+   * One write at a time: `selectedIds` is derived from the last loaded day, so
+   * a second tap arriving before the reload would otherwise be decided against
+   * stale state and add a duplicate (or remove the row twice). The guard is
+   * per-screen rather than per-card because every toggle reloads the same day.
+   */
+  const toggleExercise = async (exercise: Exercise) => {
+    if (toggling) return;
+    setToggling(exercise.id);
+    try {
+      const planned = exercises.find((entry) => entry.exercise_id === exercise.id);
+      if (planned) {
+        await removePlannedExercise(planned.id);
+        show({ message: `Removed ${exercise.name}`, tone: 'neutral', icon: 'close' });
+      } else {
+        await addPlannedExercise(planDay, exercise);
+      }
+      tapLight();
+      await day.reload();
+      nudge();
+    } finally {
+      setToggling(null);
     }
-    await addPlannedExercise(planDay, exercise);
-    tapLight();
-    await day.reload();
-    nudge();
   };
 
   const remove = async (entry: PlannedExercise) => {
@@ -172,6 +220,67 @@ export default function DayPlanner() {
     tapLight();
     await day.reload();
     nudge();
+  };
+
+  /**
+   * Ask for a verdict on this day before committing to it.
+   *
+   * The whole week goes with the request: whether 14 sets of chest is too much
+   * depends on what the days either side of it are already doing, and the week
+   * may exist only on this device if it was planned offline.
+   *
+   * The sheet opens before the answer arrives, so the wait is visible.
+   */
+  const runCheck = async () => {
+    if (!userId || checking) return;
+    setCheckOpen(true);
+    setChecking(true);
+    setCheckFailure(null);
+    try {
+      const week = await getOrCreatePlan(userId, weekStartDate(date));
+      const result = await reviewPlanDay(week, date);
+      if (!result.ok) {
+        setCheckFailure(result.message);
+        setReview(null);
+        return;
+      }
+      setReview(result.data);
+      setDecisions({});
+      setReviewStale(false);
+      tapMedium();
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  /**
+   * Apply one suggestion.
+   *
+   * Re-reads the plan first so the change lands on its current state rather
+   * than on the snapshot the review was generated from — the user may have
+   * accepted something else in between.
+   */
+  const acceptSuggestion = async (suggestion: PlanSuggestion) => {
+    if (!userId) return;
+    const fresh = await getOrCreatePlan(userId, weekStartDate(date));
+    const outcome = await applySuggestion(suggestion, fresh);
+    if (!outcome.ok) {
+      show({ message: outcome.reason, tone: 'warning', icon: 'alert' });
+      return;
+    }
+    setDecisions((previous) => ({ ...previous, [suggestion.id]: 'accepted' }));
+    // The day no longer matches what was reviewed, so the verdict above it is
+    // no longer current. Say so rather than letting it look fresh.
+    setReviewStale(true);
+    show({ message: outcome.description, tone: 'success', icon: 'check' });
+    tapMedium();
+    await day.reload();
+    nudge();
+  };
+
+  const rejectSuggestion = (suggestion: PlanSuggestion) => {
+    setDecisions((previous) => ({ ...previous, [suggestion.id]: 'rejected' }));
+    tapLight();
   };
 
   const totalSets = exercises.reduce((sum, entry) => sum + entry.target_sets, 0);
@@ -336,6 +445,27 @@ export default function DayPlanner() {
         )}
 
         <Gap size={spacing.xxl} />
+
+        {/* --- Finish ------------------------------------------- */}
+        {!planDay.is_rest_day && exercises.length > 0 && (
+          <>
+            <Button
+              label="Check this day with AI"
+              onPress={() => void runCheck()}
+              loading={checking}
+              disabled={!online}
+              fullWidth
+              icon={<Icon name="sparkles" size={16} color={palette.onAccent} />}
+            />
+            <AppText variant="caption" tone="faint" center style={styles.gapTop}>
+              {online
+                ? `${exercises.length} ${pluralize(exercises.length, 'exercise')}, ${totalSets} sets. The check compares that with your recent volume and recovery, and only advises — the plan stays yours.`
+                : 'The check needs a connection. Your day is saved on this device.'}
+            </AppText>
+            <Gap size={spacing.lg} />
+          </>
+        )}
+
         <Button label="Done" onPress={() => router.back()} variant="secondary" fullWidth />
       </ScreenScroll>
 
@@ -347,7 +477,7 @@ export default function DayPlanner() {
           setQuery('');
         }}
         title="Add exercises"
-        subtitle={planDay.muscle_groups.map(muscleGroupLabel).join(' · ')}
+        subtitle={`${planDay.muscle_groups.map(muscleGroupLabel).join(' · ')} — tap to add, tap again to remove`}
         tall
         footer={
           <Button
@@ -375,18 +505,40 @@ export default function DayPlanner() {
             message="Try a different search, or add a custom exercise from Settings."
           />
         ) : (
-          <View style={styles.list}>
-            {catalogue.map((exercise) => (
-              <ExerciseCatalogueCard
-                key={exercise.id}
-                exercise={exercise}
-                selected={selectedIds.has(exercise.id)}
-                onPress={() => void addExercise(exercise)}
-              />
-            ))}
-          </View>
+          <>
+            <View style={styles.list}>
+              {visibleCatalogue.map((exercise) => (
+                <ExerciseCatalogueCard
+                  key={exercise.id}
+                  exercise={exercise}
+                  selected={selectedIds.has(exercise.id)}
+                  onPress={() => void toggleExercise(exercise)}
+                />
+              ))}
+            </View>
+            {catalogue.length > visibleCatalogue.length && (
+              <AppText variant="caption" tone="faint" center style={styles.catalogueNote}>
+                {`Showing ${visibleCatalogue.length} of ${catalogue.length} for this day. Search to narrow it down.`}
+              </AppText>
+            )}
+          </>
         )}
       </Sheet>
+
+      {/* --- Day check ---------------------------------------- */}
+      <DayReviewSheet
+        visible={checkOpen}
+        date={date}
+        review={review}
+        running={checking}
+        failure={checkFailure}
+        decisions={decisions}
+        changed={reviewStale}
+        onClose={() => setCheckOpen(false)}
+        onRun={() => void runCheck()}
+        onAccept={(suggestion) => void acceptSuggestion(suggestion)}
+        onReject={rejectSuggestion}
+      />
 
       {/* --- Target editor ------------------------------------ */}
       {/* Keyed on the row id so the stepper state resets per exercise rather
@@ -416,7 +568,7 @@ function Header({ date, onBack }: { date: string; onBack: () => void }) {
         label="Back"
         onPress={onBack}
         size={40}
-        icon={<Icon name="chevronLeft" size={18} color={palette.text} />}
+        icon={<Icon name="chevronLeft" size={control.iconSm} color={palette.text} />}
       />
       <View style={styles.flex}>
         <AppText variant="overline" tone="accent" uppercase>
@@ -535,6 +687,9 @@ function TargetEditor({
   );
 }
 
+/** Cards drawn in the add-exercise sheet before the user must search. */
+const CATALOGUE_PAGE_SIZE = 40;
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   flip: { transform: [{ rotate: '180deg' }] },
@@ -551,6 +706,7 @@ const styles = StyleSheet.create({
   },
   restToggleOn: { backgroundColor: palette.accent, borderColor: palette.accent },
   list: { gap: spacing.sm },
+  catalogueNote: { marginTop: spacing.md },
   plannedCard: { padding: spacing.md },
   plannedBody: { flex: 1, minWidth: 0 },
   plannedActions: { gap: spacing.xs, alignItems: 'center' },

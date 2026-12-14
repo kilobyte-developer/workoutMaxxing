@@ -1,7 +1,7 @@
 /**
  * Renders the anatomy figure for an exercise.
  *
- * Primary muscles are shaded in the lime accent with a soft glow; secondary
+ * Primary muscles are shaded in the cyan accent with a soft glow; secondary
  * muscles in the warm accent at lower opacity. The body itself is a graphite
  * gradient so the figure reads as a lit 3D form rather than a flat outline.
  */
@@ -19,7 +19,7 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 import type { AnatomyView, MuscleRegion } from '@/types';
-import { palette } from '@/constants/theme';
+import { anatomy, palette } from '@/constants/theme';
 import {
   BODY_CENTRE,
   BODY_PAIRED,
@@ -130,17 +130,17 @@ function AnatomyFigureBase({
       <Svg width={width} height={height} viewBox={`0 0 ${VIEW_BOX_WIDTH} ${VIEW_BOX_HEIGHT}`}>
         <Defs>
           <LinearGradient id="wm-body" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor="#333A47" />
-            <Stop offset="0.55" stopColor="#262C37" />
-            <Stop offset="1" stopColor="#1A1F28" />
+            <Stop offset="0" stopColor={anatomy.bodyHigh} />
+            <Stop offset="0.55" stopColor={anatomy.bodyMid} />
+            <Stop offset="1" stopColor={anatomy.bodyLow} />
           </LinearGradient>
           <LinearGradient id="wm-primary" x1="0" y1="0" x2="0.6" y2="1">
             <Stop offset="0" stopColor={palette.accent} />
-            <Stop offset="1" stopColor="#8FCB1F" />
+            <Stop offset="1" stopColor={anatomy.primaryDeep} />
           </LinearGradient>
           <LinearGradient id="wm-secondary" x1="0" y1="0" x2="0.6" y2="1">
             <Stop offset="0" stopColor={palette.gold} />
-            <Stop offset="1" stopColor="#D2701F" />
+            <Stop offset="1" stopColor={anatomy.secondaryDeep} />
           </LinearGradient>
           <RadialGradient id="wm-glow" cx="0.5" cy="0.5" r="0.5">
             <Stop offset="0" stopColor={palette.accent} stopOpacity="0.45" />

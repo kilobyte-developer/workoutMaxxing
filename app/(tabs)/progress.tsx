@@ -102,7 +102,11 @@ export default function ProgressTab() {
           <AppText variant="overline" tone="accent" uppercase>
             Progress
           </AppText>
-          <AppText variant="h2">Last {WINDOW_DAYS} days</AppText>
+          <AppText variant="h1">Last {WINDOW_DAYS} days</AppText>
+          <AppText variant="small" tone="muted" style={styles.headerSub}>
+            Computed from your logged sets, check-ins and sessions — nothing is
+            estimated unless it says so.
+          </AppText>
         </View>
 
         <SegmentedControl options={SECTIONS} value={section} onChange={setSection} />
@@ -232,7 +236,7 @@ function BodySection({ data, unit }: { data: Data | null; unit: 'kg' | 'lb' }) {
       <Gap size={spacing.lg} />
       <SectionHeader title="Weight trend" subtitle={`${weights.length} ${pluralize(weights.length, 'check-in')}`} />
       {weightPoints.length > 1 ? (
-        <Card tone="default" padded={false} style={styles.chartCard}>
+        <Card tone="sunken" padded={false} style={styles.chartCard}>
           <LineChart points={weightPoints} minSpan={2} width={300} height={176} />
         </Card>
       ) : (
@@ -242,7 +246,7 @@ function BodySection({ data, unit }: { data: Data | null; unit: 'kg' | 'lb' }) {
       <Gap size={spacing.lg} />
       <SectionHeader title="Body fat" subtitle="Optional measurement" />
       {fatPoints.length > 1 ? (
-        <Card tone="default" padded={false} style={styles.chartCard}>
+        <Card tone="sunken" padded={false} style={styles.chartCard}>
           <LineChart points={fatPoints} color={palette.gold} minSpan={2} unit="%" width={300} height={150} />
         </Card>
       ) : (
@@ -332,7 +336,7 @@ function StrengthSection({
         subtitle={progression[0] ? progression[0].exerciseName : 'Your most-trained lift'}
       />
       {progression[0] && progression[0].points.length > 1 ? (
-        <Card tone="default" padded={false} style={styles.chartCard}>
+        <Card tone="sunken" padded={false} style={styles.chartCard}>
           <LineChart
             points={progression[0].points.map((point, index) => ({
               x: index,
@@ -358,7 +362,7 @@ function StrengthSection({
       <Gap size={spacing.lg} />
       <SectionHeader title="Volume trend" subtitle="Last 28 days" />
       {dailyVolume.length > 0 ? (
-        <Card tone="default" padded={false} style={styles.chartCard}>
+        <Card tone="sunken" padded={false} style={styles.chartCard}>
           <BarChart
             data={dailyVolume.slice(-14).map((entry) => ({
               value: entry.volumeKg,
@@ -489,7 +493,7 @@ function ConsistencySection({ data, unit }: { data: Data | null; unit: 'kg' | 'l
 
       <Gap size={spacing.lg} />
       <SectionHeader title="Weekly frequency" subtitle="Completed workouts per week" />
-      <Card tone="default" padded={false} style={styles.chartCard}>
+      <Card tone="sunken" padded={false} style={styles.chartCard}>
         <BarChart
           data={consistency.map((week) => ({
             value: week.completed,
@@ -535,7 +539,7 @@ function ConsistencySection({ data, unit }: { data: Data | null; unit: 'kg' | 'l
         <EmptyState compact title="No muscle-group volume" message="Log sets to populate this." />
       ) : (
         <>
-          <Card tone="default" padded={false} style={styles.chartCard}>
+          <Card tone="sunken" padded={false} style={styles.chartCard}>
             <BarChart
               data={muscleGroups
                 .slice()
@@ -622,7 +626,7 @@ function CardioSection({ data }: { data: Data | null }) {
 
       <Gap size={spacing.lg} />
       <SectionHeader title="Energy by activity" />
-      <Card tone="default" padded={false} style={styles.chartCard}>
+      <Card tone="sunken" padded={false} style={styles.chartCard}>
         <BarChart
           data={activities.map((activity) => ({
             value: Math.round(cardio.byActivity[activity].calories),
@@ -738,7 +742,7 @@ function RecoverySection({ data }: { data: Data | null }) {
       <Gap size={spacing.lg} />
       <SectionHeader title="Sleep" subtitle="Hours per night" />
       {sleepPoints.length > 1 ? (
-        <Card tone="default" padded={false} style={styles.chartCard}>
+        <Card tone="sunken" padded={false} style={styles.chartCard}>
           <LineChart points={sleepPoints} color={palette.info} unit="h" includeZero width={300} height={160} />
         </Card>
       ) : (
@@ -781,7 +785,8 @@ function RecoverySection({ data }: { data: Data | null }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  header: { paddingTop: spacing.md, marginBottom: spacing.lg },
+  header: { paddingTop: spacing.sm, marginBottom: spacing.lg },
+  headerSub: { marginTop: spacing.sm, maxWidth: 330 },
   chartCard: { paddingVertical: spacing.lg, paddingHorizontal: spacing.sm, alignItems: 'center' },
   row: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   right: { alignItems: 'flex-end' },

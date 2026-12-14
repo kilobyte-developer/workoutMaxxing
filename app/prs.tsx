@@ -9,7 +9,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { PersonalRecord } from '@/types';
-import { palette, spacing } from '@/constants/theme';
+import { control, palette, spacing } from '@/constants/theme';
 import { AppText } from '@/components/Text';
 import { IconButton } from '@/components/Button';
 import { Card, Divider, Gap, Row, Screen, ScreenScroll } from '@/components/Surface';
@@ -65,7 +65,7 @@ export default function PRHistory() {
           label="Back"
           onPress={() => router.back()}
           size={40}
-          icon={<Icon name="chevronLeft" size={18} color={palette.text} />}
+          icon={<Icon name="chevronLeft" size={control.iconSm} color={palette.text} />}
         />
         <View style={styles.flex}>
           <AppText variant="overline" tone="gold" uppercase>
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(255,154,60,0.18)',
+    backgroundColor: palette.goldSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },

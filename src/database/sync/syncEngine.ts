@@ -17,6 +17,10 @@
  *   re-push.
  * - **No clobbering of local work.** The pull phase skips rows that still have
  *   pending local changes.
+ * - **No stalling behind a schema that has not caught up.** A column Postgres
+ *   does not have yet is learned from the rejection and dropped for the rest
+ *   of the session, so the rest of the row — and the rest of that table's
+ *   queue — still gets through.
  */
 
 import { IS_SUPABASE_CONFIGURED, SYNC_KEYS } from '@/constants/config';
@@ -24,11 +28,13 @@ import type { OutboxRow, SyncStatus, SyncableEntity } from '@/types';
 import { getSyncMeta, run, setSyncMeta } from '../sqlite/db';
 import { PULL_ORDER, PUSH_ORDER } from '../sqlite/schema';
 import { isNetworkError, supabase } from '@/services/supabase';
-import { ENTITY_MAP, toRemoteBody } from './entityMap';
+import { ENTITY_MAP, toRemoteBody, type EntityDescriptor } from './entityMap';
 import {
   applyRemoteRecord,
   finaliseDelete,
   markRecordSynced,
+  unknownRemoteColumn,
+  withoutColumns,
 } from './records';
 import {
   markFailed,
@@ -62,6 +68,15 @@ class SyncEngine {
   private userId: string | null = null;
   private status: SyncStatus = { kind: 'synced', lastSyncedAt: null };
   private lastError: string | null = null;
+  /**
+   * Columns Postgres rejected as unknown, per table, learned at runtime.
+   *
+   * Deliberately in memory only: it is a record of what the server looked like
+   * a moment ago, not a fact about the data. Forgetting it on restart means at
+   * most one rejected request per table per launch, and means a column stops
+   * being skipped as soon as the migration that adds it has been applied.
+   */
+  private unknownRemoteColumns = new Map<string, Set<string>>();
 
   subscribe(listener: Listener): () => void {
     this.listeners.add(listener);
@@ -154,7 +169,13 @@ class SyncEngine {
     }
     this.userId = session.user.id;
 
-    if (trigger === 'manual') await resetBackoff();
+    if (trigger === 'manual') {
+      await resetBackoff();
+      // An explicit "Sync now" is also the moment to forget which columns the
+      // server was missing: it is what the user taps after applying a pending
+      // migration, and re-learning costs one rejected request per table.
+      this.unknownRemoteColumns.clear();
+    }
 
     this.running = true;
     this.lastError = null;
@@ -271,16 +292,53 @@ class SyncEngine {
     if (descriptor.ownerColumn === 'user_id') body.user_id = userId;
     else body.id = body.id ?? userId;
 
-    const { error } = await supabase
-      .from(descriptor.table)
-      .upsert(body, {
-        onConflict: 'id',
-        // Immutable logs: if the server already has this row, leave it alone.
-        ignoreDuplicates: descriptor.conflict === 'immutable',
-      });
-
-    if (error) throw new Error(error.message);
+    await this.upsertRow(descriptor, body);
     await markRecordSynced(entity, operation.entity_id);
+  }
+
+  /**
+   * Upsert one row, retrying without any column the server says it does not
+   * have.
+   *
+   * The payload is every column of the local row, so a local migration that
+   * has shipped ahead of its Postgres counterpart would otherwise fail the
+   * whole upsert and block that table's queue — the row keeps its data and
+   * retries, but nothing else in the table gets through either. Dropping the
+   * one column the server named lets the rest of the row land now, and the
+   * column resumes syncing on the row's next edit once the migration is
+   * applied.
+   *
+   * The loop is bounded by how many columns the row actually has, since each
+   * pass must name a column not already dropped, and any other error is
+   * re-thrown on the spot.
+   */
+  private async upsertRow(
+    descriptor: EntityDescriptor,
+    body: Record<string, unknown>,
+  ): Promise<void> {
+    const skip = this.unknownRemoteColumns.get(descriptor.table) ?? new Set<string>();
+
+    for (let attempt = 0; attempt <= Object.keys(body).length; attempt += 1) {
+      const { error } = await supabase
+        .from(descriptor.table)
+        .upsert(withoutColumns(body, skip), {
+          onConflict: 'id',
+          // Immutable logs: if the server already has this row, leave it alone.
+          ignoreDuplicates: descriptor.conflict === 'immutable',
+        });
+
+      if (!error) return;
+
+      const column = unknownRemoteColumn(error.message);
+      if (!column || skip.has(column) || !(column in body)) {
+        throw new Error(error.message);
+      }
+
+      skip.add(column);
+      this.unknownRemoteColumns.set(descriptor.table, skip);
+    }
+
+    throw new Error(`Could not push a ${descriptor.table} row the server accepts.`);
   }
 
   /* ---------------------------------------------------------------- */

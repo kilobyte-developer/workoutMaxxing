@@ -1,14 +1,24 @@
 {
-  "version": 1,
+  "version": 2,
   "notes": "Bundled exercise catalogue. Edit freely: ids are stable and are the only thing stored on historical records, so renaming an exercise never rewrites history. MET values come from the Compendium of Physical Activities resistance-training entries (3.5 light/moderate, 5.0 squats slow or explosive, 6.0 vigorous effort) and are used only for the conservative calorie estimate.",
   "exercises": [
     {
       "id": "barbell-bench-press",
       "name": "Barbell Bench Press",
       "primaryMuscleGroup": "chest",
-      "muscleGroups": ["chest", "triceps", "shoulders"],
-      "primaryRegions": ["pec_lower", "pec_upper"],
-      "secondaryRegions": ["triceps", "delt_front"],
+      "muscleGroups": [
+        "chest",
+        "triceps",
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "pec_lower",
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "delt_front"
+      ],
       "equipment": "barbell",
       "category": "horizontal_push",
       "anatomyView": "front",
@@ -22,126 +32,19 @@
       "loadType": "external"
     },
     {
-      "id": "dumbbell-bench-press",
-      "name": "Dumbbell Bench Press",
-      "primaryMuscleGroup": "chest",
-      "muscleGroups": ["chest", "triceps", "shoulders"],
-      "primaryRegions": ["pec_lower", "pec_upper"],
-      "secondaryRegions": ["triceps", "delt_front"],
-      "equipment": "dumbbell",
-      "category": "horizontal_push",
-      "anatomyView": "front",
-      "description": "Independent loading lets each side move through a longer range than a bar allows, with less shoulder constraint.",
-      "instructions": [
-        "Kick the dumbbells into position and set your shoulder blades back.",
-        "Lower until the handles are level with the chest.",
-        "Press up and slightly together, stopping short of clashing the bells."
-      ],
-      "met": 4.5,
-      "loadType": "external"
-    },
-    {
-      "id": "incline-dumbbell-press",
-      "name": "Incline Dumbbell Press",
-      "primaryMuscleGroup": "chest",
-      "muscleGroups": ["chest", "shoulders", "triceps"],
-      "primaryRegions": ["pec_upper"],
-      "secondaryRegions": ["delt_front", "triceps"],
-      "equipment": "dumbbell",
-      "category": "horizontal_push",
-      "anatomyView": "front",
-      "description": "Incline angle biases the clavicular (upper) pec fibres that a flat press under-loads.",
-      "instructions": [
-        "Set the bench to roughly 30 degrees — steeper turns it into a shoulder press.",
-        "Lower the dumbbells to upper-chest level with control.",
-        "Press up without letting the elbows flare past the wrists."
-      ],
-      "met": 4.5,
-      "loadType": "external"
-    },
-    {
-      "id": "incline-barbell-bench-press",
-      "name": "Incline Barbell Bench Press",
-      "primaryMuscleGroup": "chest",
-      "muscleGroups": ["chest", "shoulders", "triceps"],
-      "primaryRegions": ["pec_upper"],
-      "secondaryRegions": ["delt_front", "triceps"],
-      "equipment": "barbell",
-      "category": "horizontal_push",
-      "anatomyView": "front",
-      "description": "Barbell version of the incline press. Allows heavier loading than dumbbells at the cost of range of motion.",
-      "instructions": [
-        "Set the bench to 30 degrees and grip slightly outside shoulder width.",
-        "Lower the bar to just below the collarbone.",
-        "Drive back up in a straight line over the upper chest."
-      ],
-      "met": 5,
-      "loadType": "external"
-    },
-    {
-      "id": "decline-bench-press",
-      "name": "Decline Bench Press",
-      "primaryMuscleGroup": "chest",
-      "muscleGroups": ["chest", "triceps"],
-      "primaryRegions": ["pec_lower"],
-      "secondaryRegions": ["triceps", "delt_front"],
-      "equipment": "barbell",
-      "category": "horizontal_push",
-      "anatomyView": "front",
-      "description": "Decline angle shortens the range and emphasises the sternal (lower) pec with reduced front-delt involvement.",
-      "instructions": [
-        "Lock your legs into the bench before unracking.",
-        "Lower the bar to the lower chest.",
-        "Press up without bouncing out of the bottom."
-      ],
-      "met": 5,
-      "loadType": "external"
-    },
-    {
-      "id": "chest-press-machine",
-      "name": "Chest Press Machine",
-      "primaryMuscleGroup": "chest",
-      "muscleGroups": ["chest", "triceps"],
-      "primaryRegions": ["pec_lower", "pec_upper"],
-      "secondaryRegions": ["triceps", "delt_front"],
-      "equipment": "machine",
-      "category": "horizontal_push",
-      "anatomyView": "front",
-      "description": "Fixed path press. Good for accumulating pressing volume late in a session when stability is the limiting factor.",
-      "instructions": [
-        "Set the seat so the handles sit level with the mid chest.",
-        "Press out without locking the elbows hard.",
-        "Return under control until you feel a stretch across the chest."
-      ],
-      "met": 4,
-      "loadType": "external"
-    },
-    {
-      "id": "pec-deck",
-      "name": "Pec Deck",
-      "primaryMuscleGroup": "chest",
-      "muscleGroups": ["chest"],
-      "primaryRegions": ["pec_lower", "pec_upper"],
-      "secondaryRegions": ["delt_front"],
-      "equipment": "machine",
-      "category": "isolation",
-      "anatomyView": "front",
-      "description": "Machine adduction movement. Isolates the pec with the elbow angle fixed, removing triceps contribution.",
-      "instructions": [
-        "Set the pads so your elbows start level with your shoulders.",
-        "Squeeze the pads together using the chest, not the hands.",
-        "Open back out until you feel the stretch, then reverse."
-      ],
-      "met": 3.5,
-      "loadType": "external"
-    },
-    {
       "id": "cable-chest-fly",
       "name": "Cable Chest Fly",
       "primaryMuscleGroup": "chest",
-      "muscleGroups": ["chest"],
-      "primaryRegions": ["pec_lower", "pec_upper"],
-      "secondaryRegions": ["delt_front"],
+      "muscleGroups": [
+        "chest"
+      ],
+      "primaryRegions": [
+        "pec_lower",
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "delt_front"
+      ],
       "equipment": "cable",
       "category": "isolation",
       "anatomyView": "front",
@@ -155,12 +58,189 @@
       "loadType": "external"
     },
     {
+      "id": "chest-press-machine",
+      "name": "Chest Press Machine",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "triceps"
+      ],
+      "primaryRegions": [
+        "pec_lower",
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "delt_front"
+      ],
+      "equipment": "machine",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Fixed path press. Good for accumulating pressing volume late in a session when stability is the limiting factor.",
+      "instructions": [
+        "Set the seat so the handles sit level with the mid chest.",
+        "Press out without locking the elbows hard.",
+        "Return under control until you feel a stretch across the chest."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "decline-bench-press",
+      "name": "Decline Bench Press",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "triceps"
+      ],
+      "primaryRegions": [
+        "pec_lower"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "delt_front"
+      ],
+      "equipment": "barbell",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Decline angle shortens the range and emphasises the sternal (lower) pec with reduced front-delt involvement.",
+      "instructions": [
+        "Lock your legs into the bench before unracking.",
+        "Lower the bar to the lower chest.",
+        "Press up without bouncing out of the bottom."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "dumbbell-bench-press",
+      "name": "Dumbbell Bench Press",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "triceps",
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "pec_lower",
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "delt_front"
+      ],
+      "equipment": "dumbbell",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Independent loading lets each side move through a longer range than a bar allows, with less shoulder constraint.",
+      "instructions": [
+        "Kick the dumbbells into position and set your shoulder blades back.",
+        "Lower until the handles are level with the chest.",
+        "Press up and slightly together, stopping short of clashing the bells."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "incline-barbell-bench-press",
+      "name": "Incline Barbell Bench Press",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "shoulders",
+        "triceps"
+      ],
+      "primaryRegions": [
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "delt_front",
+        "triceps"
+      ],
+      "equipment": "barbell",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Barbell version of the incline press. Allows heavier loading than dumbbells at the cost of range of motion.",
+      "instructions": [
+        "Set the bench to 30 degrees and grip slightly outside shoulder width.",
+        "Lower the bar to just below the collarbone.",
+        "Drive back up in a straight line over the upper chest."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "incline-dumbbell-press",
+      "name": "Incline Dumbbell Press",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "shoulders",
+        "triceps"
+      ],
+      "primaryRegions": [
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "delt_front",
+        "triceps"
+      ],
+      "equipment": "dumbbell",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Incline angle biases the clavicular (upper) pec fibres that a flat press under-loads.",
+      "instructions": [
+        "Set the bench to roughly 30 degrees — steeper turns it into a shoulder press.",
+        "Lower the dumbbells to upper-chest level with control.",
+        "Press up without letting the elbows flare past the wrists."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "pec-deck",
+      "name": "Pec Deck",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest"
+      ],
+      "primaryRegions": [
+        "pec_lower",
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "delt_front"
+      ],
+      "equipment": "machine",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Machine adduction movement. Isolates the pec with the elbow angle fixed, removing triceps contribution.",
+      "instructions": [
+        "Set the pads so your elbows start level with your shoulders.",
+        "Squeeze the pads together using the chest, not the hands.",
+        "Open back out until you feel the stretch, then reverse."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
       "id": "push-ups",
       "name": "Push-ups",
       "primaryMuscleGroup": "chest",
-      "muscleGroups": ["chest", "triceps", "core"],
-      "primaryRegions": ["pec_lower", "pec_upper"],
-      "secondaryRegions": ["triceps", "delt_front", "abs_upper"],
+      "muscleGroups": [
+        "chest",
+        "triceps",
+        "core"
+      ],
+      "primaryRegions": [
+        "pec_lower",
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "delt_front",
+        "abs_upper"
+      ],
       "equipment": "bodyweight",
       "category": "horizontal_push",
       "anatomyView": "front",
@@ -175,51 +255,663 @@
       "bodyweightFactor": 0.64
     },
     {
-      "id": "lat-pulldown",
-      "name": "Lat Pulldown",
-      "primaryMuscleGroup": "back",
-      "muscleGroups": ["back", "biceps"],
-      "primaryRegions": ["lat"],
-      "secondaryRegions": ["biceps", "traps_mid", "delt_rear"],
-      "equipment": "cable",
-      "category": "vertical_pull",
-      "anatomyView": "back",
-      "description": "Loadable vertical pull. The practical substitute for pull-ups when you need to control the load precisely.",
+      "id": "assisted-chest-dips",
+      "name": "Assisted Chest Dips",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "triceps",
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "pec_lower"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "delt_front"
+      ],
+      "equipment": "assisted_machine",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Dip with counterweight. The weight entered is subtracted from bodyweight, so reducing it over weeks is the progression.",
       "instructions": [
-        "Grip slightly outside shoulder width and set the thigh pad.",
-        "Pull the bar to the collarbone by driving the elbows down.",
-        "Let the bar rise until the lats are fully lengthened."
+        "Set the assist weight and kneel on the pad with the bars in a forward-lean position.",
+        "Lower until the upper arms reach parallel.",
+        "Press back up and keep the forward lean to hold the chest bias."
+      ],
+      "met": 4.5,
+      "loadType": "assisted",
+      "bodyweightFactor": 0.95
+    },
+    {
+      "id": "barbell-floor-press",
+      "name": "Barbell Floor Press",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "triceps",
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "pec_lower",
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "delt_front"
+      ],
+      "equipment": "barbell",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "The floor stops the elbows at 90 degrees, cutting the bottom range. Heavy pressing with far less shoulder stretch.",
+      "instructions": [
+        "Lie on the floor under the bar with knees bent and feet flat.",
+        "Lower until the upper arms rest on the floor, then pause briefly.",
+        "Press back to lockout without bouncing the elbows."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "chest-dips",
+      "name": "Chest Dips",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "triceps",
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "pec_lower"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "delt_front"
+      ],
+      "equipment": "bodyweight",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Leaning dip. Nearly full bodyweight through the lower pec in a deep stretch, which makes it the hardest chest movement most gyms offer. Log added plates as weight.",
+      "instructions": [
+        "Take the bars and lean the torso forward about 30 degrees with the elbows flared slightly.",
+        "Lower until the upper arms are roughly parallel to the floor.",
+        "Press back up while staying leaned forward, stopping short of a hard lockout."
+      ],
+      "met": 5,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.95
+    },
+    {
+      "id": "close-grip-dumbbell-press",
+      "name": "Close-Grip Dumbbell Press",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "triceps"
+      ],
+      "primaryRegions": [
+        "pec_lower",
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "delt_front"
+      ],
+      "equipment": "dumbbell",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Squeeze press: the bells stay pressed together throughout, adding constant adduction tension that a normal press loses at the top.",
+      "instructions": [
+        "Press the dumbbells firmly together over the chest, palms facing each other.",
+        "Lower to the chest while keeping them jammed together.",
+        "Press back up, squeezing inward the whole way."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "decline-chest-press-machine",
+      "name": "Decline Chest Press Machine",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "triceps"
+      ],
+      "primaryRegions": [
+        "pec_lower"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "delt_front"
+      ],
+      "equipment": "machine",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Downward press angle on a machine, biasing the lower pec with the shoulder in a comfortable position.",
+      "instructions": [
+        "Set the seat high so the handles sit below chest height.",
+        "Press down and forward along the handle path.",
+        "Control the return until the chest is loaded in the stretch."
       ],
       "met": 4,
       "loadType": "external"
     },
     {
-      "id": "pull-ups",
-      "name": "Pull-ups",
-      "primaryMuscleGroup": "back",
-      "muscleGroups": ["back", "biceps", "core"],
-      "primaryRegions": ["lat"],
-      "secondaryRegions": ["biceps", "traps_mid", "delt_rear", "abs_upper"],
-      "equipment": "bodyweight",
-      "category": "vertical_pull",
-      "anatomyView": "back",
-      "description": "The reference vertical pull. Enter added weight in the weight field; bodyweight is accounted for automatically.",
-      "instructions": [
-        "Hang from a pronated grip with the shoulder blades set down.",
-        "Pull until the chin clears the bar, leading with the elbows.",
-        "Lower all the way to a full hang under control."
+      "id": "decline-dumbbell-fly",
+      "name": "Decline Dumbbell Fly",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest"
       ],
-      "met": 6,
+      "primaryRegions": [
+        "pec_lower"
+      ],
+      "secondaryRegions": [
+        "delt_front"
+      ],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Declined fly. The adduction line runs down and across, which is where the sternal pec fibres pull hardest.",
+      "instructions": [
+        "Hook your legs into a declined bench and start with the bells above the lower chest.",
+        "Open out slowly with the elbows held in a soft bend.",
+        "Pull back together along the same arc."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "decline-dumbbell-press",
+      "name": "Decline Dumbbell Press",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "triceps"
+      ],
+      "primaryRegions": [
+        "pec_lower"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "delt_front"
+      ],
+      "equipment": "dumbbell",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Decline angle with independent bells. Shortest range to the sternal pecs and the kindest press angle for a cranky shoulder.",
+      "instructions": [
+        "Set the bench to roughly 15-30 degrees of decline and hook your legs in before taking the bells.",
+        "Lower to the lower chest with the elbows tracking at about 45 degrees.",
+        "Press up without letting the bells drift back over the face."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "decline-push-ups",
+      "name": "Decline Push-Ups",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "shoulders",
+        "triceps",
+        "core"
+      ],
+      "primaryRegions": [
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "delt_front",
+        "triceps",
+        "abs_upper"
+      ],
+      "equipment": "bodyweight",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Feet elevated, which raises both the load and the press angle so the upper chest and front delt take more of it.",
+      "instructions": [
+        "Put your feet on a bench with your hands on the floor under the shoulders.",
+        "Lower the chest to the floor keeping the body in one line.",
+        "Press up without piking the hips."
+      ],
+      "met": 5.5,
       "loadType": "bodyweight",
-      "bodyweightFactor": 0.95
+      "bodyweightFactor": 0.7
+    },
+    {
+      "id": "dumbbell-chest-fly",
+      "name": "Dumbbell Chest Fly",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest"
+      ],
+      "primaryRegions": [
+        "pec_lower",
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "delt_front"
+      ],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Pure adduction with the longest loaded stretch of any chest movement. Load it conservatively: tension peaks exactly where the shoulder is weakest.",
+      "instructions": [
+        "Lie flat with a soft bend in the elbows and hold it there for the whole set.",
+        "Open the arms wide until the chest is stretched, not until the shoulders roll forward.",
+        "Bring the bells back together over the chest like hugging a barrel."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "dumbbell-floor-press",
+      "name": "Dumbbell Floor Press",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "triceps",
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "pec_lower",
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "delt_front"
+      ],
+      "equipment": "dumbbell",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Floor-limited dumbbell press. A dependable substitute when no bench is free and a safe way to press near failure alone.",
+      "instructions": [
+        "Sit down with the bells on your thighs and roll back onto the floor with them.",
+        "Lower until the triceps touch down, then pause.",
+        "Press up without letting the bells drift towards your head."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "high-to-low-cable-fly",
+      "name": "High-to-Low Cable Fly",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest"
+      ],
+      "primaryRegions": [
+        "pec_lower"
+      ],
+      "secondaryRegions": [
+        "delt_front"
+      ],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Downward sweep from the high pulleys. Matches the lower sternal fibres and finishes with the hands crossed in front of the hips.",
+      "instructions": [
+        "Set both pulleys high and take a handle in each hand.",
+        "Step forward into a stagger and sweep the handles down and together towards the hips.",
+        "Hold the squeeze briefly, then let the arms rise back under tension."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "incline-cable-press",
+      "name": "Incline Cable Press",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "shoulders",
+        "triceps"
+      ],
+      "primaryRegions": [
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "delt_front",
+        "triceps"
+      ],
+      "equipment": "cable",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Upper-chest press against cables, which keep the load constant through the whole stroke rather than easing off at the top.",
+      "instructions": [
+        "Set an incline bench between two low pulleys and take a handle in each hand.",
+        "Press up and in towards a point above the upper chest.",
+        "Lower slowly until the upper pec is loaded in the stretch."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "incline-chest-press-machine",
+      "name": "Incline Chest Press Machine",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "shoulders",
+        "triceps"
+      ],
+      "primaryRegions": [
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "delt_front",
+        "triceps"
+      ],
+      "equipment": "machine",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Upper-chest pressing with no stabilisation cost. The easiest way to add incline volume late in a session.",
+      "instructions": [
+        "Set the seat so the handles sit level with your upper chest.",
+        "Press out without locking the elbows hard.",
+        "Return until you feel a stretch across the upper pec, then press again."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "incline-dumbbell-fly",
+      "name": "Incline Dumbbell Fly",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "delt_front"
+      ],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Fly on an incline, moving the stretch and the adduction line onto the upper pec.",
+      "instructions": [
+        "Set the bench to roughly 30 degrees and start with the bells over the upper chest.",
+        "Open out with a fixed soft elbow bend until you feel the upper pec stretch.",
+        "Sweep back up and together without turning it into a press."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "incline-push-ups",
+      "name": "Incline Push-Ups",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "triceps",
+        "core"
+      ],
+      "primaryRegions": [
+        "pec_lower",
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "delt_front",
+        "abs_upper"
+      ],
+      "equipment": "bodyweight",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Hands elevated, which reduces the share of bodyweight pressed. The scaling step that makes push-ups trainable before full ones are possible.",
+      "instructions": [
+        "Set your hands on a bench or bar at about hip height, slightly wider than the shoulders.",
+        "Hold a straight line from heels to head and lower the chest to the surface.",
+        "Press back up without letting the hips sag."
+      ],
+      "met": 3.8,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.5
+    },
+    {
+      "id": "low-to-high-cable-fly",
+      "name": "Low-to-High Cable Fly",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "delt_front"
+      ],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Scooping up from the low pulleys. The line of pull runs up and inwards, matching the upper pec fibres and loading them hardest at full contraction.",
+      "instructions": [
+        "Set both pulleys at the lowest setting and take a handle in each hand, palms forward.",
+        "Stagger your stance and scoop the handles up and together towards chin height.",
+        "Squeeze at the top, then lower along the same diagonal under control."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "plate-loaded-chest-press",
+      "name": "Plate-Loaded Chest Press",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "triceps",
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "pec_lower",
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "delt_front"
+      ],
+      "equipment": "machine",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Converging plate-loaded press. Each arm travels independently, so a strong side cannot carry a weak one.",
+      "instructions": [
+        "Set the seat so the handles start level with the mid chest.",
+        "Press both arms out evenly, letting the handles converge.",
+        "Lower under control to a full stretch without clanging the plates."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "single-arm-cable-fly",
+      "name": "Single-Arm Cable Fly",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest"
+      ],
+      "primaryRegions": [
+        "pec_lower",
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "delt_front"
+      ],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "One side at a time, so the working arm can cross the midline — a range a two-handed fly cannot reach.",
+      "instructions": [
+        "Set the pulley at chest height and take the handle with the far hand.",
+        "Sweep across the body past the midline and squeeze.",
+        "Let the arm travel back out into a full stretch before the next rep."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "smith-machine-bench-press",
+      "name": "Smith Machine Bench Press",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "triceps",
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "pec_lower",
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "delt_front"
+      ],
+      "equipment": "smith_machine",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Fixed bar path removes the balance demand, so effort goes into the pecs rather than into stabilising. Useful close to failure without a spotter.",
+      "instructions": [
+        "Set the bench so the bar lands on your lower chest, and set the safety catches.",
+        "Unhook, lower under control until the bar touches the chest.",
+        "Press back to the top and rotate the hooks in to rack it."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "smith-machine-decline-press",
+      "name": "Smith Machine Decline Press",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "triceps"
+      ],
+      "primaryRegions": [
+        "pec_lower"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "delt_front"
+      ],
+      "equipment": "smith_machine",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Guided decline press. Keeps the lower-pec bias of a decline while removing the awkward unrack.",
+      "instructions": [
+        "Set a declined bench under the bar and hook your legs in.",
+        "Unhook and lower to the lower chest.",
+        "Press up and rotate the hooks to rack before sitting up."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "smith-machine-incline-press",
+      "name": "Smith Machine Incline Press",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "shoulders",
+        "triceps"
+      ],
+      "primaryRegions": [
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "delt_front",
+        "triceps"
+      ],
+      "equipment": "smith_machine",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Upper-chest press on a fixed path. The guided bar lets you chase the last few reps on an incline without a spotter.",
+      "instructions": [
+        "Set the bench to roughly 30 degrees with the bar lining up over the upper chest.",
+        "Lower to just below the collarbone with the elbows tucked.",
+        "Press back to the top without shrugging the shoulders up."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "cable-chest-press",
+      "name": "Standing Cable Chest Press",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "triceps",
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "pec_lower",
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "delt_front"
+      ],
+      "equipment": "cable",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "Press with the resistance behind you, so tension stays high at lockout where a barbell goes slack.",
+      "instructions": [
+        "Set both pulleys at chest height and face away with a staggered stance.",
+        "Press both handles forward and slightly together.",
+        "Return until you feel the chest stretch, keeping the ribs down."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "wide-grip-push-ups",
+      "name": "Wide-Grip Push-Ups",
+      "primaryMuscleGroup": "chest",
+      "muscleGroups": [
+        "chest",
+        "triceps",
+        "core"
+      ],
+      "primaryRegions": [
+        "pec_lower",
+        "pec_upper"
+      ],
+      "secondaryRegions": [
+        "delt_front",
+        "triceps",
+        "abs_upper"
+      ],
+      "equipment": "bodyweight",
+      "category": "horizontal_push",
+      "anatomyView": "front",
+      "description": "A wider hand position shortens the triceps contribution and pushes more of the work onto the pecs.",
+      "instructions": [
+        "Set the hands well outside shoulder width.",
+        "Lower until the chest is just off the floor, elbows flaring to about 60 degrees.",
+        "Press back up and hold a straight body line throughout."
+      ],
+      "met": 5,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.64
     },
     {
       "id": "assisted-pull-ups",
       "name": "Assisted Pull-ups",
       "primaryMuscleGroup": "back",
-      "muscleGroups": ["back", "biceps"],
-      "primaryRegions": ["lat"],
-      "secondaryRegions": ["biceps", "traps_mid"],
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "lat"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "traps_mid"
+      ],
       "equipment": "assisted_machine",
       "category": "vertical_pull",
       "anatomyView": "back",
@@ -234,31 +926,22 @@
       "bodyweightFactor": 0.95
     },
     {
-      "id": "seated-cable-row",
-      "name": "Seated Cable Row",
-      "primaryMuscleGroup": "back",
-      "muscleGroups": ["back", "biceps"],
-      "primaryRegions": ["traps_mid", "lat"],
-      "secondaryRegions": ["biceps", "delt_rear", "forearm"],
-      "equipment": "cable",
-      "category": "horizontal_pull",
-      "anatomyView": "back",
-      "description": "Supported horizontal pull with constant tension. Easy to progress without taxing the lower back.",
-      "instructions": [
-        "Sit tall with a slight knee bend and a neutral spine.",
-        "Row the handle to the lower ribs, retracting the shoulder blades.",
-        "Return until the arms are straight without rounding forward."
-      ],
-      "met": 4,
-      "loadType": "external"
-    },
-    {
       "id": "barbell-bent-over-row",
       "name": "Barbell Bent-over Row",
       "primaryMuscleGroup": "back",
-      "muscleGroups": ["back", "biceps"],
-      "primaryRegions": ["lat", "traps_mid"],
-      "secondaryRegions": ["biceps", "lower_back", "delt_rear"],
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "lat",
+        "traps_mid"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "lower_back",
+        "delt_rear"
+      ],
       "equipment": "barbell",
       "category": "horizontal_pull",
       "anatomyView": "back",
@@ -275,9 +958,18 @@
       "id": "chest-supported-row",
       "name": "Chest-supported Row",
       "primaryMuscleGroup": "back",
-      "muscleGroups": ["back", "biceps"],
-      "primaryRegions": ["traps_mid", "lat"],
-      "secondaryRegions": ["biceps", "delt_rear"],
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "traps_mid",
+        "lat"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "delt_rear"
+      ],
       "equipment": "machine",
       "category": "horizontal_pull",
       "anatomyView": "back",
@@ -291,12 +983,109 @@
       "loadType": "external"
     },
     {
+      "id": "lat-pulldown",
+      "name": "Lat Pulldown",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "lat"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "traps_mid",
+        "delt_rear"
+      ],
+      "equipment": "cable",
+      "category": "vertical_pull",
+      "anatomyView": "back",
+      "description": "Loadable vertical pull. The practical substitute for pull-ups when you need to control the load precisely.",
+      "instructions": [
+        "Grip slightly outside shoulder width and set the thigh pad.",
+        "Pull the bar to the collarbone by driving the elbows down.",
+        "Let the bar rise until the lats are fully lengthened."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "pull-ups",
+      "name": "Pull-ups",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps",
+        "core"
+      ],
+      "primaryRegions": [
+        "lat"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "traps_mid",
+        "delt_rear",
+        "abs_upper"
+      ],
+      "equipment": "bodyweight",
+      "category": "vertical_pull",
+      "anatomyView": "back",
+      "description": "The reference vertical pull. Enter added weight in the weight field; bodyweight is accounted for automatically.",
+      "instructions": [
+        "Hang from a pronated grip with the shoulder blades set down.",
+        "Pull until the chin clears the bar, leading with the elbows.",
+        "Lower all the way to a full hang under control."
+      ],
+      "met": 6,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.95
+    },
+    {
+      "id": "seated-cable-row",
+      "name": "Seated Cable Row",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "traps_mid",
+        "lat"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "delt_rear",
+        "forearm"
+      ],
+      "equipment": "cable",
+      "category": "horizontal_pull",
+      "anatomyView": "back",
+      "description": "Supported horizontal pull with constant tension. Easy to progress without taxing the lower back.",
+      "instructions": [
+        "Sit tall with a slight knee bend and a neutral spine.",
+        "Row the handle to the lower ribs, retracting the shoulder blades.",
+        "Return until the arms are straight without rounding forward."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
       "id": "single-arm-dumbbell-row",
       "name": "Single-arm Dumbbell Row",
       "primaryMuscleGroup": "back",
-      "muscleGroups": ["back", "biceps"],
-      "primaryRegions": ["lat"],
-      "secondaryRegions": ["biceps", "traps_mid", "oblique"],
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "lat"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "traps_mid",
+        "oblique"
+      ],
       "equipment": "dumbbell",
       "category": "horizontal_pull",
       "anatomyView": "back",
@@ -313,9 +1102,16 @@
       "id": "straight-arm-pulldown",
       "name": "Straight-arm Pulldown",
       "primaryMuscleGroup": "back",
-      "muscleGroups": ["back"],
-      "primaryRegions": ["lat"],
-      "secondaryRegions": ["abs_upper", "triceps"],
+      "muscleGroups": [
+        "back"
+      ],
+      "primaryRegions": [
+        "lat"
+      ],
+      "secondaryRegions": [
+        "abs_upper",
+        "triceps"
+      ],
       "equipment": "cable",
       "category": "isolation",
       "anatomyView": "back",
@@ -329,31 +1125,822 @@
       "loadType": "external"
     },
     {
-      "id": "dumbbell-shoulder-press",
-      "name": "Dumbbell Shoulder Press",
-      "primaryMuscleGroup": "shoulders",
-      "muscleGroups": ["shoulders", "triceps"],
-      "primaryRegions": ["delt_front", "delt_side"],
-      "secondaryRegions": ["triceps", "traps_upper"],
-      "equipment": "dumbbell",
-      "category": "vertical_push",
-      "anatomyView": "front",
-      "description": "Vertical press with a free path, which suits most shoulders better than a fixed bar.",
+      "id": "assisted-chin-ups",
+      "name": "Assisted Chin-Ups",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "lat",
+        "biceps"
+      ],
+      "secondaryRegions": [
+        "traps_mid",
+        "forearm"
+      ],
+      "equipment": "assisted_machine",
+      "category": "vertical_pull",
+      "anatomyView": "back",
+      "description": "Counterweighted chin-up. The entered weight is subtracted from bodyweight, so dropping the assist week to week is the progression.",
       "instructions": [
-        "Start with the dumbbells at ear height, elbows slightly in front.",
-        "Press overhead until the arms are straight without shrugging hard.",
-        "Lower under control to the start."
+        "Set the assist weight and take an underhand grip before kneeling on the pad.",
+        "Pull until the chin clears the bar.",
+        "Lower to full extension under control."
       ],
       "met": 4.5,
+      "loadType": "assisted",
+      "bodyweightFactor": 0.95
+    },
+    {
+      "id": "back-extension",
+      "name": "Back Extension",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "glutes",
+        "legs"
+      ],
+      "primaryRegions": [
+        "lower_back"
+      ],
+      "secondaryRegions": [
+        "glute",
+        "hamstring"
+      ],
+      "equipment": "bodyweight",
+      "category": "hinge",
+      "anatomyView": "back",
+      "description": "Direct spinal-erector work on a 45-degree or horizontal bench. Hold a plate to the chest once bodyweight is easy.",
+      "instructions": [
+        "Set the pad just below the hip crease and cross your arms over the chest.",
+        "Lower the torso until you feel the hamstrings and lower back load.",
+        "Raise back to a straight line without arching past it."
+      ],
+      "met": 4,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.45
+    },
+    {
+      "id": "barbell-shrug",
+      "name": "Barbell Shrug",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back"
+      ],
+      "primaryRegions": [
+        "traps_upper"
+      ],
+      "secondaryRegions": [
+        "forearm",
+        "traps_mid"
+      ],
+      "equipment": "barbell",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Heaviest loadable trap movement. Scapular elevation only: adding a roll at the top does nothing but load the joint.",
+      "instructions": [
+        "Hold the bar at arms length with a shoulder-width grip.",
+        "Shrug the shoulders straight up towards the ears.",
+        "Lower slowly and let the traps stretch at the bottom."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "cable-shrug",
+      "name": "Cable Shrug",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back"
+      ],
+      "primaryRegions": [
+        "traps_upper"
+      ],
+      "secondaryRegions": [
+        "forearm",
+        "traps_mid"
+      ],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Shrug against a cable, which keeps tension on the traps at the top of the range where free weights unload.",
+      "instructions": [
+        "Set a low pulley with a straight bar or two handles and stand tall.",
+        "Shrug the shoulders up, keeping the arms straight.",
+        "Lower slowly until the traps are stretched."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "chest-supported-dumbbell-row",
+      "name": "Chest-Supported Dumbbell Row",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "traps_mid",
+        "lat"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "delt_rear"
+      ],
+      "equipment": "dumbbell",
+      "category": "horizontal_pull",
+      "anatomyView": "back",
+      "description": "Dumbbell row from a face-down incline bench. Strict upper-back work with no cheating and no lower-back cost.",
+      "instructions": [
+        "Lie face down on a bench set to about 30 degrees with a bell in each hand.",
+        "Row both bells up towards the hips, squeezing the blades together.",
+        "Lower until the arms hang straight down."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "chin-ups",
+      "name": "Chin-Ups",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps",
+        "core"
+      ],
+      "primaryRegions": [
+        "lat",
+        "biceps"
+      ],
+      "secondaryRegions": [
+        "traps_mid",
+        "abs_upper",
+        "forearm"
+      ],
+      "equipment": "bodyweight",
+      "category": "vertical_pull",
+      "anatomyView": "back",
+      "description": "Underhand pull-up. The biceps contribute far more than in a pronated pull-up, which is why most people are strongest here. Log added plates as weight.",
+      "instructions": [
+        "Hang from a shoulder-width underhand grip with the shoulders pulled down.",
+        "Pull until the chin clears the bar, driving the elbows towards the ribs.",
+        "Lower all the way to a dead hang without swinging."
+      ],
+      "met": 6,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.95
+    },
+    {
+      "id": "close-grip-lat-pulldown",
+      "name": "Close-Grip Lat Pulldown",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "lat"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "traps_mid",
+        "delt_rear"
+      ],
+      "equipment": "cable",
+      "category": "vertical_pull",
+      "anatomyView": "back",
+      "description": "Narrow neutral or underhand grip. A longer pull than the wide version, so the lats work through more range and the biceps contribute more.",
+      "instructions": [
+        "Clip a close neutral handle and set the thigh pad snug.",
+        "Pull the handle to the upper chest, driving the elbows down and back.",
+        "Let the bar rise until the lats are fully stretched before the next rep."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "dumbbell-bent-over-row",
+      "name": "Dumbbell Bent-Over Row",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "lat",
+        "traps_mid"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "delt_rear",
+        "forearm"
+      ],
+      "equipment": "dumbbell",
+      "category": "horizontal_pull",
+      "anatomyView": "back",
+      "description": "Both arms rowing free in a hinge. A wider path than a barbell allows, with the lower back working to hold position.",
+      "instructions": [
+        "Hinge to about 30 degrees above parallel with a bell in each hand.",
+        "Row both bells to the lower ribs with the elbows tucked.",
+        "Lower to a full stretch while holding the hinge."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "dumbbell-pullover",
+      "name": "Dumbbell Pullover",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "chest"
+      ],
+      "primaryRegions": [
+        "lat"
+      ],
+      "secondaryRegions": [
+        "pec_lower",
+        "triceps",
+        "abs_upper"
+      ],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Shoulder extension over a bench, loading the lats in a deep overhead stretch that no row or pulldown reaches.",
+      "instructions": [
+        "Lie along or across a bench and hold one bell over the chest with both hands.",
+        "Lower it back over the head with a soft elbow bend until the lats stretch.",
+        "Pull it back over the chest by driving the upper arms down."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "dumbbell-shrug",
+      "name": "Dumbbell Shrug",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back"
+      ],
+      "primaryRegions": [
+        "traps_upper"
+      ],
+      "secondaryRegions": [
+        "forearm",
+        "traps_mid"
+      ],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Shrug with the arms hanging at your sides, which clears the hips and allows a slightly longer range than a bar in front.",
+      "instructions": [
+        "Stand tall with a bell in each hand at your sides.",
+        "Shrug straight up without bending the elbows.",
+        "Lower under control to a full stretch."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "inverted-row",
+      "name": "Inverted Row",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps",
+        "core"
+      ],
+      "primaryRegions": [
+        "traps_mid",
+        "lat"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "delt_rear",
+        "abs_upper"
+      ],
+      "equipment": "bodyweight",
+      "category": "horizontal_pull",
+      "anatomyView": "back",
+      "description": "Bodyweight horizontal pull under a fixed bar. Difficulty is set by how horizontal you lie, which makes it infinitely scalable.",
+      "instructions": [
+        "Set a bar at hip height and hang underneath it with a straight body line.",
+        "Pull the chest to the bar, keeping the hips up.",
+        "Lower under control to full arm extension."
+      ],
+      "met": 4.5,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.6
+    },
+    {
+      "id": "landmine-meadows-row",
+      "name": "Landmine Meadows Row",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps",
+        "core"
+      ],
+      "primaryRegions": [
+        "lat",
+        "traps_mid"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "oblique",
+        "delt_rear"
+      ],
+      "equipment": "barbell",
+      "category": "horizontal_pull",
+      "anatomyView": "back",
+      "description": "Single-arm landmine row from a staggered stance. The arcing bar path produces an unusually strong stretch at the bottom.",
+      "instructions": [
+        "Stand side-on to a landmine with a staggered stance and grip the sleeve end.",
+        "Row the elbow up and back towards the hip.",
+        "Let the arm travel down and forward into a deep stretch."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "neutral-grip-lat-pulldown",
+      "name": "Neutral-Grip Lat Pulldown",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "lat"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "traps_mid",
+        "delt_rear"
+      ],
+      "equipment": "cable",
+      "category": "vertical_pull",
+      "anatomyView": "back",
+      "description": "Palms-facing pulldown. The most shoulder-friendly vertical pull, and usually the strongest of the three grips.",
+      "instructions": [
+        "Use a parallel-grip bar and sit with the thighs locked under the pad.",
+        "Pull down to the chest with the elbows travelling straight down.",
+        "Control the bar back up to a full overhead stretch."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "neutral-grip-pull-ups",
+      "name": "Neutral-Grip Pull-Ups",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps",
+        "core"
+      ],
+      "primaryRegions": [
+        "lat"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "traps_mid",
+        "abs_upper"
+      ],
+      "equipment": "bodyweight",
+      "category": "vertical_pull",
+      "anatomyView": "back",
+      "description": "Palms-facing pull-up on parallel handles. Easiest on the elbows and shoulders of the three grips.",
+      "instructions": [
+        "Hang from parallel handles with the arms fully extended.",
+        "Pull up until the chest nears the handles, elbows driving down.",
+        "Lower under control to a full hang."
+      ],
+      "met": 6,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.95
+    },
+    {
+      "id": "pendlay-row",
+      "name": "Pendlay Row",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "lat",
+        "traps_mid"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "delt_rear",
+        "forearm"
+      ],
+      "equipment": "barbell",
+      "category": "horizontal_pull",
+      "anatomyView": "back",
+      "description": "Dead-stop barbell row from the floor. Every rep starts from zero momentum, which makes it the most honest measure of rowing strength.",
+      "instructions": [
+        "Set up with the torso parallel to the floor and the bar over mid-foot.",
+        "Pull explosively to the lower chest, then set the bar back on the floor.",
+        "Reset your brace and your back angle before each rep."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "plate-loaded-row",
+      "name": "Plate-Loaded Chest-Supported Row",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "traps_mid",
+        "lat"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "delt_rear"
+      ],
+      "equipment": "machine",
+      "category": "horizontal_pull",
+      "anatomyView": "back",
+      "description": "Chest-supported plate-loaded row with independent arms. The pad removes the lower back from the equation entirely.",
+      "instructions": [
+        "Set the chest pad so your arms are fully extended at the start.",
+        "Row both handles back, squeezing the shoulder blades together.",
+        "Let the arms travel forward into a full stretch."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "machine-lat-pulldown",
+      "name": "Plate-Loaded Lat Pulldown",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "lat"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "traps_mid",
+        "delt_rear"
+      ],
+      "equipment": "machine",
+      "category": "vertical_pull",
+      "anatomyView": "back",
+      "description": "Plate-loaded pulldown with independent arms, so each lat is loaded on its own through a converging path.",
+      "instructions": [
+        "Set the seat so your arms are fully extended at the top with the chest against the pad.",
+        "Pull both handles down and in towards the armpits.",
+        "Let the arms travel all the way back up under control."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "rack-pull",
+      "name": "Rack Pull",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "legs",
+        "glutes"
+      ],
+      "primaryRegions": [
+        "traps_mid",
+        "lower_back"
+      ],
+      "secondaryRegions": [
+        "glute",
+        "hamstring",
+        "forearm",
+        "traps_upper"
+      ],
+      "equipment": "barbell",
+      "category": "hinge",
+      "anatomyView": "back",
+      "description": "Partial deadlift from pins at or just below the knee. Allows supramaximal loading of the upper back and grip with a far shorter pull.",
+      "instructions": [
+        "Set the pins so the bar starts at or just below knee height.",
+        "Brace, then pull by driving the hips forward until you stand tall.",
+        "Lower the bar back to the pins under control rather than dropping it."
+      ],
+      "met": 6,
+      "loadType": "external"
+    },
+    {
+      "id": "reverse-grip-lat-pulldown",
+      "name": "Reverse-Grip Lat Pulldown",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "lat"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "traps_mid"
+      ],
+      "equipment": "cable",
+      "category": "vertical_pull",
+      "anatomyView": "back",
+      "description": "Underhand grip puts the shoulder in more extension, biasing the lower lat fibres and loading the biceps heavily.",
+      "instructions": [
+        "Take a shoulder-width underhand grip on the straight bar.",
+        "Pull to the lower chest, keeping the elbows close to the ribs.",
+        "Return to a full stretch without letting the shoulders shrug up."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "seal-row",
+      "name": "Seal Row",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "traps_mid",
+        "lat"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "delt_rear"
+      ],
+      "equipment": "barbell",
+      "category": "horizontal_pull",
+      "anatomyView": "back",
+      "description": "Barbell row lying prone on a raised bench. The strictest row there is: no hip drive and no back angle to lose.",
+      "instructions": [
+        "Lie face down on a high bench with the bar hanging beneath you.",
+        "Row the bar into the bench, driving the elbows back.",
+        "Lower until the arms are fully extended."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "single-arm-cable-row",
+      "name": "Single-Arm Cable Row",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps",
+        "core"
+      ],
+      "primaryRegions": [
+        "lat",
+        "traps_mid"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "oblique",
+        "delt_rear"
+      ],
+      "equipment": "cable",
+      "category": "horizontal_pull",
+      "anatomyView": "back",
+      "description": "Unilateral row that lets the torso rotate into the stretch and the shoulder blade travel its full path.",
+      "instructions": [
+        "Clip a single handle at mid height and sit or stand facing the stack.",
+        "Row the elbow back past the ribs, letting the torso rotate open slightly.",
+        "Reach forward into a full stretch before the next rep."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "single-arm-lat-pulldown",
+      "name": "Single-Arm Lat Pulldown",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps",
+        "core"
+      ],
+      "primaryRegions": [
+        "lat"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "oblique",
+        "traps_mid"
+      ],
+      "equipment": "cable",
+      "category": "vertical_pull",
+      "anatomyView": "back",
+      "description": "One arm at a time, which lets the torso rotate slightly and the lat shorten further than a bar allows.",
+      "instructions": [
+        "Clip a single handle high and kneel or sit facing the stack.",
+        "Pull the elbow down towards the hip, letting the shoulder drop.",
+        "Reach back up into a full overhead stretch each rep."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "smith-machine-row",
+      "name": "Smith Machine Row",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "lat",
+        "traps_mid"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "delt_rear",
+        "forearm"
+      ],
+      "equipment": "smith_machine",
+      "category": "horizontal_pull",
+      "anatomyView": "back",
+      "description": "Bent-over row on a fixed path, which removes the balance element so the back angle can stay constant under fatigue.",
+      "instructions": [
+        "Set the bar low and hinge over until the torso is near parallel.",
+        "Row to the lower chest with the elbows at about 45 degrees.",
+        "Lower to a full stretch, keeping the hips still."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "smith-machine-shrug",
+      "name": "Smith Machine Shrug",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back"
+      ],
+      "primaryRegions": [
+        "traps_upper"
+      ],
+      "secondaryRegions": [
+        "forearm",
+        "traps_mid"
+      ],
+      "equipment": "smith_machine",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Guided shrug. With no balance demand you can load the traps hard and take the set well past the point a free bar would drift.",
+      "instructions": [
+        "Set the bar at hip height and take a shoulder-width grip.",
+        "Shrug straight up along the fixed path.",
+        "Lower under control to a full stretch."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "t-bar-row",
+      "name": "T-Bar Row",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "lat",
+        "traps_mid"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "delt_rear",
+        "forearm"
+      ],
+      "equipment": "machine",
+      "category": "horizontal_pull",
+      "anatomyView": "back",
+      "description": "Landmine or lever row with a neutral grip. Supports heavy loading with less lower-back demand than a free bent-over row.",
+      "instructions": [
+        "Straddle the bar with the chest up and a slight knee bend.",
+        "Row the handles into the lower ribs, driving the elbows back.",
+        "Lower to a full stretch without letting the chest collapse."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "underhand-barbell-row",
+      "name": "Underhand Barbell Row",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "lat"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "lower_back",
+        "traps_mid"
+      ],
+      "equipment": "barbell",
+      "category": "horizontal_pull",
+      "anatomyView": "back",
+      "description": "Supinated row. The tucked-elbow path biases the lower lats and lets you handle more weight than a pronated row.",
+      "instructions": [
+        "Take a shoulder-width underhand grip and hinge to about 30 degrees above parallel.",
+        "Row to the navel, keeping the elbows brushing the ribs.",
+        "Lower until the arms are straight without rounding the back."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "wide-grip-pull-ups",
+      "name": "Wide-Grip Pull-Ups",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps",
+        "core"
+      ],
+      "primaryRegions": [
+        "lat"
+      ],
+      "secondaryRegions": [
+        "traps_mid",
+        "delt_rear",
+        "abs_upper"
+      ],
+      "equipment": "bodyweight",
+      "category": "vertical_pull",
+      "anatomyView": "back",
+      "description": "Wide pronated grip. Shortest range and least biceps involvement, which concentrates the work on the lats and upper back.",
+      "instructions": [
+        "Hang from a grip well outside shoulder width, shoulders packed down.",
+        "Pull the chest towards the bar without kipping.",
+        "Lower all the way until the lats are stretched."
+      ],
+      "met": 6,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.95
+    },
+    {
+      "id": "wide-grip-seated-cable-row",
+      "name": "Wide-Grip Seated Cable Row",
+      "primaryMuscleGroup": "back",
+      "muscleGroups": [
+        "back",
+        "biceps"
+      ],
+      "primaryRegions": [
+        "traps_mid",
+        "lat"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "delt_rear"
+      ],
+      "equipment": "cable",
+      "category": "horizontal_pull",
+      "anatomyView": "back",
+      "description": "Rowing with a wide pronated grip and flared elbows, which shifts the work from the lats onto the mid traps and rear delts.",
+      "instructions": [
+        "Clip a long straight bar and take a grip outside shoulder width.",
+        "Row to the upper abdomen with the elbows flaring out to the sides.",
+        "Let the bar travel forward until the shoulder blades spread apart."
+      ],
+      "met": 4,
       "loadType": "external"
     },
     {
       "id": "barbell-overhead-press",
       "name": "Barbell Overhead Press",
       "primaryMuscleGroup": "shoulders",
-      "muscleGroups": ["shoulders", "triceps", "core"],
-      "primaryRegions": ["delt_front", "delt_side"],
-      "secondaryRegions": ["triceps", "traps_upper", "abs_upper"],
+      "muscleGroups": [
+        "shoulders",
+        "triceps",
+        "core"
+      ],
+      "primaryRegions": [
+        "delt_front",
+        "delt_side"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "traps_upper",
+        "abs_upper"
+      ],
       "equipment": "barbell",
       "category": "vertical_push",
       "anatomyView": "front",
@@ -367,69 +1954,49 @@
       "loadType": "external"
     },
     {
-      "id": "lateral-raises",
-      "name": "Lateral Raises",
+      "id": "dumbbell-shoulder-press",
+      "name": "Dumbbell Shoulder Press",
       "primaryMuscleGroup": "shoulders",
-      "muscleGroups": ["shoulders"],
-      "primaryRegions": ["delt_side"],
-      "secondaryRegions": ["traps_upper"],
+      "muscleGroups": [
+        "shoulders",
+        "triceps"
+      ],
+      "primaryRegions": [
+        "delt_front",
+        "delt_side"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "traps_upper"
+      ],
       "equipment": "dumbbell",
-      "category": "isolation",
+      "category": "vertical_push",
       "anatomyView": "front",
-      "description": "The only movement that loads the side delt directly. Pressing alone does not cover it.",
+      "description": "Vertical press with a free path, which suits most shoulders better than a fixed bar.",
       "instructions": [
-        "Stand with a small forward lean and soft elbows.",
-        "Raise to shoulder height leading with the elbows, not the hands.",
-        "Lower slowly; resist the temptation to swing."
+        "Start with the dumbbells at ear height, elbows slightly in front.",
+        "Press overhead until the arms are straight without shrugging hard.",
+        "Lower under control to the start."
       ],
-      "met": 3.5,
-      "loadType": "external"
-    },
-    {
-      "id": "front-raises",
-      "name": "Front Raises",
-      "primaryMuscleGroup": "shoulders",
-      "muscleGroups": ["shoulders"],
-      "primaryRegions": ["delt_front"],
-      "secondaryRegions": ["pec_upper"],
-      "equipment": "dumbbell",
-      "category": "isolation",
-      "anatomyView": "front",
-      "description": "Front-delt isolation. Often redundant when the week already contains heavy pressing.",
-      "instructions": [
-        "Hold the dumbbells at the thighs with a braced trunk.",
-        "Raise to shoulder height with straight-ish arms.",
-        "Lower under control without leaning back."
-      ],
-      "met": 3.5,
-      "loadType": "external"
-    },
-    {
-      "id": "rear-delt-fly",
-      "name": "Rear Delt Fly",
-      "primaryMuscleGroup": "shoulders",
-      "muscleGroups": ["shoulders", "back"],
-      "primaryRegions": ["delt_rear"],
-      "secondaryRegions": ["traps_mid"],
-      "equipment": "dumbbell",
-      "category": "isolation",
-      "anatomyView": "back",
-      "description": "Rear-delt isolation. The most commonly under-trained region in a press-heavy plan.",
-      "instructions": [
-        "Hinge forward until the torso is near horizontal.",
-        "Raise the dumbbells out to the sides with soft elbows.",
-        "Squeeze briefly at the top, then lower slowly."
-      ],
-      "met": 3.5,
+      "met": 4.5,
       "loadType": "external"
     },
     {
       "id": "face-pulls",
       "name": "Face Pulls",
       "primaryMuscleGroup": "shoulders",
-      "muscleGroups": ["shoulders", "back"],
-      "primaryRegions": ["delt_rear", "traps_mid"],
-      "secondaryRegions": ["biceps", "traps_upper"],
+      "muscleGroups": [
+        "shoulders",
+        "back"
+      ],
+      "primaryRegions": [
+        "delt_rear",
+        "traps_mid"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "traps_upper"
+      ],
       "equipment": "cable",
       "category": "isolation",
       "anatomyView": "back",
@@ -443,12 +2010,615 @@
       "loadType": "external"
     },
     {
+      "id": "front-raises",
+      "name": "Front Raises",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "delt_front"
+      ],
+      "secondaryRegions": [
+        "pec_upper"
+      ],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Front-delt isolation. Often redundant when the week already contains heavy pressing.",
+      "instructions": [
+        "Hold the dumbbells at the thighs with a braced trunk.",
+        "Raise to shoulder height with straight-ish arms.",
+        "Lower under control without leaning back."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "lateral-raises",
+      "name": "Lateral Raises",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "delt_side"
+      ],
+      "secondaryRegions": [
+        "traps_upper"
+      ],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "The only movement that loads the side delt directly. Pressing alone does not cover it.",
+      "instructions": [
+        "Stand with a small forward lean and soft elbows.",
+        "Raise to shoulder height leading with the elbows, not the hands.",
+        "Lower slowly; resist the temptation to swing."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "rear-delt-fly",
+      "name": "Rear Delt Fly",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders",
+        "back"
+      ],
+      "primaryRegions": [
+        "delt_rear"
+      ],
+      "secondaryRegions": [
+        "traps_mid"
+      ],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Rear-delt isolation. The most commonly under-trained region in a press-heavy plan.",
+      "instructions": [
+        "Hinge forward until the torso is near horizontal.",
+        "Raise the dumbbells out to the sides with soft elbows.",
+        "Squeeze briefly at the top, then lower slowly."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "arnold-press",
+      "name": "Arnold Press",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders",
+        "triceps"
+      ],
+      "primaryRegions": [
+        "delt_front",
+        "delt_side"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "traps_upper",
+        "pec_upper"
+      ],
+      "equipment": "dumbbell",
+      "category": "vertical_push",
+      "anatomyView": "front",
+      "description": "Press with a rotation from palms-in to palms-forward, which adds front-delt range at the bottom that a straight press skips.",
+      "instructions": [
+        "Start with the bells at chin height, palms facing you.",
+        "Press up while rotating the palms to face forward.",
+        "Reverse the rotation on the way down to finish palms-in."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "barbell-front-raise",
+      "name": "Barbell Front Raise",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "delt_front"
+      ],
+      "secondaryRegions": [
+        "pec_upper"
+      ],
+      "equipment": "barbell",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Both arms raising one bar, which removes the sway a pair of dumbbells allows and keeps the load symmetrical.",
+      "instructions": [
+        "Hold the bar at arms length against the thighs with an overhand grip.",
+        "Raise it forward to shoulder height with straight arms.",
+        "Lower slowly without leaning back to help it."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "barbell-upright-row",
+      "name": "Barbell Upright Row",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders",
+        "back"
+      ],
+      "primaryRegions": [
+        "delt_side",
+        "traps_upper"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "delt_front"
+      ],
+      "equipment": "barbell",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Vertical pull to chest height working the side delts and upper traps together. Use a wider grip and stop at chest height to keep the shoulder comfortable.",
+      "instructions": [
+        "Take a grip slightly wider than shoulder width with the bar against the thighs.",
+        "Pull the bar up to chest height, leading with the elbows.",
+        "Lower under control to full arm extension."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "cable-front-raise",
+      "name": "Cable Front Raise",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "delt_front"
+      ],
+      "secondaryRegions": [
+        "pec_upper"
+      ],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Front raise with constant tension. Useful when the front delt needs direct work that pressing has not given it.",
+      "instructions": [
+        "Set a low pulley behind you and take the handle with a straight arm.",
+        "Raise the arm forward to shoulder height.",
+        "Lower under control without swinging the hips."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "cable-lateral-raise",
+      "name": "Cable Lateral Raise",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "delt_side"
+      ],
+      "secondaryRegions": [
+        "traps_upper"
+      ],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Raise against a cable, which loads the side delt at the bottom of the range where a dumbbell is nearly weightless.",
+      "instructions": [
+        "Set the pulley at the lowest setting and take the handle with the far hand.",
+        "Raise the arm out to the side up to shoulder height with a soft elbow.",
+        "Lower slowly, resisting the pull all the way down."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "cable-rear-delt-fly",
+      "name": "Cable Rear Delt Fly",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders",
+        "back"
+      ],
+      "primaryRegions": [
+        "delt_rear"
+      ],
+      "secondaryRegions": [
+        "traps_mid"
+      ],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Crossed-cable rear fly. Tension stays on the rear delt through the whole sweep, including the fully contracted position.",
+      "instructions": [
+        "Set two pulleys at shoulder height and take the handles in opposite hands so the cables cross.",
+        "Sweep the arms out and back with a soft elbow bend.",
+        "Return slowly until the hands cross in front again."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "cable-upright-row",
+      "name": "Cable Upright Row",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders",
+        "back"
+      ],
+      "primaryRegions": [
+        "delt_side",
+        "traps_upper"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "delt_front"
+      ],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Upright row from a low pulley, which keeps the load on at the top of the pull instead of easing off.",
+      "instructions": [
+        "Clip a straight bar or rope to a low pulley and stand close to the stack.",
+        "Pull up to chest height with the elbows leading.",
+        "Lower slowly, keeping the torso upright."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "dumbbell-upright-row",
+      "name": "Dumbbell Upright Row",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders",
+        "back"
+      ],
+      "primaryRegions": [
+        "delt_side",
+        "traps_upper"
+      ],
+      "secondaryRegions": [
+        "biceps",
+        "delt_front"
+      ],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Upright row with free bells, which lets the hands drift apart and spares the wrists compared with a fixed bar.",
+      "instructions": [
+        "Hold a bell in each hand in front of the thighs.",
+        "Pull them up to chest height with the elbows high and out.",
+        "Lower under control to full extension."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "landmine-press",
+      "name": "Landmine Press",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders",
+        "triceps",
+        "chest",
+        "core"
+      ],
+      "primaryRegions": [
+        "delt_front"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "pec_upper",
+        "abs_upper"
+      ],
+      "equipment": "barbell",
+      "category": "vertical_push",
+      "anatomyView": "front",
+      "description": "Pressing on an arc between horizontal and vertical. The most shoulder-friendly overhead option when full overhead range is uncomfortable.",
+      "instructions": [
+        "Hold the sleeve end of a landmine bar at shoulder height in one or both hands.",
+        "Press up and forward along the bar arc until the arm is extended.",
+        "Lower back to the shoulder under control."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "leaning-cable-lateral-raise",
+      "name": "Leaning Cable Lateral Raise",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "delt_side"
+      ],
+      "secondaryRegions": [
+        "traps_upper"
+      ],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Leaning away from the stack increases the range in which the side delt is loaded, which is the point of the variation.",
+      "instructions": [
+        "Hold an upright with one hand and lean away from a low pulley held in the other.",
+        "Raise the arm out to shoulder height while staying leaned over.",
+        "Lower slowly until the cable pulls the arm across the body."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "machine-lateral-raise",
+      "name": "Machine Lateral Raise",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "delt_side"
+      ],
+      "secondaryRegions": [
+        "traps_upper"
+      ],
+      "equipment": "machine",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Cammed lateral raise that holds resistance roughly even through the arc, so the side delt is loaded in every position.",
+      "instructions": [
+        "Set the seat so the pivot lines up with your shoulder joint.",
+        "Raise the pads out to shoulder height, leading with the elbows.",
+        "Lower under control without letting the weight stack touch down."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "machine-shoulder-press",
+      "name": "Machine Shoulder Press",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders",
+        "triceps"
+      ],
+      "primaryRegions": [
+        "delt_front",
+        "delt_side"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "traps_upper"
+      ],
+      "equipment": "machine",
+      "category": "vertical_push",
+      "anatomyView": "front",
+      "description": "Overhead press with no balance demand, which makes it the safest way to press to failure late in a session.",
+      "instructions": [
+        "Set the seat so the handles start level with the shoulders.",
+        "Press straight up without locking out hard.",
+        "Lower until the shoulders are loaded in a stretch."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "pike-push-ups",
+      "name": "Pike Push-Ups",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders",
+        "triceps",
+        "core"
+      ],
+      "primaryRegions": [
+        "delt_front",
+        "delt_side"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "abs_upper"
+      ],
+      "equipment": "bodyweight",
+      "category": "vertical_push",
+      "anatomyView": "front",
+      "description": "Bodyweight vertical press from a piked position. The closest thing to an overhead press with no equipment at all.",
+      "instructions": [
+        "Start in a push-up position then walk the feet in until the hips are high.",
+        "Lower the crown of the head towards the floor between the hands.",
+        "Press back up to the piked start."
+      ],
+      "met": 5,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.7
+    },
+    {
+      "id": "push-press",
+      "name": "Push Press",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders",
+        "triceps",
+        "legs",
+        "core"
+      ],
+      "primaryRegions": [
+        "delt_front",
+        "delt_side"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "quad",
+        "abs_upper",
+        "traps_upper"
+      ],
+      "equipment": "barbell",
+      "category": "vertical_push",
+      "anatomyView": "front",
+      "description": "Leg drive takes the bar through the sticking point, so you can overload the top half of the press beyond a strict overhead press.",
+      "instructions": [
+        "Start with the bar on the front delts and the feet hip width.",
+        "Dip a few inches at the knees and drive up hard, punching the bar overhead.",
+        "Lower it back to the shoulders and reset before the next rep."
+      ],
+      "met": 6,
+      "loadType": "external"
+    },
+    {
+      "id": "reverse-pec-deck",
+      "name": "Reverse Pec Deck",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders",
+        "back"
+      ],
+      "primaryRegions": [
+        "delt_rear"
+      ],
+      "secondaryRegions": [
+        "traps_mid"
+      ],
+      "equipment": "machine",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Seated rear-delt fly with the chest supported. Nothing to stabilise, so the rear delts can be taken right to failure.",
+      "instructions": [
+        "Set the handles forward and sit with the chest against the pad.",
+        "Sweep the arms out and back with a fixed soft elbow bend.",
+        "Return under control without letting the stack rest."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "seated-barbell-shoulder-press",
+      "name": "Seated Barbell Shoulder Press",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders",
+        "triceps"
+      ],
+      "primaryRegions": [
+        "delt_front",
+        "delt_side"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "traps_upper"
+      ],
+      "equipment": "barbell",
+      "category": "vertical_push",
+      "anatomyView": "front",
+      "description": "Overhead press from a supported seat. With no leg drive or torso sway available, the delts take the whole load.",
+      "instructions": [
+        "Set an upright bench in a rack with the bar at upper-chest height.",
+        "Unrack and press straight overhead, moving the head back slightly to clear the bar.",
+        "Lower to the collarbone under control."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "single-arm-dumbbell-shoulder-press",
+      "name": "Single-Arm Dumbbell Shoulder Press",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders",
+        "triceps",
+        "core"
+      ],
+      "primaryRegions": [
+        "delt_front",
+        "delt_side"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "oblique",
+        "abs_upper"
+      ],
+      "equipment": "dumbbell",
+      "category": "vertical_push",
+      "anatomyView": "front",
+      "description": "One arm overhead at a time. The offset load forces the obliques to resist side bend while the delt presses.",
+      "instructions": [
+        "Hold one bell at shoulder height and brace hard against leaning.",
+        "Press straight overhead without letting the torso tip sideways.",
+        "Lower to the shoulder and repeat before switching arms."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "smith-machine-shoulder-press",
+      "name": "Smith Machine Shoulder Press",
+      "primaryMuscleGroup": "shoulders",
+      "muscleGroups": [
+        "shoulders",
+        "triceps"
+      ],
+      "primaryRegions": [
+        "delt_front",
+        "delt_side"
+      ],
+      "secondaryRegions": [
+        "triceps",
+        "traps_upper"
+      ],
+      "equipment": "smith_machine",
+      "category": "vertical_push",
+      "anatomyView": "front",
+      "description": "Guided overhead press. The fixed path means you can sit slightly forward of the bar and press without drifting.",
+      "instructions": [
+        "Set an upright bench under the bar at collarbone height.",
+        "Press straight up along the guides.",
+        "Lower to the collarbone and keep the ribs down."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "cable-bicep-curl",
+      "name": "Cable Bicep Curl",
+      "primaryMuscleGroup": "biceps",
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "biceps"
+      ],
+      "secondaryRegions": [
+        "forearm"
+      ],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Constant tension through the whole range, with no easy point at the top.",
+      "instructions": [
+        "Attach a bar or handles to a low pulley.",
+        "Curl with the elbows pinned to the sides.",
+        "Resist the cable on the way down."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
       "id": "dumbbell-bicep-curl",
       "name": "Dumbbell Bicep Curl",
       "primaryMuscleGroup": "biceps",
-      "muscleGroups": ["biceps"],
-      "primaryRegions": ["biceps"],
-      "secondaryRegions": ["forearm"],
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "biceps"
+      ],
+      "secondaryRegions": [
+        "forearm"
+      ],
       "equipment": "dumbbell",
       "category": "isolation",
       "anatomyView": "front",
@@ -462,11 +2632,41 @@
       "loadType": "external"
     },
     {
+      "id": "ez-bar-curl",
+      "name": "EZ Bar Curl",
+      "primaryMuscleGroup": "biceps",
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "biceps"
+      ],
+      "secondaryRegions": [
+        "forearm"
+      ],
+      "equipment": "ez_bar",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Both arms on one bar, so it loads heavier than dumbbells. The angled grip is kinder to the wrists than a straight bar.",
+      "instructions": [
+        "Take the inner angled grip with the elbows at the sides.",
+        "Curl to roughly chin height.",
+        "Lower slowly to a straight arm."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
       "id": "hammer-curl",
       "name": "Hammer Curl",
       "primaryMuscleGroup": "biceps",
-      "muscleGroups": ["biceps"],
-      "primaryRegions": ["biceps", "forearm"],
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "biceps",
+        "forearm"
+      ],
       "secondaryRegions": [],
       "equipment": "dumbbell",
       "category": "isolation",
@@ -481,31 +2681,18 @@
       "loadType": "external"
     },
     {
-      "id": "ez-bar-curl",
-      "name": "EZ Bar Curl",
-      "primaryMuscleGroup": "biceps",
-      "muscleGroups": ["biceps"],
-      "primaryRegions": ["biceps"],
-      "secondaryRegions": ["forearm"],
-      "equipment": "ez_bar",
-      "category": "isolation",
-      "anatomyView": "front",
-      "description": "Both arms on one bar, so it loads heavier than dumbbells. The angled grip is kinder to the wrists than a straight bar.",
-      "instructions": [
-        "Take the inner angled grip with the elbows at the sides.",
-        "Curl to roughly chin height.",
-        "Lower slowly to a straight arm."
-      ],
-      "met": 3.5,
-      "loadType": "external"
-    },
-    {
       "id": "preacher-curl",
       "name": "Preacher Curl",
       "primaryMuscleGroup": "biceps",
-      "muscleGroups": ["biceps"],
-      "primaryRegions": ["biceps"],
-      "secondaryRegions": ["forearm"],
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "biceps"
+      ],
+      "secondaryRegions": [
+        "forearm"
+      ],
       "equipment": "ez_bar",
       "category": "isolation",
       "anatomyView": "front",
@@ -519,20 +2706,450 @@
       "loadType": "external"
     },
     {
-      "id": "cable-bicep-curl",
-      "name": "Cable Bicep Curl",
+      "id": "barbell-curl",
+      "name": "Barbell Curl",
       "primaryMuscleGroup": "biceps",
-      "muscleGroups": ["biceps"],
-      "primaryRegions": ["biceps"],
-      "secondaryRegions": ["forearm"],
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "biceps"
+      ],
+      "secondaryRegions": [
+        "forearm"
+      ],
+      "equipment": "barbell",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "The heaviest loadable curl. A straight bar fixes the wrists in full supination, which is where the biceps has the most leverage.",
+      "instructions": [
+        "Stand with the bar at arms length, hands shoulder width, elbows at your sides.",
+        "Curl up without letting the elbows travel forward.",
+        "Lower all the way to straight arms under control."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "barbell-reverse-wrist-curl",
+      "name": "Barbell Reverse Wrist Curl",
+      "primaryMuscleGroup": "biceps",
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "forearm"
+      ],
+      "secondaryRegions": [
+        "biceps"
+      ],
+      "equipment": "barbell",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Wrist extensor work, the opposite of a wrist curl. Usually far weaker than flexion, so start light.",
+      "instructions": [
+        "Sit with the forearms on the thighs and the wrists over the knees, palms down.",
+        "Raise the backs of the hands towards you.",
+        "Lower slowly to a full stretch."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "barbell-wrist-curl",
+      "name": "Barbell Wrist Curl",
+      "primaryMuscleGroup": "biceps",
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "forearm"
+      ],
+      "secondaryRegions": [
+        "biceps"
+      ],
+      "equipment": "barbell",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Direct wrist flexor work. The only movement here that loads the forearm through its own range rather than as a gripping task.",
+      "instructions": [
+        "Sit with the forearms on your thighs and the wrists hanging over the knees, palms up.",
+        "Let the bar roll to the fingertips, then curl it back up.",
+        "Keep the forearms flat on the thighs the whole set."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "cable-reverse-curl",
+      "name": "Cable Reverse Curl",
+      "primaryMuscleGroup": "biceps",
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "forearm"
+      ],
+      "secondaryRegions": [
+        "biceps"
+      ],
       "equipment": "cable",
       "category": "isolation",
       "anatomyView": "front",
-      "description": "Constant tension through the whole range, with no easy point at the top.",
+      "description": "Pronated curl with constant tension, which is easier on the wrists than a loaded bar at the same effort.",
       "instructions": [
-        "Attach a bar or handles to a low pulley.",
-        "Curl with the elbows pinned to the sides.",
-        "Resist the cable on the way down."
+        "Clip a straight bar to a low pulley and take an overhand grip.",
+        "Curl up with the wrists held neutral.",
+        "Lower slowly against the cable."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "cable-hammer-curl",
+      "name": "Cable Rope Hammer Curl",
+      "primaryMuscleGroup": "biceps",
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "biceps",
+        "forearm"
+      ],
+      "secondaryRegions": [],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Neutral-grip curl against constant tension, biasing the brachialis and brachioradialis under the biceps.",
+      "instructions": [
+        "Clip a rope to a low pulley and hold both ends with the thumbs up.",
+        "Curl up, pulling the rope ends apart slightly at the top.",
+        "Lower slowly to full extension."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "concentration-curl",
+      "name": "Concentration Curl",
+      "primaryMuscleGroup": "biceps",
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "biceps"
+      ],
+      "secondaryRegions": [
+        "forearm"
+      ],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Elbow braced against the inner thigh, so nothing moves but the forearm. The strictest curl available.",
+      "instructions": [
+        "Sit on a bench and brace the back of the upper arm against the inner thigh.",
+        "Curl the bell up towards the opposite shoulder.",
+        "Lower slowly to full extension."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "cross-body-hammer-curl",
+      "name": "Cross-Body Hammer Curl",
+      "primaryMuscleGroup": "biceps",
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "biceps",
+        "forearm"
+      ],
+      "secondaryRegions": [],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Neutral-grip curl across the chest, which lines the forearm up with the brachialis pull better than a straight hammer curl.",
+      "instructions": [
+        "Hold the bells at your sides with the thumbs up.",
+        "Curl one bell across the body towards the opposite shoulder.",
+        "Lower under control and alternate sides."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "dumbbell-preacher-curl",
+      "name": "Dumbbell Preacher Curl",
+      "primaryMuscleGroup": "biceps",
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "biceps"
+      ],
+      "secondaryRegions": [
+        "forearm"
+      ],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "One arm at a time over the preacher pad, so each side works through a full independent range.",
+      "instructions": [
+        "Set the upper arm flat on the preacher pad with the bell hanging.",
+        "Curl up to full contraction without lifting the elbow off the pad.",
+        "Lower slowly to almost straight, keeping tension on."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "high-cable-curl",
+      "name": "High Cable Curl",
+      "primaryMuscleGroup": "biceps",
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "biceps"
+      ],
+      "secondaryRegions": [
+        "forearm"
+      ],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Curling from a pulley set behind and above you. The arm starts behind the torso, so the long head is loaded in a deep stretch.",
+      "instructions": [
+        "Set the pulley above head height and take the handle facing away from the stack.",
+        "Curl the hand towards the shoulder keeping the upper arm fixed behind you.",
+        "Let the arm straighten back out under tension."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "incline-dumbbell-curl",
+      "name": "Incline Dumbbell Curl",
+      "primaryMuscleGroup": "biceps",
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "biceps"
+      ],
+      "secondaryRegions": [
+        "forearm"
+      ],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Arms hanging behind the torso puts the long head of the biceps in a stretch no standing curl reaches.",
+      "instructions": [
+        "Sit back on a bench set to about 45 degrees and let the arms hang straight down.",
+        "Curl up without letting the elbows drift forward.",
+        "Lower all the way until you feel the stretch at the front of the arm."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "machine-preacher-curl",
+      "name": "Machine Preacher Curl",
+      "primaryMuscleGroup": "biceps",
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "biceps"
+      ],
+      "secondaryRegions": [
+        "forearm"
+      ],
+      "equipment": "machine",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Preacher curl on a cammed machine, which keeps the load even through a range where free weights unload near the top.",
+      "instructions": [
+        "Set the seat so the upper arms rest flat on the pad.",
+        "Curl the handles up to a full contraction.",
+        "Lower under control to nearly straight arms."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "reverse-curl",
+      "name": "Reverse Curl",
+      "primaryMuscleGroup": "biceps",
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "forearm"
+      ],
+      "secondaryRegions": [
+        "biceps"
+      ],
+      "equipment": "ez_bar",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Pronated curl. Shifts the work onto the brachioradialis and forearm extensors, which direct grip work otherwise misses.",
+      "instructions": [
+        "Take an overhand shoulder-width grip with the bar at arms length.",
+        "Curl up keeping the wrists straight and the elbows pinned.",
+        "Lower under control to full extension."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "seated-dumbbell-curl",
+      "name": "Seated Dumbbell Curl",
+      "primaryMuscleGroup": "biceps",
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "biceps"
+      ],
+      "secondaryRegions": [
+        "forearm"
+      ],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Curling seated upright removes the hip swing that standing allows, so the set ends when the biceps are done rather than when form breaks.",
+      "instructions": [
+        "Sit upright on a bench with a bell in each hand, arms hanging.",
+        "Curl both up together without rocking.",
+        "Lower all the way to straight arms."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "single-arm-cable-curl",
+      "name": "Single-Arm Cable Curl",
+      "primaryMuscleGroup": "biceps",
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "biceps"
+      ],
+      "secondaryRegions": [
+        "forearm"
+      ],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "One arm against a low pulley, so a weaker side gets the same number of honest reps as the strong one.",
+      "instructions": [
+        "Clip a handle to a low pulley and stand with the elbow at your side.",
+        "Curl up to a full contraction.",
+        "Lower slowly until the arm is straight."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "spider-curl",
+      "name": "Spider Curl",
+      "primaryMuscleGroup": "biceps",
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "biceps"
+      ],
+      "secondaryRegions": [
+        "forearm"
+      ],
+      "equipment": "ez_bar",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Chest-supported curl with the arms hanging vertically. Peak tension lands in the fully contracted position.",
+      "instructions": [
+        "Lie face down on an incline bench with the arms hanging straight down.",
+        "Curl the bar up to shoulder height and squeeze.",
+        "Lower all the way without swinging."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "zottman-curl",
+      "name": "Zottman Curl",
+      "primaryMuscleGroup": "biceps",
+      "muscleGroups": [
+        "biceps"
+      ],
+      "primaryRegions": [
+        "biceps",
+        "forearm"
+      ],
+      "secondaryRegions": [],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Curl up supinated, rotate, lower pronated. Trains the biceps concentrically and the forearm extensors eccentrically in one rep.",
+      "instructions": [
+        "Curl both bells up with the palms facing up.",
+        "At the top rotate the palms to face down.",
+        "Lower slowly in the pronated position, then rotate back at the bottom."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "close-grip-bench-press",
+      "name": "Close-grip Bench Press",
+      "primaryMuscleGroup": "triceps",
+      "muscleGroups": [
+        "triceps",
+        "chest"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
+      "secondaryRegions": [
+        "pec_lower",
+        "delt_front"
+      ],
+      "equipment": "barbell",
+      "category": "horizontal_push",
+      "anatomyView": "back",
+      "description": "Narrow-grip press. The heaviest loadable triceps movement, with real chest involvement — count it toward both.",
+      "instructions": [
+        "Grip at roughly shoulder width, not narrower.",
+        "Lower to the lower chest with the elbows tucked.",
+        "Press up driving through the triceps."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "overhead-cable-extension",
+      "name": "Overhead Cable Triceps Extension",
+      "primaryMuscleGroup": "triceps",
+      "muscleGroups": [
+        "triceps"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
+      "secondaryRegions": [
+        "abs_upper"
+      ],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Shoulder flexed overhead, which stretches the long head of the triceps — a position pushdowns never reach.",
+      "instructions": [
+        "Face away from a low-to-mid pulley with the rope overhead.",
+        "Extend the elbows fully while keeping the upper arms still.",
+        "Let the elbows bend deeply to load the stretch."
       ],
       "met": 3.5,
       "loadType": "external"
@@ -541,8 +3158,12 @@
       "id": "rope-triceps-pushdown",
       "name": "Rope Triceps Pushdown",
       "primaryMuscleGroup": "triceps",
-      "muscleGroups": ["triceps"],
-      "primaryRegions": ["triceps"],
+      "muscleGroups": [
+        "triceps"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
       "secondaryRegions": [],
       "equipment": "cable",
       "category": "isolation",
@@ -557,49 +3178,15 @@
       "loadType": "external"
     },
     {
-      "id": "straight-bar-pushdown",
-      "name": "Straight Bar Pushdown",
-      "primaryMuscleGroup": "triceps",
-      "muscleGroups": ["triceps"],
-      "primaryRegions": ["triceps"],
-      "secondaryRegions": [],
-      "equipment": "cable",
-      "category": "isolation",
-      "anatomyView": "back",
-      "description": "Fixed-bar pushdown. Loads heavier than a rope, which makes it the better choice for low-rep triceps work.",
-      "instructions": [
-        "Grip the bar at shoulder width with elbows at the sides.",
-        "Extend to straight arms without leaning over the bar.",
-        "Control the return."
-      ],
-      "met": 3.5,
-      "loadType": "external"
-    },
-    {
-      "id": "overhead-cable-extension",
-      "name": "Overhead Cable Triceps Extension",
-      "primaryMuscleGroup": "triceps",
-      "muscleGroups": ["triceps"],
-      "primaryRegions": ["triceps"],
-      "secondaryRegions": ["abs_upper"],
-      "equipment": "cable",
-      "category": "isolation",
-      "anatomyView": "back",
-      "description": "Shoulder flexed overhead, which stretches the long head of the triceps — a position pushdowns never reach.",
-      "instructions": [
-        "Face away from a low-to-mid pulley with the rope overhead.",
-        "Extend the elbows fully while keeping the upper arms still.",
-        "Let the elbows bend deeply to load the stretch."
-      ],
-      "met": 3.5,
-      "loadType": "external"
-    },
-    {
       "id": "skull-crushers",
       "name": "Skull Crushers",
       "primaryMuscleGroup": "triceps",
-      "muscleGroups": ["triceps"],
-      "primaryRegions": ["triceps"],
+      "muscleGroups": [
+        "triceps"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
       "secondaryRegions": [],
       "equipment": "ez_bar",
       "category": "isolation",
@@ -614,31 +3201,425 @@
       "loadType": "external"
     },
     {
-      "id": "close-grip-bench-press",
-      "name": "Close-grip Bench Press",
+      "id": "straight-bar-pushdown",
+      "name": "Straight Bar Pushdown",
       "primaryMuscleGroup": "triceps",
-      "muscleGroups": ["triceps", "chest"],
-      "primaryRegions": ["triceps"],
-      "secondaryRegions": ["pec_lower", "delt_front"],
-      "equipment": "barbell",
-      "category": "horizontal_push",
+      "muscleGroups": [
+        "triceps"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
+      "secondaryRegions": [],
+      "equipment": "cable",
+      "category": "isolation",
       "anatomyView": "back",
-      "description": "Narrow-grip press. The heaviest loadable triceps movement, with real chest involvement — count it toward both.",
+      "description": "Fixed-bar pushdown. Loads heavier than a rope, which makes it the better choice for low-rep triceps work.",
       "instructions": [
-        "Grip at roughly shoulder width, not narrower.",
-        "Lower to the lower chest with the elbows tucked.",
-        "Press up driving through the triceps."
+        "Grip the bar at shoulder width with elbows at the sides.",
+        "Extend to straight arms without leaning over the bar.",
+        "Control the return."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "assisted-triceps-dips",
+      "name": "Assisted Triceps Dips",
+      "primaryMuscleGroup": "triceps",
+      "muscleGroups": [
+        "triceps",
+        "chest",
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
+      "secondaryRegions": [
+        "pec_lower",
+        "delt_front"
+      ],
+      "equipment": "assisted_machine",
+      "category": "vertical_push",
+      "anatomyView": "back",
+      "description": "Upright dip with counterweight. The entered weight reduces the load, so cutting the assist over time is the progression.",
+      "instructions": [
+        "Set the assist weight and kneel on the pad holding the bars.",
+        "Keep the torso vertical and lower to about 90 degrees at the elbow.",
+        "Press back to full lockout."
       ],
       "met": 4.5,
+      "loadType": "assisted",
+      "bodyweightFactor": 0.95
+    },
+    {
+      "id": "bench-dips",
+      "name": "Bench Dips",
+      "primaryMuscleGroup": "triceps",
+      "muscleGroups": [
+        "triceps",
+        "chest",
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
+      "secondaryRegions": [
+        "pec_lower",
+        "delt_front"
+      ],
+      "equipment": "bodyweight",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Hands behind on a bench with the feet out front. Equipment-free triceps work, though it asks a lot of shoulder internal rotation.",
+      "instructions": [
+        "Sit on a bench edge, hands beside the hips, then slide the hips off the front.",
+        "Lower until the elbows reach about 90 degrees.",
+        "Press back up to straight arms. Put a plate on the thighs to add load."
+      ],
+      "met": 4,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.4
+    },
+    {
+      "id": "cable-triceps-kickback",
+      "name": "Cable Triceps Kickback",
+      "primaryMuscleGroup": "triceps",
+      "muscleGroups": [
+        "triceps"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
+      "secondaryRegions": [],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Kickback against a cable, which keeps tension at lockout where a dumbbell version has almost none.",
+      "instructions": [
+        "Set a low pulley and hinge forward with the upper arm parallel to the floor.",
+        "Extend the elbow back to full lockout.",
+        "Return slowly without dropping the upper arm."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "diamond-push-ups",
+      "name": "Diamond Push-Ups",
+      "primaryMuscleGroup": "triceps",
+      "muscleGroups": [
+        "triceps",
+        "chest",
+        "core"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
+      "secondaryRegions": [
+        "pec_lower",
+        "delt_front",
+        "abs_upper"
+      ],
+      "equipment": "bodyweight",
+      "category": "horizontal_push",
+      "anatomyView": "back",
+      "description": "Push-up with the hands together under the chest. The narrow position makes the triceps, not the pecs, the limiting factor.",
+      "instructions": [
+        "Set the hands together under the chest so the thumbs and index fingers touch.",
+        "Lower with the elbows tracking back along the ribs.",
+        "Press up to lockout holding a straight body line."
+      ],
+      "met": 5,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.64
+    },
+    {
+      "id": "dumbbell-skull-crushers",
+      "name": "Dumbbell Skull Crushers",
+      "primaryMuscleGroup": "triceps",
+      "muscleGroups": [
+        "triceps"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
+      "secondaryRegions": [],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Lying extension with free bells, which lets the wrists stay neutral and each arm travel its own path.",
+      "instructions": [
+        "Lie flat with the bells pressed over the chest, palms facing each other.",
+        "Bend the elbows to lower the bells beside the ears.",
+        "Extend back up without letting the upper arms drift."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "dumbbell-triceps-kickback",
+      "name": "Dumbbell Triceps Kickback",
+      "primaryMuscleGroup": "triceps",
+      "muscleGroups": [
+        "triceps"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
+      "secondaryRegions": [],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Classic kickback. Light by necessity, with peak tension at lockout, so treat it as a finisher rather than a main lift.",
+      "instructions": [
+        "Hinge forward with one hand braced and the upper arm held parallel to the floor.",
+        "Extend the elbow back until the arm is straight.",
+        "Lower under control without swinging the shoulder."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "ez-bar-overhead-extension",
+      "name": "EZ-Bar Overhead Extension",
+      "primaryMuscleGroup": "triceps",
+      "muscleGroups": [
+        "triceps"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
+      "secondaryRegions": [
+        "abs_upper"
+      ],
+      "equipment": "ez_bar",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Seated or standing overhead extension on an angled bar, which spares the wrists while keeping the long head in a stretch.",
+      "instructions": [
+        "Take a close grip on the angled sections and press the bar overhead.",
+        "Lower behind the head until you feel the stretch.",
+        "Extend back to lockout with the elbows held in."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "machine-triceps-extension",
+      "name": "Machine Triceps Extension",
+      "primaryMuscleGroup": "triceps",
+      "muscleGroups": [
+        "triceps"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
+      "secondaryRegions": [],
+      "equipment": "machine",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Seated extension with the upper arms fixed on a pad, so the elbow cannot drift and the set can go to true failure safely.",
+      "instructions": [
+        "Set the seat so the upper arms rest flat and the elbows line up with the pivot.",
+        "Extend to full lockout.",
+        "Return under control until the triceps are stretched."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "overhead-dumbbell-extension",
+      "name": "Overhead Dumbbell Extension",
+      "primaryMuscleGroup": "triceps",
+      "muscleGroups": [
+        "triceps"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
+      "secondaryRegions": [
+        "abs_upper"
+      ],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Both hands on one bell overhead. The deepest long-head stretch of any triceps movement, and it loads it hardest there.",
+      "instructions": [
+        "Hold one bell overhead with both hands cupping the top plate.",
+        "Lower it behind the head until the triceps stretch, keeping the elbows in.",
+        "Extend back overhead without flaring the elbows."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "reverse-grip-pushdown",
+      "name": "Reverse-Grip Pushdown",
+      "primaryMuscleGroup": "triceps",
+      "muscleGroups": [
+        "triceps"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
+      "secondaryRegions": [],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Underhand pushdown, which biases the medial head and keeps the elbow from flaring out under load.",
+      "instructions": [
+        "Take an underhand grip on a straight bar at a high pulley.",
+        "Push down to lockout with the elbows pinned at your sides.",
+        "Return under control to a full stretch."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "single-arm-cable-pushdown",
+      "name": "Single-Arm Cable Pushdown",
+      "primaryMuscleGroup": "triceps",
+      "muscleGroups": [
+        "triceps"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
+      "secondaryRegions": [],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "One arm at a time, usually with a reverse grip. The clearest way to find and fix a side-to-side triceps difference.",
+      "instructions": [
+        "Clip a single handle high and take it in one hand, elbow at your side.",
+        "Push down to full lockout and squeeze.",
+        "Let the arm come back up to a full stretch."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "single-arm-overhead-cable-extension",
+      "name": "Single-Arm Overhead Cable Extension",
+      "primaryMuscleGroup": "triceps",
+      "muscleGroups": [
+        "triceps"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
+      "secondaryRegions": [
+        "abs_upper"
+      ],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Overhead extension one arm at a time, loading the long head in a stretch with no help from the other side.",
+      "instructions": [
+        "Set a low pulley and take the handle overhead with the elbow pointing forward.",
+        "Extend the arm fully overhead.",
+        "Lower behind the head until the long head is stretched."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "single-arm-overhead-dumbbell-extension",
+      "name": "Single-Arm Overhead Dumbbell Extension",
+      "primaryMuscleGroup": "triceps",
+      "muscleGroups": [
+        "triceps"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
+      "secondaryRegions": [
+        "abs_upper"
+      ],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "One-arm overhead extension. Lets the shoulder find its own comfortable position and equalises both sides.",
+      "instructions": [
+        "Hold a bell overhead in one hand with the elbow pointing forward.",
+        "Lower behind the head until the triceps stretch.",
+        "Extend fully overhead and keep the upper arm vertical."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "triceps-dips",
+      "name": "Triceps Dips",
+      "primaryMuscleGroup": "triceps",
+      "muscleGroups": [
+        "triceps",
+        "chest",
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
+      "secondaryRegions": [
+        "pec_lower",
+        "delt_front"
+      ],
+      "equipment": "bodyweight",
+      "category": "vertical_push",
+      "anatomyView": "back",
+      "description": "Parallel-bar dip held upright with the elbows tucked, which keeps the work on the triceps instead of the chest. Log added plates as weight.",
+      "instructions": [
+        "Support yourself on the bars with the torso as vertical as you can hold it.",
+        "Lower with the elbows tracking straight back until the arms reach 90 degrees.",
+        "Press to full lockout without leaning forward."
+      ],
+      "met": 5,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.95
+    },
+    {
+      "id": "v-bar-pushdown",
+      "name": "V-Bar Pushdown",
+      "primaryMuscleGroup": "triceps",
+      "muscleGroups": [
+        "triceps"
+      ],
+      "primaryRegions": [
+        "triceps"
+      ],
+      "secondaryRegions": [],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Pushdown on an angled bar. The semi-neutral grip suits most wrists better than a straight bar at the same load.",
+      "instructions": [
+        "Clip a V-bar high and set the elbows at your sides.",
+        "Push down to full extension without the elbows drifting.",
+        "Let the bar rise until the triceps are stretched."
+      ],
+      "met": 3.5,
       "loadType": "external"
     },
     {
       "id": "barbell-squat",
       "name": "Barbell Squat",
       "primaryMuscleGroup": "legs",
-      "muscleGroups": ["legs", "glutes", "core"],
-      "primaryRegions": ["quad", "glute"],
-      "secondaryRegions": ["hamstring", "adductor", "lower_back", "abs_upper"],
+      "muscleGroups": [
+        "legs",
+        "glutes",
+        "core"
+      ],
+      "primaryRegions": [
+        "quad",
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "adductor",
+        "lower_back",
+        "abs_upper"
+      ],
       "equipment": "barbell",
       "category": "squat",
       "anatomyView": "front",
@@ -652,12 +3633,69 @@
       "loadType": "external"
     },
     {
+      "id": "leg-curl",
+      "name": "Leg Curl",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs"
+      ],
+      "primaryRegions": [
+        "hamstring"
+      ],
+      "secondaryRegions": [
+        "calf"
+      ],
+      "equipment": "machine",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Knee-flexion isolation. Trains the hamstrings in a way hinging does not, so the two are complements rather than duplicates.",
+      "instructions": [
+        "Set the pad just above the heels.",
+        "Curl as far as the machine allows without lifting the hips.",
+        "Resist on the way back to straight."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "leg-extension",
+      "name": "Leg Extension",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs"
+      ],
+      "primaryRegions": [
+        "quad"
+      ],
+      "secondaryRegions": [],
+      "equipment": "machine",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Pure knee extension. Isolates the quads with no hip contribution, including the rectus femoris at short length.",
+      "instructions": [
+        "Align the knee joint with the machine's pivot.",
+        "Extend to straight, pausing briefly at the top.",
+        "Lower under control rather than letting the weight drop."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
       "id": "leg-press",
       "name": "Leg Press",
       "primaryMuscleGroup": "legs",
-      "muscleGroups": ["legs", "glutes"],
-      "primaryRegions": ["quad"],
-      "secondaryRegions": ["glute", "adductor", "hamstring"],
+      "muscleGroups": [
+        "legs",
+        "glutes"
+      ],
+      "primaryRegions": [
+        "quad"
+      ],
+      "secondaryRegions": [
+        "glute",
+        "adductor",
+        "hamstring"
+      ],
       "equipment": "machine",
       "category": "squat",
       "anatomyView": "front",
@@ -674,9 +3712,19 @@
       "id": "romanian-deadlift",
       "name": "Romanian Deadlift",
       "primaryMuscleGroup": "legs",
-      "muscleGroups": ["legs", "glutes", "back"],
-      "primaryRegions": ["hamstring", "glute"],
-      "secondaryRegions": ["lower_back", "forearm"],
+      "muscleGroups": [
+        "legs",
+        "glutes",
+        "back"
+      ],
+      "primaryRegions": [
+        "hamstring",
+        "glute"
+      ],
+      "secondaryRegions": [
+        "lower_back",
+        "forearm"
+      ],
       "equipment": "barbell",
       "category": "hinge",
       "anatomyView": "back",
@@ -690,68 +3738,15 @@
       "loadType": "external"
     },
     {
-      "id": "leg-extension",
-      "name": "Leg Extension",
-      "primaryMuscleGroup": "legs",
-      "muscleGroups": ["legs"],
-      "primaryRegions": ["quad"],
-      "secondaryRegions": [],
-      "equipment": "machine",
-      "category": "isolation",
-      "anatomyView": "front",
-      "description": "Pure knee extension. Isolates the quads with no hip contribution, including the rectus femoris at short length.",
-      "instructions": [
-        "Align the knee joint with the machine's pivot.",
-        "Extend to straight, pausing briefly at the top.",
-        "Lower under control rather than letting the weight drop."
-      ],
-      "met": 3.5,
-      "loadType": "external"
-    },
-    {
-      "id": "leg-curl",
-      "name": "Leg Curl",
-      "primaryMuscleGroup": "legs",
-      "muscleGroups": ["legs"],
-      "primaryRegions": ["hamstring"],
-      "secondaryRegions": ["calf"],
-      "equipment": "machine",
-      "category": "isolation",
-      "anatomyView": "back",
-      "description": "Knee-flexion isolation. Trains the hamstrings in a way hinging does not, so the two are complements rather than duplicates.",
-      "instructions": [
-        "Set the pad just above the heels.",
-        "Curl as far as the machine allows without lifting the hips.",
-        "Resist on the way back to straight."
-      ],
-      "met": 3.5,
-      "loadType": "external"
-    },
-    {
-      "id": "walking-lunges",
-      "name": "Walking Lunges",
-      "primaryMuscleGroup": "legs",
-      "muscleGroups": ["legs", "glutes", "core"],
-      "primaryRegions": ["quad", "glute"],
-      "secondaryRegions": ["hamstring", "adductor", "calf"],
-      "equipment": "dumbbell",
-      "category": "lunge",
-      "anatomyView": "front",
-      "description": "Single-leg loaded pattern. Adds a balance and hip-stability demand that bilateral work misses.",
-      "instructions": [
-        "Step out far enough that the front shin stays near vertical.",
-        "Lower until the back knee is just off the floor.",
-        "Drive through the front foot into the next step."
-      ],
-      "met": 5,
-      "loadType": "external"
-    },
-    {
       "id": "standing-calf-raises",
       "name": "Standing Calf Raises",
       "primaryMuscleGroup": "legs",
-      "muscleGroups": ["legs"],
-      "primaryRegions": ["calf"],
+      "muscleGroups": [
+        "legs"
+      ],
+      "primaryRegions": [
+        "calf"
+      ],
       "secondaryRegions": [],
       "equipment": "machine",
       "category": "isolation",
@@ -766,12 +3761,836 @@
       "loadType": "external"
     },
     {
+      "id": "walking-lunges",
+      "name": "Walking Lunges",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes",
+        "core"
+      ],
+      "primaryRegions": [
+        "quad",
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "adductor",
+        "calf"
+      ],
+      "equipment": "dumbbell",
+      "category": "lunge",
+      "anatomyView": "front",
+      "description": "Single-leg loaded pattern. Adds a balance and hip-stability demand that bilateral work misses.",
+      "instructions": [
+        "Step out far enough that the front shin stays near vertical.",
+        "Lower until the back knee is just off the floor.",
+        "Drive through the front foot into the next step."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "adductor-machine",
+      "name": "Adductor Machine",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs"
+      ],
+      "primaryRegions": [
+        "adductor"
+      ],
+      "secondaryRegions": [
+        "glute"
+      ],
+      "equipment": "machine",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Direct inner-thigh work. The adductors contribute heavily to squatting, and this is the only movement that loads them in isolation.",
+      "instructions": [
+        "Sit with the pads against the inner thighs and the legs opened out.",
+        "Squeeze the legs together against the resistance.",
+        "Return slowly until you feel the inner thigh stretch."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "barbell-lunge",
+      "name": "Barbell Lunge",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes",
+        "core"
+      ],
+      "primaryRegions": [
+        "quad",
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "adductor",
+        "calf"
+      ],
+      "equipment": "barbell",
+      "category": "lunge",
+      "anatomyView": "front",
+      "description": "Lunging with the bar on the back, which allows far more load than dumbbells once grip becomes the limit.",
+      "instructions": [
+        "Set the bar on the upper back and step into a lunge.",
+        "Lower until the back knee nears the floor, torso upright.",
+        "Drive through the front heel to return."
+      ],
+      "met": 5.5,
+      "loadType": "external"
+    },
+    {
+      "id": "bodyweight-squat",
+      "name": "Bodyweight Squat",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes"
+      ],
+      "primaryRegions": [
+        "quad",
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "adductor",
+        "calf"
+      ],
+      "equipment": "bodyweight",
+      "category": "squat",
+      "anatomyView": "front",
+      "description": "Unloaded squat pattern, used for warm-ups, high-rep work and as the starting point before any bar is added.",
+      "instructions": [
+        "Stand with the feet about shoulder width, toes turned slightly out.",
+        "Squat down as deep as you can hold a neutral spine.",
+        "Stand back up and squeeze the glutes at the top."
+      ],
+      "met": 4.5,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.6
+    },
+    {
+      "id": "bulgarian-split-squat",
+      "name": "Bulgarian Split Squat",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes",
+        "core"
+      ],
+      "primaryRegions": [
+        "quad",
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "adductor",
+        "calf"
+      ],
+      "equipment": "dumbbell",
+      "category": "lunge",
+      "anatomyView": "front",
+      "description": "Rear foot elevated, which puts nearly all the load on the front leg through a long range. Brutally effective and needs far less weight than a squat.",
+      "instructions": [
+        "Set the rear foot on a bench with the front foot a long stride ahead.",
+        "Lower straight down until the back knee nears the floor.",
+        "Drive up through the front heel without pushing off the back foot."
+      ],
+      "met": 5.5,
+      "loadType": "external"
+    },
+    {
+      "id": "conventional-deadlift",
+      "name": "Conventional Deadlift",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes",
+        "back",
+        "core"
+      ],
+      "primaryRegions": [
+        "hamstring",
+        "glute"
+      ],
+      "secondaryRegions": [
+        "lower_back",
+        "quad",
+        "traps_mid",
+        "forearm"
+      ],
+      "equipment": "barbell",
+      "category": "hinge",
+      "anatomyView": "back",
+      "description": "The heaviest full-body pull there is. Loads the entire posterior chain and the grip at once, and costs the most to recover from.",
+      "instructions": [
+        "Set up with the bar over mid-foot, shins close, hips above the knees.",
+        "Brace hard, then push the floor away and stand tall without hyperextending.",
+        "Return the bar along the legs, hinging at the hips before bending the knees."
+      ],
+      "met": 6,
+      "loadType": "external"
+    },
+    {
+      "id": "dumbbell-calf-raise",
+      "name": "Dumbbell Calf Raise",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs"
+      ],
+      "primaryRegions": [
+        "calf"
+      ],
+      "secondaryRegions": [],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Standing calf raise with bells in hand, often one leg at a time from a step so the stretch is deeper.",
+      "instructions": [
+        "Stand on a step with the heels hanging off and a bell in each hand.",
+        "Press up onto the toes as high as possible.",
+        "Lower slowly until the calves are fully stretched."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "dumbbell-romanian-deadlift",
+      "name": "Dumbbell Romanian Deadlift",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes",
+        "back"
+      ],
+      "primaryRegions": [
+        "hamstring",
+        "glute"
+      ],
+      "secondaryRegions": [
+        "lower_back",
+        "forearm"
+      ],
+      "equipment": "dumbbell",
+      "category": "hinge",
+      "anatomyView": "back",
+      "description": "Hinge with bells at the sides, which lets the weight track closer to the legs than a bar and suits a limited grip.",
+      "instructions": [
+        "Stand tall with a bell in each hand in front of the thighs.",
+        "Push the hips back and lower the bells down the legs with a soft knee bend.",
+        "Stop when the hamstrings are fully stretched, then drive the hips forward."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "forward-lunge",
+      "name": "Forward Lunge",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes",
+        "core"
+      ],
+      "primaryRegions": [
+        "quad",
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "adductor",
+        "calf"
+      ],
+      "equipment": "dumbbell",
+      "category": "lunge",
+      "anatomyView": "front",
+      "description": "Stepping out and returning to the same spot. More quad-biased than a reverse lunge and more demanding to decelerate.",
+      "instructions": [
+        "Stand tall with a bell in each hand.",
+        "Step forward and lower until the back knee nears the floor.",
+        "Push back off the front leg to return to the start."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "front-squat",
+      "name": "Front Squat",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes",
+        "core"
+      ],
+      "primaryRegions": [
+        "quad"
+      ],
+      "secondaryRegions": [
+        "glute",
+        "abs_upper",
+        "adductor",
+        "traps_upper"
+      ],
+      "equipment": "barbell",
+      "category": "squat",
+      "anatomyView": "front",
+      "description": "Bar racked on the front delts, which forces an upright torso and shifts the work decisively onto the quads.",
+      "instructions": [
+        "Rack the bar on the front delts with the elbows held high, fingers under the bar.",
+        "Squat down with the torso as vertical as you can keep it.",
+        "Drive up without letting the elbows drop."
+      ],
+      "met": 6,
+      "loadType": "external"
+    },
+    {
+      "id": "goblet-squat",
+      "name": "Goblet Squat",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes",
+        "core"
+      ],
+      "primaryRegions": [
+        "quad",
+        "glute"
+      ],
+      "secondaryRegions": [
+        "adductor",
+        "abs_upper",
+        "delt_front"
+      ],
+      "equipment": "dumbbell",
+      "category": "squat",
+      "anatomyView": "front",
+      "description": "Holding a bell at the chest acts as a counterweight, which makes an upright deep squat easy to reach. The best squat to learn depth with.",
+      "instructions": [
+        "Hold one bell vertically against the chest with both hands.",
+        "Squat down between the knees as deep as you can hold a flat back.",
+        "Drive up through mid-foot, keeping the chest tall."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "good-morning",
+      "name": "Good Morning",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes",
+        "back"
+      ],
+      "primaryRegions": [
+        "hamstring",
+        "glute"
+      ],
+      "secondaryRegions": [
+        "lower_back",
+        "forearm"
+      ],
+      "equipment": "barbell",
+      "category": "hinge",
+      "anatomyView": "back",
+      "description": "Hinge with the bar on the back. Loads the hamstrings and spinal erectors with a long lever, so it needs conservative weight.",
+      "instructions": [
+        "Set the bar on the upper back as for a squat, feet hip width.",
+        "Push the hips back and hinge until the torso nears parallel, knees softly bent.",
+        "Drive the hips forward to stand, keeping the back flat the whole way."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "hack-squat",
+      "name": "Hack Squat",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes"
+      ],
+      "primaryRegions": [
+        "quad"
+      ],
+      "secondaryRegions": [
+        "glute",
+        "adductor",
+        "hamstring"
+      ],
+      "equipment": "machine",
+      "category": "squat",
+      "anatomyView": "front",
+      "description": "Angled sled squat with the back supported. The strongest quad loader in most gyms because nothing else has to stabilise.",
+      "instructions": [
+        "Set the shoulders under the pads with the feet mid-platform.",
+        "Squat down to at least parallel under control.",
+        "Drive back up without locking the knees hard at the top."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "leg-press-calf-raise",
+      "name": "Leg Press Calf Raise",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs"
+      ],
+      "primaryRegions": [
+        "calf"
+      ],
+      "secondaryRegions": [],
+      "equipment": "machine",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Calf raise against the leg press sled with the knees nearly locked. Allows heavy loading with the back fully supported.",
+      "instructions": [
+        "Set the feet low on the platform so only the balls of the feet contact it.",
+        "Release the safeties and press the sled up with the toes, knees nearly straight.",
+        "Lower slowly into a full stretch, keeping the knees from bending."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "nordic-curl",
+      "name": "Nordic Curl",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes"
+      ],
+      "primaryRegions": [
+        "hamstring"
+      ],
+      "secondaryRegions": [
+        "glute",
+        "calf"
+      ],
+      "equipment": "bodyweight",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Kneeling eccentric hamstring curl with the ankles anchored. One of the hardest bodyweight movements there is, and the strongest eccentric hamstring loader.",
+      "instructions": [
+        "Kneel with the ankles anchored and the body in a straight line from knees to head.",
+        "Lower forward as slowly as you can control, resisting with the hamstrings.",
+        "Catch with the hands and push back up, or pull back up if you can."
+      ],
+      "met": 5,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.75
+    },
+    {
+      "id": "reverse-lunge",
+      "name": "Reverse Lunge",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes",
+        "core"
+      ],
+      "primaryRegions": [
+        "quad",
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "adductor",
+        "calf"
+      ],
+      "equipment": "dumbbell",
+      "category": "lunge",
+      "anatomyView": "front",
+      "description": "Stepping backwards rather than forwards, which is easier on the front knee and lets the glute do more of the work.",
+      "instructions": [
+        "Stand tall with a bell in each hand.",
+        "Step back into a lunge and lower until the back knee nears the floor.",
+        "Drive through the front heel to return to standing."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "seated-calf-raise",
+      "name": "Seated Calf Raise",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs"
+      ],
+      "primaryRegions": [
+        "calf"
+      ],
+      "secondaryRegions": [
+        "hamstring"
+      ],
+      "equipment": "machine",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Calf raise with the knee bent, which slackens the gastrocnemius and targets the soleus underneath it.",
+      "instructions": [
+        "Set the pads over the knees with the balls of the feet on the platform.",
+        "Press up onto the toes as high as the ankle will travel.",
+        "Lower slowly into a deep stretch at the bottom."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "seated-leg-curl",
+      "name": "Seated Leg Curl",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs"
+      ],
+      "primaryRegions": [
+        "hamstring"
+      ],
+      "secondaryRegions": [
+        "calf"
+      ],
+      "equipment": "machine",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Hamstring curl with the hip flexed, which puts the hamstrings in a stretch and loads them harder than the lying version.",
+      "instructions": [
+        "Set the back pad so the knees line up with the pivot and secure the thigh pad.",
+        "Curl the heels down and back as far as they will travel.",
+        "Return slowly until the hamstrings are fully stretched."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "single-leg-extension",
+      "name": "Single-Leg Extension",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs"
+      ],
+      "primaryRegions": [
+        "quad"
+      ],
+      "secondaryRegions": [],
+      "equipment": "machine",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Knee extension one leg at a time, so a weaker quad is not carried by the stronger one.",
+      "instructions": [
+        "Set the seat so the knee lines up with the machine pivot.",
+        "Extend one leg to full lockout and pause briefly.",
+        "Lower under control without letting the stack touch down."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "single-leg-press",
+      "name": "Single-Leg Press",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes"
+      ],
+      "primaryRegions": [
+        "quad"
+      ],
+      "secondaryRegions": [
+        "glute",
+        "adductor",
+        "hamstring"
+      ],
+      "equipment": "machine",
+      "category": "squat",
+      "anatomyView": "front",
+      "description": "Leg press one leg at a time. Exposes and corrects a side-to-side difference that the two-leg version hides.",
+      "instructions": [
+        "Place one foot in the centre of the platform and release the safeties.",
+        "Lower until the knee reaches about 90 degrees without the hips tucking.",
+        "Press back up without locking the knee out hard."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "single-leg-romanian-deadlift",
+      "name": "Single-Leg Romanian Deadlift",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes",
+        "core"
+      ],
+      "primaryRegions": [
+        "hamstring",
+        "glute"
+      ],
+      "secondaryRegions": [
+        "lower_back",
+        "oblique"
+      ],
+      "equipment": "dumbbell",
+      "category": "hinge",
+      "anatomyView": "back",
+      "description": "One-leg hinge. Heavy hamstring and glute loading with light weight, plus a real demand on hip stability.",
+      "instructions": [
+        "Stand on one leg holding a bell in the opposite hand.",
+        "Hinge forward, letting the free leg travel back as a counterweight.",
+        "Return to standing by driving the hip forward, keeping the hips level."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "sissy-squat",
+      "name": "Sissy Squat",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs"
+      ],
+      "primaryRegions": [
+        "quad"
+      ],
+      "secondaryRegions": [
+        "abs_upper"
+      ],
+      "equipment": "bodyweight",
+      "category": "isolation",
+      "anatomyView": "front",
+      "description": "Knee-dominant squat with the hips held extended, isolating the quads in a deep stretch, including the rectus femoris.",
+      "instructions": [
+        "Hold an upright for balance and rise onto the balls of the feet.",
+        "Lean back and drive the knees forward, lowering until the quads stretch hard.",
+        "Pull back up by extending the knees, keeping the hips straight throughout."
+      ],
+      "met": 4.5,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.6
+    },
+    {
+      "id": "smith-machine-calf-raise",
+      "name": "Smith Machine Calf Raise",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs"
+      ],
+      "primaryRegions": [
+        "calf"
+      ],
+      "secondaryRegions": [],
+      "equipment": "smith_machine",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Calf raise with the bar on the back on a fixed path, so the load can be heavy without any balance demand.",
+      "instructions": [
+        "Set the bar on the upper back and stand with the balls of the feet on a block.",
+        "Press up onto the toes through the full ankle range.",
+        "Lower slowly into a deep stretch."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "smith-machine-squat",
+      "name": "Smith Machine Squat",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes",
+        "core"
+      ],
+      "primaryRegions": [
+        "quad",
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "adductor",
+        "lower_back",
+        "abs_upper"
+      ],
+      "equipment": "smith_machine",
+      "category": "squat",
+      "anatomyView": "front",
+      "description": "Guided squat. Placing the feet forward of the bar lets you load the quads hard without balancing a free bar.",
+      "instructions": [
+        "Set the bar on the upper traps with the feet slightly ahead of the bar.",
+        "Squat to at least parallel, keeping the back against the bar path.",
+        "Drive up and rotate the hooks only once you are standing."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "split-squat",
+      "name": "Split Squat",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes",
+        "core"
+      ],
+      "primaryRegions": [
+        "quad",
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "adductor",
+        "calf"
+      ],
+      "equipment": "dumbbell",
+      "category": "lunge",
+      "anatomyView": "front",
+      "description": "Static lunge with both feet on the floor. All the single-leg benefit of a Bulgarian with much less balance demand.",
+      "instructions": [
+        "Take a long split stance with a bell in each hand.",
+        "Lower straight down until the back knee nearly touches.",
+        "Drive up through the front heel and reset without stepping."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "standing-leg-curl",
+      "name": "Standing Leg Curl",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs"
+      ],
+      "primaryRegions": [
+        "hamstring"
+      ],
+      "secondaryRegions": [
+        "calf"
+      ],
+      "equipment": "machine",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "One-leg curl from standing, isolating each hamstring in turn with the hip extended.",
+      "instructions": [
+        "Set the pad just above the heel and brace against the support.",
+        "Curl the heel towards the glute.",
+        "Lower under control to full extension before the next rep."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "step-ups",
+      "name": "Step-Ups",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes",
+        "core"
+      ],
+      "primaryRegions": [
+        "quad",
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "adductor",
+        "calf"
+      ],
+      "equipment": "dumbbell",
+      "category": "lunge",
+      "anatomyView": "front",
+      "description": "Stepping up onto a box, with difficulty set by box height. Loads the front leg through a range you control exactly.",
+      "instructions": [
+        "Set a box at about knee height and hold a bell in each hand.",
+        "Step up placing the whole foot on the box, driving through the heel.",
+        "Lower under control rather than dropping, and avoid pushing off the trailing foot."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "sumo-deadlift",
+      "name": "Sumo Deadlift",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes",
+        "back",
+        "core"
+      ],
+      "primaryRegions": [
+        "quad",
+        "glute"
+      ],
+      "secondaryRegions": [
+        "adductor",
+        "hamstring",
+        "lower_back",
+        "forearm"
+      ],
+      "equipment": "barbell",
+      "category": "hinge",
+      "anatomyView": "back",
+      "description": "Wide stance with the hands inside the knees. Shorter pull and a more upright torso, so the quads and adductors take more and the lower back less.",
+      "instructions": [
+        "Take a wide stance with the toes turned out and grip inside the knees.",
+        "Drop the hips, push the knees out, and pull with the chest up.",
+        "Stand tall, then reverse the path under control."
+      ],
+      "met": 6,
+      "loadType": "external"
+    },
+    {
+      "id": "trap-bar-deadlift",
+      "name": "Trap Bar Deadlift",
+      "primaryMuscleGroup": "legs",
+      "muscleGroups": [
+        "legs",
+        "glutes",
+        "back",
+        "core"
+      ],
+      "primaryRegions": [
+        "quad",
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "lower_back",
+        "traps_upper",
+        "forearm"
+      ],
+      "equipment": "barbell",
+      "category": "hinge",
+      "anatomyView": "back",
+      "description": "Deadlift with the load at your sides rather than in front. More quad, less lower-back shear, and the easiest full deadlift to learn.",
+      "instructions": [
+        "Stand inside the bar with the feet hip width and grip the neutral handles.",
+        "Brace, push the floor away and stand tall.",
+        "Lower under control by hinging the hips back."
+      ],
+      "met": 6,
+      "loadType": "external"
+    },
+    {
       "id": "hip-thrust",
       "name": "Hip Thrust",
       "primaryMuscleGroup": "glutes",
-      "muscleGroups": ["glutes", "legs"],
-      "primaryRegions": ["glute"],
-      "secondaryRegions": ["hamstring", "quad"],
+      "muscleGroups": [
+        "glutes",
+        "legs"
+      ],
+      "primaryRegions": [
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "quad"
+      ],
       "equipment": "barbell",
       "category": "hinge",
       "anatomyView": "back",
@@ -785,12 +4604,427 @@
       "loadType": "external"
     },
     {
+      "id": "abductor-machine",
+      "name": "Abductor Machine",
+      "primaryMuscleGroup": "glutes",
+      "muscleGroups": [
+        "glutes"
+      ],
+      "primaryRegions": [
+        "glute"
+      ],
+      "secondaryRegions": [
+        "oblique"
+      ],
+      "equipment": "machine",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Direct work for the gluteus medius, which stabilises the pelvis in every single-leg movement but gets almost no direct loading otherwise.",
+      "instructions": [
+        "Sit with the pads against the outer thighs and the knees together.",
+        "Press the legs apart to the end of the range and hold briefly.",
+        "Return slowly rather than letting the pads snap back."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "barbell-glute-bridge",
+      "name": "Barbell Glute Bridge",
+      "primaryMuscleGroup": "glutes",
+      "muscleGroups": [
+        "glutes",
+        "legs"
+      ],
+      "primaryRegions": [
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "quad"
+      ],
+      "equipment": "barbell",
+      "category": "hinge",
+      "anatomyView": "back",
+      "description": "Loaded bridge from the floor. Lets you load the glutes heavily without needing a bench to set up against.",
+      "instructions": [
+        "Lie on the floor and roll the padded bar over the hips with the knees bent.",
+        "Drive the hips up until the torso and thighs line up.",
+        "Lower under control until the glutes touch down lightly."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "bodyweight-glute-kickback",
+      "name": "Bodyweight Glute Kickback",
+      "primaryMuscleGroup": "glutes",
+      "muscleGroups": [
+        "glutes",
+        "core"
+      ],
+      "primaryRegions": [
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "abs_lower"
+      ],
+      "equipment": "bodyweight",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Quadruped hip extension. Needs nothing, works as a warm-up or a high-rep finisher, and is easy to load with an ankle weight later.",
+      "instructions": [
+        "Start on hands and knees with a neutral spine.",
+        "Drive one heel up and back until the thigh lines up with the torso.",
+        "Lower under control without letting the lower back arch."
+      ],
+      "met": 3.5,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.2
+    },
+    {
+      "id": "cable-glute-kickback",
+      "name": "Cable Glute Kickback",
+      "primaryMuscleGroup": "glutes",
+      "muscleGroups": [
+        "glutes"
+      ],
+      "primaryRegions": [
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring"
+      ],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Hip extension against a cable with the knee fixed. The cleanest glute isolation available, with tension held at full extension.",
+      "instructions": [
+        "Strap a low pulley to one ankle and hold the frame for balance.",
+        "Drive the leg back from the hip with the knee nearly straight.",
+        "Return slowly without letting the stack rest or the back arch."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "cable-hip-abduction",
+      "name": "Cable Hip Abduction",
+      "primaryMuscleGroup": "glutes",
+      "muscleGroups": [
+        "glutes"
+      ],
+      "primaryRegions": [
+        "glute"
+      ],
+      "secondaryRegions": [
+        "oblique"
+      ],
+      "equipment": "cable",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Standing abduction against a low cable, which loads the gluteus medius with the hip in the position it actually works in.",
+      "instructions": [
+        "Strap a low pulley to the ankle furthest from the stack and hold the frame.",
+        "Raise the leg out to the side with the knee straight.",
+        "Lower slowly, resisting the cable across the body."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "cable-pull-through",
+      "name": "Cable Pull-Through",
+      "primaryMuscleGroup": "glutes",
+      "muscleGroups": [
+        "glutes",
+        "legs"
+      ],
+      "primaryRegions": [
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "lower_back"
+      ],
+      "equipment": "cable",
+      "category": "hinge",
+      "anatomyView": "back",
+      "description": "Hinge against a low cable pulling backwards between the legs. All the glute loading of a hinge with almost no spinal load.",
+      "instructions": [
+        "Face away from a low pulley with a rope passed between your legs.",
+        "Hinge the hips back until the hamstrings stretch, arms staying straight.",
+        "Drive the hips forward to stand tall and squeeze the glutes."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "curtsy-lunge",
+      "name": "Curtsy Lunge",
+      "primaryMuscleGroup": "glutes",
+      "muscleGroups": [
+        "glutes",
+        "legs"
+      ],
+      "primaryRegions": [
+        "glute"
+      ],
+      "secondaryRegions": [
+        "quad",
+        "adductor",
+        "hamstring"
+      ],
+      "equipment": "dumbbell",
+      "category": "lunge",
+      "anatomyView": "back",
+      "description": "Stepping back and across, which adds hip adduction to the lunge and biases the gluteus medius of the front leg.",
+      "instructions": [
+        "Stand tall with a bell in each hand.",
+        "Step one leg back and across behind the other, lowering into a lunge.",
+        "Drive through the front heel to return to standing."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "glute-bridge",
+      "name": "Glute Bridge",
+      "primaryMuscleGroup": "glutes",
+      "muscleGroups": [
+        "glutes",
+        "legs",
+        "core"
+      ],
+      "primaryRegions": [
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "abs_lower"
+      ],
+      "equipment": "bodyweight",
+      "category": "hinge",
+      "anatomyView": "back",
+      "description": "Floor-based hip extension. A shorter range than a hip thrust but needs nothing at all, which makes it the natural starting point.",
+      "instructions": [
+        "Lie on your back with the knees bent and the feet flat, close to the hips.",
+        "Drive the hips up until the body forms a straight line from knees to shoulders.",
+        "Squeeze at the top, then lower under control."
+      ],
+      "met": 3.5,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.4
+    },
+    {
+      "id": "machine-glute-kickback",
+      "name": "Machine Glute Kickback",
+      "primaryMuscleGroup": "glutes",
+      "muscleGroups": [
+        "glutes"
+      ],
+      "primaryRegions": [
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring"
+      ],
+      "equipment": "machine",
+      "category": "isolation",
+      "anatomyView": "back",
+      "description": "Kickback on a dedicated machine with the torso supported, so the lower back cannot compensate for the glute.",
+      "instructions": [
+        "Set the foot on the lever and brace the torso against the pad.",
+        "Drive the hip into full extension and squeeze.",
+        "Return under control through the full range."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "machine-hip-thrust",
+      "name": "Machine Hip Thrust",
+      "primaryMuscleGroup": "glutes",
+      "muscleGroups": [
+        "glutes",
+        "legs"
+      ],
+      "primaryRegions": [
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "quad"
+      ],
+      "equipment": "machine",
+      "category": "hinge",
+      "anatomyView": "back",
+      "description": "Thrust on a dedicated machine. No bar to set up and no pad to balance, so the load can go straight to the glutes.",
+      "instructions": [
+        "Sit with the belt or pad across the hips and the back against the support.",
+        "Drive the hips through to full extension and squeeze.",
+        "Return under control without letting the weight slam down."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "reverse-hyperextension",
+      "name": "Reverse Hyperextension",
+      "primaryMuscleGroup": "glutes",
+      "muscleGroups": [
+        "glutes",
+        "legs",
+        "back"
+      ],
+      "primaryRegions": [
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "lower_back"
+      ],
+      "equipment": "machine",
+      "category": "hinge",
+      "anatomyView": "back",
+      "description": "Hip extension with the torso fixed and the legs moving. Loads the glutes and hamstrings while decompressing rather than compressing the spine.",
+      "instructions": [
+        "Lie face down on the pad with the hips at the edge and grip the handles.",
+        "Raise the legs until the body forms a straight line.",
+        "Lower slowly rather than letting them swing back down."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "single-leg-hip-thrust",
+      "name": "Single-Leg Hip Thrust",
+      "primaryMuscleGroup": "glutes",
+      "muscleGroups": [
+        "glutes",
+        "legs",
+        "core"
+      ],
+      "primaryRegions": [
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "quad",
+        "abs_lower"
+      ],
+      "equipment": "bodyweight",
+      "category": "hinge",
+      "anatomyView": "back",
+      "description": "Thrust on one leg. Heavy glute loading with no bar at all, and it exposes a side-to-side difference immediately.",
+      "instructions": [
+        "Set the shoulder blades on a bench with one foot planted and the other leg lifted.",
+        "Drive the hips up until the torso and thigh form a straight line.",
+        "Lower under control, keeping the hips level the whole way."
+      ],
+      "met": 4.5,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.5
+    },
+    {
+      "id": "smith-machine-hip-thrust",
+      "name": "Smith Machine Hip Thrust",
+      "primaryMuscleGroup": "glutes",
+      "muscleGroups": [
+        "glutes",
+        "legs"
+      ],
+      "primaryRegions": [
+        "glute"
+      ],
+      "secondaryRegions": [
+        "hamstring",
+        "quad"
+      ],
+      "equipment": "smith_machine",
+      "category": "hinge",
+      "anatomyView": "back",
+      "description": "Thrust under a guided bar, which removes the awkward loading and rolling of a free barbell version.",
+      "instructions": [
+        "Set a bench alongside the bar and position the hips underneath with a pad in place.",
+        "Drive the hips up to full extension and squeeze hard.",
+        "Lower until the glutes are stretched without resting the bar down."
+      ],
+      "met": 4.5,
+      "loadType": "external"
+    },
+    {
+      "id": "sumo-squat",
+      "name": "Sumo Squat",
+      "primaryMuscleGroup": "glutes",
+      "muscleGroups": [
+        "glutes",
+        "legs"
+      ],
+      "primaryRegions": [
+        "glute",
+        "adductor"
+      ],
+      "secondaryRegions": [
+        "quad",
+        "hamstring"
+      ],
+      "equipment": "dumbbell",
+      "category": "squat",
+      "anatomyView": "back",
+      "description": "Wide-stance squat with the toes turned out, which brings the adductors and glutes in far more than a shoulder-width squat.",
+      "instructions": [
+        "Take a wide stance with the toes turned out and hold a bell between the legs.",
+        "Squat straight down, pushing the knees out over the toes.",
+        "Drive up and squeeze the glutes at the top."
+      ],
+      "met": 5,
+      "loadType": "external"
+    },
+    {
+      "id": "ab-wheel-rollout",
+      "name": "Ab Wheel Rollout",
+      "primaryMuscleGroup": "core",
+      "muscleGroups": [
+        "core"
+      ],
+      "primaryRegions": [
+        "abs_upper",
+        "abs_lower"
+      ],
+      "secondaryRegions": [
+        "lat",
+        "delt_front",
+        "oblique"
+      ],
+      "equipment": "bodyweight",
+      "category": "core",
+      "anatomyView": "front",
+      "description": "Dynamic anti-extension. Far harder than a plank and progresses by range rather than load.",
+      "instructions": [
+        "Kneel with the wheel under the shoulders and the pelvis tucked.",
+        "Roll out only as far as you can hold the ribs down.",
+        "Pull back using the abs, not the hip flexors."
+      ],
+      "met": 4,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.4
+    },
+    {
       "id": "cable-crunch",
       "name": "Cable Crunch",
       "primaryMuscleGroup": "core",
-      "muscleGroups": ["core"],
-      "primaryRegions": ["abs_upper", "abs_lower"],
-      "secondaryRegions": ["oblique"],
+      "muscleGroups": [
+        "core"
+      ],
+      "primaryRegions": [
+        "abs_upper",
+        "abs_lower"
+      ],
+      "secondaryRegions": [
+        "oblique"
+      ],
       "equipment": "cable",
       "category": "core",
       "anatomyView": "front",
@@ -807,9 +5041,17 @@
       "id": "hanging-knee-raises",
       "name": "Hanging Knee Raises",
       "primaryMuscleGroup": "core",
-      "muscleGroups": ["core"],
-      "primaryRegions": ["abs_lower"],
-      "secondaryRegions": ["abs_upper", "oblique", "forearm"],
+      "muscleGroups": [
+        "core"
+      ],
+      "primaryRegions": [
+        "abs_lower"
+      ],
+      "secondaryRegions": [
+        "abs_upper",
+        "oblique",
+        "forearm"
+      ],
       "equipment": "bodyweight",
       "category": "core",
       "anatomyView": "front",
@@ -827,9 +5069,17 @@
       "id": "plank",
       "name": "Plank",
       "primaryMuscleGroup": "core",
-      "muscleGroups": ["core"],
-      "primaryRegions": ["abs_upper", "abs_lower"],
-      "secondaryRegions": ["oblique", "delt_front"],
+      "muscleGroups": [
+        "core"
+      ],
+      "primaryRegions": [
+        "abs_upper",
+        "abs_lower"
+      ],
+      "secondaryRegions": [
+        "oblique",
+        "delt_front"
+      ],
       "equipment": "bodyweight",
       "category": "core",
       "anatomyView": "front",
@@ -843,24 +5093,495 @@
       "loadType": "isometric"
     },
     {
-      "id": "ab-wheel-rollout",
-      "name": "Ab Wheel Rollout",
+      "id": "bicycle-crunch",
+      "name": "Bicycle Crunch",
       "primaryMuscleGroup": "core",
-      "muscleGroups": ["core"],
-      "primaryRegions": ["abs_upper", "abs_lower"],
-      "secondaryRegions": ["lat", "delt_front", "oblique"],
+      "muscleGroups": [
+        "core"
+      ],
+      "primaryRegions": [
+        "oblique"
+      ],
+      "secondaryRegions": [
+        "abs_upper",
+        "abs_lower"
+      ],
       "equipment": "bodyweight",
       "category": "core",
       "anatomyView": "front",
-      "description": "Dynamic anti-extension. Far harder than a plank and progresses by range rather than load.",
+      "description": "Alternating flexion with rotation, hitting the obliques and the upper abs in the same movement.",
       "instructions": [
-        "Kneel with the wheel under the shoulders and the pelvis tucked.",
-        "Roll out only as far as you can hold the ribs down.",
-        "Pull back using the abs, not the hip flexors."
+        "Lie back with the hands at the temples and the legs lifted.",
+        "Bring one elbow towards the opposite knee while the other leg extends.",
+        "Alternate under control rather than racing through the reps."
+      ],
+      "met": 4,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.35
+    },
+    {
+      "id": "cable-woodchop",
+      "name": "Cable Woodchop",
+      "primaryMuscleGroup": "core",
+      "muscleGroups": [
+        "core",
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "oblique"
+      ],
+      "secondaryRegions": [
+        "abs_upper",
+        "delt_front",
+        "lat"
+      ],
+      "equipment": "cable",
+      "category": "core",
+      "anatomyView": "front",
+      "description": "Diagonal rotation against a cable. Trains the obliques in the transverse plane that nothing else in a normal session touches.",
+      "instructions": [
+        "Set the pulley high and take the handle in both hands, standing side-on.",
+        "Pull down and across the body towards the opposite hip, pivoting the back foot.",
+        "Return under control, resisting the rotation back."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "captains-chair-knee-raise",
+      "name": "Captains Chair Knee Raise",
+      "primaryMuscleGroup": "core",
+      "muscleGroups": [
+        "core"
+      ],
+      "primaryRegions": [
+        "abs_lower"
+      ],
+      "secondaryRegions": [
+        "abs_upper",
+        "oblique"
+      ],
+      "equipment": "machine",
+      "category": "core",
+      "anatomyView": "front",
+      "description": "Knee raise with the forearms supported, so the abs fail before the grip does. The best way to train the pattern when grip is the limit.",
+      "instructions": [
+        "Set the forearms on the pads with the back against the support.",
+        "Raise the knees towards the chest, curling the pelvis up at the top.",
+        "Lower slowly without swinging the legs."
       ],
       "met": 4,
       "loadType": "bodyweight",
       "bodyweightFactor": 0.4
+    },
+    {
+      "id": "crunch",
+      "name": "Crunch",
+      "primaryMuscleGroup": "core",
+      "muscleGroups": [
+        "core"
+      ],
+      "primaryRegions": [
+        "abs_upper"
+      ],
+      "secondaryRegions": [
+        "oblique"
+      ],
+      "equipment": "bodyweight",
+      "category": "core",
+      "anatomyView": "front",
+      "description": "Short-range spinal flexion for the upper abdominals. Hold a plate to the chest once bodyweight reps run high.",
+      "instructions": [
+        "Lie on your back with the knees bent and the hands at the temples.",
+        "Curl the shoulder blades off the floor by flexing the spine, not by pulling the neck.",
+        "Lower slowly until the shoulder blades touch down."
+      ],
+      "met": 3.5,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.3
+    },
+    {
+      "id": "dead-bug",
+      "name": "Dead Bug",
+      "primaryMuscleGroup": "core",
+      "muscleGroups": [
+        "core"
+      ],
+      "primaryRegions": [
+        "abs_upper",
+        "abs_lower"
+      ],
+      "secondaryRegions": [
+        "oblique"
+      ],
+      "equipment": "bodyweight",
+      "category": "core",
+      "anatomyView": "front",
+      "description": "Anti-extension work moving opposite limbs while the lower back stays pinned to the floor. Low cost, and it carries directly into bracing under a bar.",
+      "instructions": [
+        "Lie on your back with the arms up and the hips and knees at 90 degrees.",
+        "Press the lower back into the floor and extend one arm and the opposite leg.",
+        "Return and alternate, stopping if the lower back lifts."
+      ],
+      "met": 3,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.2
+    },
+    {
+      "id": "decline-sit-ups",
+      "name": "Decline Sit-Ups",
+      "primaryMuscleGroup": "core",
+      "muscleGroups": [
+        "core"
+      ],
+      "primaryRegions": [
+        "abs_upper",
+        "abs_lower"
+      ],
+      "secondaryRegions": [
+        "oblique"
+      ],
+      "equipment": "bodyweight",
+      "category": "core",
+      "anatomyView": "front",
+      "description": "Sit-up on a declined bench, which extends the range below horizontal and loads the abs in a stretch.",
+      "instructions": [
+        "Hook the legs into a decline bench with the hands across the chest.",
+        "Lower back until just before the lower back leaves the pad.",
+        "Curl up to the top and repeat without using momentum."
+      ],
+      "met": 4.5,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.5
+    },
+    {
+      "id": "farmers-carry",
+      "name": "Farmers Carry",
+      "primaryMuscleGroup": "core",
+      "muscleGroups": [
+        "core",
+        "back",
+        "legs"
+      ],
+      "primaryRegions": [
+        "abs_upper",
+        "oblique"
+      ],
+      "secondaryRegions": [
+        "forearm",
+        "traps_upper",
+        "quad"
+      ],
+      "equipment": "dumbbell",
+      "category": "carry",
+      "anatomyView": "front",
+      "description": "Loaded carry with a weight in each hand. Trains grip, trunk and posture together. Log the carry time in seconds in the reps field.",
+      "instructions": [
+        "Pick up a heavy bell in each hand and stand tall with the shoulders back.",
+        "Walk with short controlled steps, keeping the ribs down and the torso upright.",
+        "Set the weights down deliberately rather than dropping them."
+      ],
+      "met": 4.5,
+      "loadType": "isometric"
+    },
+    {
+      "id": "hanging-leg-raises",
+      "name": "Hanging Leg Raises",
+      "primaryMuscleGroup": "core",
+      "muscleGroups": [
+        "core"
+      ],
+      "primaryRegions": [
+        "abs_lower"
+      ],
+      "secondaryRegions": [
+        "abs_upper",
+        "oblique",
+        "forearm"
+      ],
+      "equipment": "bodyweight",
+      "category": "core",
+      "anatomyView": "front",
+      "description": "Straight-leg version of the hanging raise. A much longer lever than bent knees, so it is considerably harder.",
+      "instructions": [
+        "Hang from a bar with the shoulders packed down and the legs straight.",
+        "Raise the legs to at least horizontal by curling the pelvis up.",
+        "Lower slowly without swinging into the next rep."
+      ],
+      "met": 4.5,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.45
+    },
+    {
+      "id": "hollow-body-hold",
+      "name": "Hollow Body Hold",
+      "primaryMuscleGroup": "core",
+      "muscleGroups": [
+        "core"
+      ],
+      "primaryRegions": [
+        "abs_upper",
+        "abs_lower"
+      ],
+      "secondaryRegions": [
+        "oblique",
+        "quad"
+      ],
+      "equipment": "bodyweight",
+      "category": "core",
+      "anatomyView": "front",
+      "description": "Isometric anti-extension hold with the limbs extended. Log the hold in seconds in the reps field.",
+      "instructions": [
+        "Lie on your back and press the lower back flat into the floor.",
+        "Lift the shoulders and legs just off the floor with the arms overhead.",
+        "Hold the position, lowering the legs slightly if the back starts to arch."
+      ],
+      "met": 4,
+      "loadType": "isometric"
+    },
+    {
+      "id": "lying-leg-raises",
+      "name": "Lying Leg Raises",
+      "primaryMuscleGroup": "core",
+      "muscleGroups": [
+        "core"
+      ],
+      "primaryRegions": [
+        "abs_lower"
+      ],
+      "secondaryRegions": [
+        "abs_upper",
+        "oblique"
+      ],
+      "equipment": "bodyweight",
+      "category": "core",
+      "anatomyView": "front",
+      "description": "Floor-based lower-ab work. No grip or hanging strength needed, which makes it the accessible version of the hanging raise.",
+      "instructions": [
+        "Lie on your back with the hands under the hips and the legs straight.",
+        "Raise the legs to vertical, curling the hips slightly off the floor at the top.",
+        "Lower until just before the lower back lifts, then reverse."
+      ],
+      "met": 3.5,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.3
+    },
+    {
+      "id": "machine-crunch",
+      "name": "Machine Crunch",
+      "primaryMuscleGroup": "core",
+      "muscleGroups": [
+        "core"
+      ],
+      "primaryRegions": [
+        "abs_upper",
+        "abs_lower"
+      ],
+      "secondaryRegions": [
+        "oblique"
+      ],
+      "equipment": "machine",
+      "category": "core",
+      "anatomyView": "front",
+      "description": "Loaded spinal flexion on a machine. The cleanest way to train the abs in a low rep range with real progressive load.",
+      "instructions": [
+        "Set the seat so the pivot lines up with your mid torso and grip the handles.",
+        "Crunch by flexing the spine, not by pulling with the arms.",
+        "Return under control until the abs are stretched."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "mountain-climbers",
+      "name": "Mountain Climbers",
+      "primaryMuscleGroup": "core",
+      "muscleGroups": [
+        "core",
+        "shoulders"
+      ],
+      "primaryRegions": [
+        "abs_lower",
+        "abs_upper"
+      ],
+      "secondaryRegions": [
+        "oblique",
+        "delt_front",
+        "quad"
+      ],
+      "equipment": "bodyweight",
+      "category": "core",
+      "anatomyView": "front",
+      "description": "Plank position with alternating knee drives. Combines anti-extension work with a real conditioning cost.",
+      "instructions": [
+        "Start in a push-up position with the hips level.",
+        "Drive one knee towards the chest, then switch legs.",
+        "Keep the hips from bouncing up and down as the pace rises."
+      ],
+      "met": 5,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.5
+    },
+    {
+      "id": "pallof-press",
+      "name": "Pallof Press",
+      "primaryMuscleGroup": "core",
+      "muscleGroups": [
+        "core"
+      ],
+      "primaryRegions": [
+        "oblique",
+        "abs_upper"
+      ],
+      "secondaryRegions": [
+        "delt_front"
+      ],
+      "equipment": "cable",
+      "category": "core",
+      "anatomyView": "front",
+      "description": "Anti-rotation press. The job is to not rotate, which is what the core actually does under load in every other lift.",
+      "instructions": [
+        "Stand side-on to a chest-height pulley and hold the handle at the sternum.",
+        "Press straight out and resist the cable trying to rotate you.",
+        "Hold briefly at full extension, then return to the chest."
+      ],
+      "met": 3.5,
+      "loadType": "external"
+    },
+    {
+      "id": "russian-twist",
+      "name": "Russian Twist",
+      "primaryMuscleGroup": "core",
+      "muscleGroups": [
+        "core"
+      ],
+      "primaryRegions": [
+        "oblique"
+      ],
+      "secondaryRegions": [
+        "abs_upper",
+        "abs_lower"
+      ],
+      "equipment": "dumbbell",
+      "category": "core",
+      "anatomyView": "front",
+      "description": "Rotation under load with the torso held back. Direct oblique work that most ab routines leave out entirely.",
+      "instructions": [
+        "Sit with the knees bent and lean the torso back to about 45 degrees.",
+        "Hold a bell or plate at the chest and rotate it to one side, then the other.",
+        "Keep the chest up and move from the ribs rather than just the arms."
+      ],
+      "met": 4,
+      "loadType": "external"
+    },
+    {
+      "id": "side-plank",
+      "name": "Side Plank",
+      "primaryMuscleGroup": "core",
+      "muscleGroups": [
+        "core"
+      ],
+      "primaryRegions": [
+        "oblique"
+      ],
+      "secondaryRegions": [
+        "abs_upper",
+        "glute",
+        "delt_side"
+      ],
+      "equipment": "bodyweight",
+      "category": "core",
+      "anatomyView": "front",
+      "description": "Isometric lateral hold. Log the hold in seconds in the reps field, as with the standard plank.",
+      "instructions": [
+        "Lie on one side and prop up on the forearm with the elbow under the shoulder.",
+        "Lift the hips until the body forms a straight line from head to feet.",
+        "Hold without letting the hips drop or roll forward."
+      ],
+      "met": 3.5,
+      "loadType": "isometric"
+    },
+    {
+      "id": "sit-ups",
+      "name": "Sit-Ups",
+      "primaryMuscleGroup": "core",
+      "muscleGroups": [
+        "core"
+      ],
+      "primaryRegions": [
+        "abs_upper",
+        "abs_lower"
+      ],
+      "secondaryRegions": [
+        "oblique"
+      ],
+      "equipment": "bodyweight",
+      "category": "core",
+      "anatomyView": "front",
+      "description": "Full trunk flexion to an upright position. The hip flexors do a share of the work, which is a feature rather than a flaw.",
+      "instructions": [
+        "Lie back with the knees bent and the feet anchored or flat.",
+        "Curl all the way up until the torso is upright.",
+        "Lower under control rather than dropping back."
+      ],
+      "met": 4,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.4
+    },
+    {
+      "id": "suitcase-carry",
+      "name": "Suitcase Carry",
+      "primaryMuscleGroup": "core",
+      "muscleGroups": [
+        "core",
+        "back"
+      ],
+      "primaryRegions": [
+        "oblique"
+      ],
+      "secondaryRegions": [
+        "forearm",
+        "abs_upper",
+        "traps_upper"
+      ],
+      "equipment": "dumbbell",
+      "category": "carry",
+      "anatomyView": "front",
+      "description": "Carry with load in one hand only. The obliques work hard to stop you tipping, which is the entire point. Log the time in seconds.",
+      "instructions": [
+        "Pick up one heavy bell and stand tall without leaning away from it.",
+        "Walk with the shoulders and hips square, resisting the side bend.",
+        "Walk the same distance on the other side to balance the set."
+      ],
+      "met": 4.5,
+      "loadType": "isometric"
+    },
+    {
+      "id": "v-ups",
+      "name": "V-Ups",
+      "primaryMuscleGroup": "core",
+      "muscleGroups": [
+        "core"
+      ],
+      "primaryRegions": [
+        "abs_upper",
+        "abs_lower"
+      ],
+      "secondaryRegions": [
+        "oblique"
+      ],
+      "equipment": "bodyweight",
+      "category": "core",
+      "anatomyView": "front",
+      "description": "Upper and lower body lifting together into a V. Loads the whole rectus abdominis at once and demands real control.",
+      "instructions": [
+        "Lie flat with the arms overhead and the legs straight.",
+        "Lift the arms and legs simultaneously to meet above the hips.",
+        "Lower both back down under control without touching down hard."
+      ],
+      "met": 4.5,
+      "loadType": "bodyweight",
+      "bodyweightFactor": 0.45
     }
   ]
 }

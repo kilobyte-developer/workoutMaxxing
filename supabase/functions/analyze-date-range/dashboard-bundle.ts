@@ -111,8 +111,8 @@ function requireEnv(name: string): string | null {
  * duplicated movement patterns in a plan. Custom exercises are not here; the
  * functions read those from the `custom_exercises` table at request time.
  *
- * Catalogue version: 1
- * Exercises: 45
+ * Catalogue version: 2
+ * Exercises: 205
  */
 
 interface ExerciseMeta {
@@ -131,17 +131,31 @@ const EXERCISE_META: Record<string, ExerciseMeta> = {
     category: 'horizontal_push',
     equipment: 'barbell',
   },
+  'cable-chest-fly': {
+    name: "Cable Chest Fly",
+    primary: 'chest',
+    groups: ["chest"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'chest-press-machine': {
+    name: "Chest Press Machine",
+    primary: 'chest',
+    groups: ["chest","triceps"],
+    category: 'horizontal_push',
+    equipment: 'machine',
+  },
+  'decline-bench-press': {
+    name: "Decline Bench Press",
+    primary: 'chest',
+    groups: ["chest","triceps"],
+    category: 'horizontal_push',
+    equipment: 'barbell',
+  },
   'dumbbell-bench-press': {
     name: "Dumbbell Bench Press",
     primary: 'chest',
     groups: ["chest","triceps","shoulders"],
-    category: 'horizontal_push',
-    equipment: 'dumbbell',
-  },
-  'incline-dumbbell-press': {
-    name: "Incline Dumbbell Press",
-    primary: 'chest',
-    groups: ["chest","shoulders","triceps"],
     category: 'horizontal_push',
     equipment: 'dumbbell',
   },
@@ -152,19 +166,12 @@ const EXERCISE_META: Record<string, ExerciseMeta> = {
     category: 'horizontal_push',
     equipment: 'barbell',
   },
-  'decline-bench-press': {
-    name: "Decline Bench Press",
+  'incline-dumbbell-press': {
+    name: "Incline Dumbbell Press",
     primary: 'chest',
-    groups: ["chest","triceps"],
+    groups: ["chest","shoulders","triceps"],
     category: 'horizontal_push',
-    equipment: 'barbell',
-  },
-  'chest-press-machine': {
-    name: "Chest Press Machine",
-    primary: 'chest',
-    groups: ["chest","triceps"],
-    category: 'horizontal_push',
-    equipment: 'machine',
+    equipment: 'dumbbell',
   },
   'pec-deck': {
     name: "Pec Deck",
@@ -173,13 +180,6 @@ const EXERCISE_META: Record<string, ExerciseMeta> = {
     category: 'isolation',
     equipment: 'machine',
   },
-  'cable-chest-fly': {
-    name: "Cable Chest Fly",
-    primary: 'chest',
-    groups: ["chest"],
-    category: 'isolation',
-    equipment: 'cable',
-  },
   'push-ups': {
     name: "Push-ups",
     primary: 'chest',
@@ -187,18 +187,165 @@ const EXERCISE_META: Record<string, ExerciseMeta> = {
     category: 'horizontal_push',
     equipment: 'bodyweight',
   },
-  'lat-pulldown': {
-    name: "Lat Pulldown",
-    primary: 'back',
-    groups: ["back","biceps"],
-    category: 'vertical_pull',
+  'assisted-chest-dips': {
+    name: "Assisted Chest Dips",
+    primary: 'chest',
+    groups: ["chest","triceps","shoulders"],
+    category: 'horizontal_push',
+    equipment: 'assisted_machine',
+  },
+  'barbell-floor-press': {
+    name: "Barbell Floor Press",
+    primary: 'chest',
+    groups: ["chest","triceps","shoulders"],
+    category: 'horizontal_push',
+    equipment: 'barbell',
+  },
+  'chest-dips': {
+    name: "Chest Dips",
+    primary: 'chest',
+    groups: ["chest","triceps","shoulders"],
+    category: 'horizontal_push',
+    equipment: 'bodyweight',
+  },
+  'close-grip-dumbbell-press': {
+    name: "Close-Grip Dumbbell Press",
+    primary: 'chest',
+    groups: ["chest","triceps"],
+    category: 'horizontal_push',
+    equipment: 'dumbbell',
+  },
+  'decline-chest-press-machine': {
+    name: "Decline Chest Press Machine",
+    primary: 'chest',
+    groups: ["chest","triceps"],
+    category: 'horizontal_push',
+    equipment: 'machine',
+  },
+  'decline-dumbbell-fly': {
+    name: "Decline Dumbbell Fly",
+    primary: 'chest',
+    groups: ["chest"],
+    category: 'isolation',
+    equipment: 'dumbbell',
+  },
+  'decline-dumbbell-press': {
+    name: "Decline Dumbbell Press",
+    primary: 'chest',
+    groups: ["chest","triceps"],
+    category: 'horizontal_push',
+    equipment: 'dumbbell',
+  },
+  'decline-push-ups': {
+    name: "Decline Push-Ups",
+    primary: 'chest',
+    groups: ["chest","shoulders","triceps","core"],
+    category: 'horizontal_push',
+    equipment: 'bodyweight',
+  },
+  'dumbbell-chest-fly': {
+    name: "Dumbbell Chest Fly",
+    primary: 'chest',
+    groups: ["chest"],
+    category: 'isolation',
+    equipment: 'dumbbell',
+  },
+  'dumbbell-floor-press': {
+    name: "Dumbbell Floor Press",
+    primary: 'chest',
+    groups: ["chest","triceps","shoulders"],
+    category: 'horizontal_push',
+    equipment: 'dumbbell',
+  },
+  'high-to-low-cable-fly': {
+    name: "High-to-Low Cable Fly",
+    primary: 'chest',
+    groups: ["chest"],
+    category: 'isolation',
     equipment: 'cable',
   },
-  'pull-ups': {
-    name: "Pull-ups",
-    primary: 'back',
-    groups: ["back","biceps","core"],
-    category: 'vertical_pull',
+  'incline-cable-press': {
+    name: "Incline Cable Press",
+    primary: 'chest',
+    groups: ["chest","shoulders","triceps"],
+    category: 'horizontal_push',
+    equipment: 'cable',
+  },
+  'incline-chest-press-machine': {
+    name: "Incline Chest Press Machine",
+    primary: 'chest',
+    groups: ["chest","shoulders","triceps"],
+    category: 'horizontal_push',
+    equipment: 'machine',
+  },
+  'incline-dumbbell-fly': {
+    name: "Incline Dumbbell Fly",
+    primary: 'chest',
+    groups: ["chest","shoulders"],
+    category: 'isolation',
+    equipment: 'dumbbell',
+  },
+  'incline-push-ups': {
+    name: "Incline Push-Ups",
+    primary: 'chest',
+    groups: ["chest","triceps","core"],
+    category: 'horizontal_push',
+    equipment: 'bodyweight',
+  },
+  'low-to-high-cable-fly': {
+    name: "Low-to-High Cable Fly",
+    primary: 'chest',
+    groups: ["chest","shoulders"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'plate-loaded-chest-press': {
+    name: "Plate-Loaded Chest Press",
+    primary: 'chest',
+    groups: ["chest","triceps","shoulders"],
+    category: 'horizontal_push',
+    equipment: 'machine',
+  },
+  'single-arm-cable-fly': {
+    name: "Single-Arm Cable Fly",
+    primary: 'chest',
+    groups: ["chest"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'smith-machine-bench-press': {
+    name: "Smith Machine Bench Press",
+    primary: 'chest',
+    groups: ["chest","triceps","shoulders"],
+    category: 'horizontal_push',
+    equipment: 'smith_machine',
+  },
+  'smith-machine-decline-press': {
+    name: "Smith Machine Decline Press",
+    primary: 'chest',
+    groups: ["chest","triceps"],
+    category: 'horizontal_push',
+    equipment: 'smith_machine',
+  },
+  'smith-machine-incline-press': {
+    name: "Smith Machine Incline Press",
+    primary: 'chest',
+    groups: ["chest","shoulders","triceps"],
+    category: 'horizontal_push',
+    equipment: 'smith_machine',
+  },
+  'cable-chest-press': {
+    name: "Standing Cable Chest Press",
+    primary: 'chest',
+    groups: ["chest","triceps","shoulders"],
+    category: 'horizontal_push',
+    equipment: 'cable',
+  },
+  'wide-grip-push-ups': {
+    name: "Wide-Grip Push-Ups",
+    primary: 'chest',
+    groups: ["chest","triceps","core"],
+    category: 'horizontal_push',
     equipment: 'bodyweight',
   },
   'assisted-pull-ups': {
@@ -207,13 +354,6 @@ const EXERCISE_META: Record<string, ExerciseMeta> = {
     groups: ["back","biceps"],
     category: 'vertical_pull',
     equipment: 'assisted_machine',
-  },
-  'seated-cable-row': {
-    name: "Seated Cable Row",
-    primary: 'back',
-    groups: ["back","biceps"],
-    category: 'horizontal_pull',
-    equipment: 'cable',
   },
   'barbell-bent-over-row': {
     name: "Barbell Bent-over Row",
@@ -229,6 +369,27 @@ const EXERCISE_META: Record<string, ExerciseMeta> = {
     category: 'horizontal_pull',
     equipment: 'machine',
   },
+  'lat-pulldown': {
+    name: "Lat Pulldown",
+    primary: 'back',
+    groups: ["back","biceps"],
+    category: 'vertical_pull',
+    equipment: 'cable',
+  },
+  'pull-ups': {
+    name: "Pull-ups",
+    primary: 'back',
+    groups: ["back","biceps","core"],
+    category: 'vertical_pull',
+    equipment: 'bodyweight',
+  },
+  'seated-cable-row': {
+    name: "Seated Cable Row",
+    primary: 'back',
+    groups: ["back","biceps"],
+    category: 'horizontal_pull',
+    equipment: 'cable',
+  },
   'single-arm-dumbbell-row': {
     name: "Single-arm Dumbbell Row",
     primary: 'back',
@@ -243,12 +404,201 @@ const EXERCISE_META: Record<string, ExerciseMeta> = {
     category: 'isolation',
     equipment: 'cable',
   },
-  'dumbbell-shoulder-press': {
-    name: "Dumbbell Shoulder Press",
-    primary: 'shoulders',
-    groups: ["shoulders","triceps"],
-    category: 'vertical_push',
+  'assisted-chin-ups': {
+    name: "Assisted Chin-Ups",
+    primary: 'back',
+    groups: ["back","biceps"],
+    category: 'vertical_pull',
+    equipment: 'assisted_machine',
+  },
+  'back-extension': {
+    name: "Back Extension",
+    primary: 'back',
+    groups: ["back","glutes","legs"],
+    category: 'hinge',
+    equipment: 'bodyweight',
+  },
+  'barbell-shrug': {
+    name: "Barbell Shrug",
+    primary: 'back',
+    groups: ["back"],
+    category: 'isolation',
+    equipment: 'barbell',
+  },
+  'cable-shrug': {
+    name: "Cable Shrug",
+    primary: 'back',
+    groups: ["back"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'chest-supported-dumbbell-row': {
+    name: "Chest-Supported Dumbbell Row",
+    primary: 'back',
+    groups: ["back","biceps"],
+    category: 'horizontal_pull',
     equipment: 'dumbbell',
+  },
+  'chin-ups': {
+    name: "Chin-Ups",
+    primary: 'back',
+    groups: ["back","biceps","core"],
+    category: 'vertical_pull',
+    equipment: 'bodyweight',
+  },
+  'close-grip-lat-pulldown': {
+    name: "Close-Grip Lat Pulldown",
+    primary: 'back',
+    groups: ["back","biceps"],
+    category: 'vertical_pull',
+    equipment: 'cable',
+  },
+  'dumbbell-bent-over-row': {
+    name: "Dumbbell Bent-Over Row",
+    primary: 'back',
+    groups: ["back","biceps"],
+    category: 'horizontal_pull',
+    equipment: 'dumbbell',
+  },
+  'dumbbell-pullover': {
+    name: "Dumbbell Pullover",
+    primary: 'back',
+    groups: ["back","chest"],
+    category: 'isolation',
+    equipment: 'dumbbell',
+  },
+  'dumbbell-shrug': {
+    name: "Dumbbell Shrug",
+    primary: 'back',
+    groups: ["back"],
+    category: 'isolation',
+    equipment: 'dumbbell',
+  },
+  'inverted-row': {
+    name: "Inverted Row",
+    primary: 'back',
+    groups: ["back","biceps","core"],
+    category: 'horizontal_pull',
+    equipment: 'bodyweight',
+  },
+  'landmine-meadows-row': {
+    name: "Landmine Meadows Row",
+    primary: 'back',
+    groups: ["back","biceps","core"],
+    category: 'horizontal_pull',
+    equipment: 'barbell',
+  },
+  'neutral-grip-lat-pulldown': {
+    name: "Neutral-Grip Lat Pulldown",
+    primary: 'back',
+    groups: ["back","biceps"],
+    category: 'vertical_pull',
+    equipment: 'cable',
+  },
+  'neutral-grip-pull-ups': {
+    name: "Neutral-Grip Pull-Ups",
+    primary: 'back',
+    groups: ["back","biceps","core"],
+    category: 'vertical_pull',
+    equipment: 'bodyweight',
+  },
+  'pendlay-row': {
+    name: "Pendlay Row",
+    primary: 'back',
+    groups: ["back","biceps"],
+    category: 'horizontal_pull',
+    equipment: 'barbell',
+  },
+  'plate-loaded-row': {
+    name: "Plate-Loaded Chest-Supported Row",
+    primary: 'back',
+    groups: ["back","biceps"],
+    category: 'horizontal_pull',
+    equipment: 'machine',
+  },
+  'machine-lat-pulldown': {
+    name: "Plate-Loaded Lat Pulldown",
+    primary: 'back',
+    groups: ["back","biceps"],
+    category: 'vertical_pull',
+    equipment: 'machine',
+  },
+  'rack-pull': {
+    name: "Rack Pull",
+    primary: 'back',
+    groups: ["back","legs","glutes"],
+    category: 'hinge',
+    equipment: 'barbell',
+  },
+  'reverse-grip-lat-pulldown': {
+    name: "Reverse-Grip Lat Pulldown",
+    primary: 'back',
+    groups: ["back","biceps"],
+    category: 'vertical_pull',
+    equipment: 'cable',
+  },
+  'seal-row': {
+    name: "Seal Row",
+    primary: 'back',
+    groups: ["back","biceps"],
+    category: 'horizontal_pull',
+    equipment: 'barbell',
+  },
+  'single-arm-cable-row': {
+    name: "Single-Arm Cable Row",
+    primary: 'back',
+    groups: ["back","biceps","core"],
+    category: 'horizontal_pull',
+    equipment: 'cable',
+  },
+  'single-arm-lat-pulldown': {
+    name: "Single-Arm Lat Pulldown",
+    primary: 'back',
+    groups: ["back","biceps","core"],
+    category: 'vertical_pull',
+    equipment: 'cable',
+  },
+  'smith-machine-row': {
+    name: "Smith Machine Row",
+    primary: 'back',
+    groups: ["back","biceps"],
+    category: 'horizontal_pull',
+    equipment: 'smith_machine',
+  },
+  'smith-machine-shrug': {
+    name: "Smith Machine Shrug",
+    primary: 'back',
+    groups: ["back"],
+    category: 'isolation',
+    equipment: 'smith_machine',
+  },
+  't-bar-row': {
+    name: "T-Bar Row",
+    primary: 'back',
+    groups: ["back","biceps"],
+    category: 'horizontal_pull',
+    equipment: 'machine',
+  },
+  'underhand-barbell-row': {
+    name: "Underhand Barbell Row",
+    primary: 'back',
+    groups: ["back","biceps"],
+    category: 'horizontal_pull',
+    equipment: 'barbell',
+  },
+  'wide-grip-pull-ups': {
+    name: "Wide-Grip Pull-Ups",
+    primary: 'back',
+    groups: ["back","biceps","core"],
+    category: 'vertical_pull',
+    equipment: 'bodyweight',
+  },
+  'wide-grip-seated-cable-row': {
+    name: "Wide-Grip Seated Cable Row",
+    primary: 'back',
+    groups: ["back","biceps"],
+    category: 'horizontal_pull',
+    equipment: 'cable',
   },
   'barbell-overhead-press': {
     name: "Barbell Overhead Press",
@@ -257,15 +607,29 @@ const EXERCISE_META: Record<string, ExerciseMeta> = {
     category: 'vertical_push',
     equipment: 'barbell',
   },
-  'lateral-raises': {
-    name: "Lateral Raises",
+  'dumbbell-shoulder-press': {
+    name: "Dumbbell Shoulder Press",
+    primary: 'shoulders',
+    groups: ["shoulders","triceps"],
+    category: 'vertical_push',
+    equipment: 'dumbbell',
+  },
+  'face-pulls': {
+    name: "Face Pulls",
+    primary: 'shoulders',
+    groups: ["shoulders","back"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'front-raises': {
+    name: "Front Raises",
     primary: 'shoulders',
     groups: ["shoulders"],
     category: 'isolation',
     equipment: 'dumbbell',
   },
-  'front-raises': {
-    name: "Front Raises",
+  'lateral-raises': {
+    name: "Lateral Raises",
     primary: 'shoulders',
     groups: ["shoulders"],
     category: 'isolation',
@@ -278,22 +642,141 @@ const EXERCISE_META: Record<string, ExerciseMeta> = {
     category: 'isolation',
     equipment: 'dumbbell',
   },
-  'face-pulls': {
-    name: "Face Pulls",
+  'arnold-press': {
+    name: "Arnold Press",
+    primary: 'shoulders',
+    groups: ["shoulders","triceps"],
+    category: 'vertical_push',
+    equipment: 'dumbbell',
+  },
+  'barbell-front-raise': {
+    name: "Barbell Front Raise",
+    primary: 'shoulders',
+    groups: ["shoulders"],
+    category: 'isolation',
+    equipment: 'barbell',
+  },
+  'barbell-upright-row': {
+    name: "Barbell Upright Row",
+    primary: 'shoulders',
+    groups: ["shoulders","back"],
+    category: 'isolation',
+    equipment: 'barbell',
+  },
+  'cable-front-raise': {
+    name: "Cable Front Raise",
+    primary: 'shoulders',
+    groups: ["shoulders"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'cable-lateral-raise': {
+    name: "Cable Lateral Raise",
+    primary: 'shoulders',
+    groups: ["shoulders"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'cable-rear-delt-fly': {
+    name: "Cable Rear Delt Fly",
     primary: 'shoulders',
     groups: ["shoulders","back"],
     category: 'isolation',
     equipment: 'cable',
   },
-  'dumbbell-bicep-curl': {
-    name: "Dumbbell Bicep Curl",
-    primary: 'biceps',
-    groups: ["biceps"],
+  'cable-upright-row': {
+    name: "Cable Upright Row",
+    primary: 'shoulders',
+    groups: ["shoulders","back"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'dumbbell-upright-row': {
+    name: "Dumbbell Upright Row",
+    primary: 'shoulders',
+    groups: ["shoulders","back"],
     category: 'isolation',
     equipment: 'dumbbell',
   },
-  'hammer-curl': {
-    name: "Hammer Curl",
+  'landmine-press': {
+    name: "Landmine Press",
+    primary: 'shoulders',
+    groups: ["shoulders","triceps","chest","core"],
+    category: 'vertical_push',
+    equipment: 'barbell',
+  },
+  'leaning-cable-lateral-raise': {
+    name: "Leaning Cable Lateral Raise",
+    primary: 'shoulders',
+    groups: ["shoulders"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'machine-lateral-raise': {
+    name: "Machine Lateral Raise",
+    primary: 'shoulders',
+    groups: ["shoulders"],
+    category: 'isolation',
+    equipment: 'machine',
+  },
+  'machine-shoulder-press': {
+    name: "Machine Shoulder Press",
+    primary: 'shoulders',
+    groups: ["shoulders","triceps"],
+    category: 'vertical_push',
+    equipment: 'machine',
+  },
+  'pike-push-ups': {
+    name: "Pike Push-Ups",
+    primary: 'shoulders',
+    groups: ["shoulders","triceps","core"],
+    category: 'vertical_push',
+    equipment: 'bodyweight',
+  },
+  'push-press': {
+    name: "Push Press",
+    primary: 'shoulders',
+    groups: ["shoulders","triceps","legs","core"],
+    category: 'vertical_push',
+    equipment: 'barbell',
+  },
+  'reverse-pec-deck': {
+    name: "Reverse Pec Deck",
+    primary: 'shoulders',
+    groups: ["shoulders","back"],
+    category: 'isolation',
+    equipment: 'machine',
+  },
+  'seated-barbell-shoulder-press': {
+    name: "Seated Barbell Shoulder Press",
+    primary: 'shoulders',
+    groups: ["shoulders","triceps"],
+    category: 'vertical_push',
+    equipment: 'barbell',
+  },
+  'single-arm-dumbbell-shoulder-press': {
+    name: "Single-Arm Dumbbell Shoulder Press",
+    primary: 'shoulders',
+    groups: ["shoulders","triceps","core"],
+    category: 'vertical_push',
+    equipment: 'dumbbell',
+  },
+  'smith-machine-shoulder-press': {
+    name: "Smith Machine Shoulder Press",
+    primary: 'shoulders',
+    groups: ["shoulders","triceps"],
+    category: 'vertical_push',
+    equipment: 'smith_machine',
+  },
+  'cable-bicep-curl': {
+    name: "Cable Bicep Curl",
+    primary: 'biceps',
+    groups: ["biceps"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'dumbbell-bicep-curl': {
+    name: "Dumbbell Bicep Curl",
     primary: 'biceps',
     groups: ["biceps"],
     category: 'isolation',
@@ -306,6 +789,13 @@ const EXERCISE_META: Record<string, ExerciseMeta> = {
     category: 'isolation',
     equipment: 'ez_bar',
   },
+  'hammer-curl': {
+    name: "Hammer Curl",
+    primary: 'biceps',
+    groups: ["biceps"],
+    category: 'isolation',
+    equipment: 'dumbbell',
+  },
   'preacher-curl': {
     name: "Preacher Curl",
     primary: 'biceps',
@@ -313,29 +803,134 @@ const EXERCISE_META: Record<string, ExerciseMeta> = {
     category: 'isolation',
     equipment: 'ez_bar',
   },
-  'cable-bicep-curl': {
-    name: "Cable Bicep Curl",
+  'barbell-curl': {
+    name: "Barbell Curl",
+    primary: 'biceps',
+    groups: ["biceps"],
+    category: 'isolation',
+    equipment: 'barbell',
+  },
+  'barbell-reverse-wrist-curl': {
+    name: "Barbell Reverse Wrist Curl",
+    primary: 'biceps',
+    groups: ["biceps"],
+    category: 'isolation',
+    equipment: 'barbell',
+  },
+  'barbell-wrist-curl': {
+    name: "Barbell Wrist Curl",
+    primary: 'biceps',
+    groups: ["biceps"],
+    category: 'isolation',
+    equipment: 'barbell',
+  },
+  'cable-reverse-curl': {
+    name: "Cable Reverse Curl",
     primary: 'biceps',
     groups: ["biceps"],
     category: 'isolation',
     equipment: 'cable',
   },
-  'rope-triceps-pushdown': {
-    name: "Rope Triceps Pushdown",
-    primary: 'triceps',
-    groups: ["triceps"],
+  'cable-hammer-curl': {
+    name: "Cable Rope Hammer Curl",
+    primary: 'biceps',
+    groups: ["biceps"],
     category: 'isolation',
     equipment: 'cable',
   },
-  'straight-bar-pushdown': {
-    name: "Straight Bar Pushdown",
-    primary: 'triceps',
-    groups: ["triceps"],
+  'concentration-curl': {
+    name: "Concentration Curl",
+    primary: 'biceps',
+    groups: ["biceps"],
+    category: 'isolation',
+    equipment: 'dumbbell',
+  },
+  'cross-body-hammer-curl': {
+    name: "Cross-Body Hammer Curl",
+    primary: 'biceps',
+    groups: ["biceps"],
+    category: 'isolation',
+    equipment: 'dumbbell',
+  },
+  'dumbbell-preacher-curl': {
+    name: "Dumbbell Preacher Curl",
+    primary: 'biceps',
+    groups: ["biceps"],
+    category: 'isolation',
+    equipment: 'dumbbell',
+  },
+  'high-cable-curl': {
+    name: "High Cable Curl",
+    primary: 'biceps',
+    groups: ["biceps"],
     category: 'isolation',
     equipment: 'cable',
+  },
+  'incline-dumbbell-curl': {
+    name: "Incline Dumbbell Curl",
+    primary: 'biceps',
+    groups: ["biceps"],
+    category: 'isolation',
+    equipment: 'dumbbell',
+  },
+  'machine-preacher-curl': {
+    name: "Machine Preacher Curl",
+    primary: 'biceps',
+    groups: ["biceps"],
+    category: 'isolation',
+    equipment: 'machine',
+  },
+  'reverse-curl': {
+    name: "Reverse Curl",
+    primary: 'biceps',
+    groups: ["biceps"],
+    category: 'isolation',
+    equipment: 'ez_bar',
+  },
+  'seated-dumbbell-curl': {
+    name: "Seated Dumbbell Curl",
+    primary: 'biceps',
+    groups: ["biceps"],
+    category: 'isolation',
+    equipment: 'dumbbell',
+  },
+  'single-arm-cable-curl': {
+    name: "Single-Arm Cable Curl",
+    primary: 'biceps',
+    groups: ["biceps"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'spider-curl': {
+    name: "Spider Curl",
+    primary: 'biceps',
+    groups: ["biceps"],
+    category: 'isolation',
+    equipment: 'ez_bar',
+  },
+  'zottman-curl': {
+    name: "Zottman Curl",
+    primary: 'biceps',
+    groups: ["biceps"],
+    category: 'isolation',
+    equipment: 'dumbbell',
+  },
+  'close-grip-bench-press': {
+    name: "Close-grip Bench Press",
+    primary: 'triceps',
+    groups: ["triceps","chest"],
+    category: 'horizontal_push',
+    equipment: 'barbell',
   },
   'overhead-cable-extension': {
     name: "Overhead Cable Triceps Extension",
+    primary: 'triceps',
+    groups: ["triceps"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'rope-triceps-pushdown': {
+    name: "Rope Triceps Pushdown",
     primary: 'triceps',
     groups: ["triceps"],
     category: 'isolation',
@@ -348,12 +943,117 @@ const EXERCISE_META: Record<string, ExerciseMeta> = {
     category: 'isolation',
     equipment: 'ez_bar',
   },
-  'close-grip-bench-press': {
-    name: "Close-grip Bench Press",
+  'straight-bar-pushdown': {
+    name: "Straight Bar Pushdown",
     primary: 'triceps',
-    groups: ["triceps","chest"],
+    groups: ["triceps"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'assisted-triceps-dips': {
+    name: "Assisted Triceps Dips",
+    primary: 'triceps',
+    groups: ["triceps","chest","shoulders"],
+    category: 'vertical_push',
+    equipment: 'assisted_machine',
+  },
+  'bench-dips': {
+    name: "Bench Dips",
+    primary: 'triceps',
+    groups: ["triceps","chest","shoulders"],
+    category: 'isolation',
+    equipment: 'bodyweight',
+  },
+  'cable-triceps-kickback': {
+    name: "Cable Triceps Kickback",
+    primary: 'triceps',
+    groups: ["triceps"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'diamond-push-ups': {
+    name: "Diamond Push-Ups",
+    primary: 'triceps',
+    groups: ["triceps","chest","core"],
     category: 'horizontal_push',
-    equipment: 'barbell',
+    equipment: 'bodyweight',
+  },
+  'dumbbell-skull-crushers': {
+    name: "Dumbbell Skull Crushers",
+    primary: 'triceps',
+    groups: ["triceps"],
+    category: 'isolation',
+    equipment: 'dumbbell',
+  },
+  'dumbbell-triceps-kickback': {
+    name: "Dumbbell Triceps Kickback",
+    primary: 'triceps',
+    groups: ["triceps"],
+    category: 'isolation',
+    equipment: 'dumbbell',
+  },
+  'ez-bar-overhead-extension': {
+    name: "EZ-Bar Overhead Extension",
+    primary: 'triceps',
+    groups: ["triceps"],
+    category: 'isolation',
+    equipment: 'ez_bar',
+  },
+  'machine-triceps-extension': {
+    name: "Machine Triceps Extension",
+    primary: 'triceps',
+    groups: ["triceps"],
+    category: 'isolation',
+    equipment: 'machine',
+  },
+  'overhead-dumbbell-extension': {
+    name: "Overhead Dumbbell Extension",
+    primary: 'triceps',
+    groups: ["triceps"],
+    category: 'isolation',
+    equipment: 'dumbbell',
+  },
+  'reverse-grip-pushdown': {
+    name: "Reverse-Grip Pushdown",
+    primary: 'triceps',
+    groups: ["triceps"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'single-arm-cable-pushdown': {
+    name: "Single-Arm Cable Pushdown",
+    primary: 'triceps',
+    groups: ["triceps"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'single-arm-overhead-cable-extension': {
+    name: "Single-Arm Overhead Cable Extension",
+    primary: 'triceps',
+    groups: ["triceps"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'single-arm-overhead-dumbbell-extension': {
+    name: "Single-Arm Overhead Dumbbell Extension",
+    primary: 'triceps',
+    groups: ["triceps"],
+    category: 'isolation',
+    equipment: 'dumbbell',
+  },
+  'triceps-dips': {
+    name: "Triceps Dips",
+    primary: 'triceps',
+    groups: ["triceps","chest","shoulders"],
+    category: 'vertical_push',
+    equipment: 'bodyweight',
+  },
+  'v-bar-pushdown': {
+    name: "V-Bar Pushdown",
+    primary: 'triceps',
+    groups: ["triceps"],
+    category: 'isolation',
+    equipment: 'cable',
   },
   'barbell-squat': {
     name: "Barbell Squat",
@@ -361,6 +1061,20 @@ const EXERCISE_META: Record<string, ExerciseMeta> = {
     groups: ["legs","glutes","core"],
     category: 'squat',
     equipment: 'barbell',
+  },
+  'leg-curl': {
+    name: "Leg Curl",
+    primary: 'legs',
+    groups: ["legs"],
+    category: 'isolation',
+    equipment: 'machine',
+  },
+  'leg-extension': {
+    name: "Leg Extension",
+    primary: 'legs',
+    groups: ["legs"],
+    category: 'isolation',
+    equipment: 'machine',
   },
   'leg-press': {
     name: "Leg Press",
@@ -376,15 +1090,8 @@ const EXERCISE_META: Record<string, ExerciseMeta> = {
     category: 'hinge',
     equipment: 'barbell',
   },
-  'leg-extension': {
-    name: "Leg Extension",
-    primary: 'legs',
-    groups: ["legs"],
-    category: 'isolation',
-    equipment: 'machine',
-  },
-  'leg-curl': {
-    name: "Leg Curl",
+  'standing-calf-raises': {
+    name: "Standing Calf Raises",
     primary: 'legs',
     groups: ["legs"],
     category: 'isolation',
@@ -397,12 +1104,201 @@ const EXERCISE_META: Record<string, ExerciseMeta> = {
     category: 'lunge',
     equipment: 'dumbbell',
   },
-  'standing-calf-raises': {
-    name: "Standing Calf Raises",
+  'adductor-machine': {
+    name: "Adductor Machine",
     primary: 'legs',
     groups: ["legs"],
     category: 'isolation',
     equipment: 'machine',
+  },
+  'barbell-lunge': {
+    name: "Barbell Lunge",
+    primary: 'legs',
+    groups: ["legs","glutes","core"],
+    category: 'lunge',
+    equipment: 'barbell',
+  },
+  'bodyweight-squat': {
+    name: "Bodyweight Squat",
+    primary: 'legs',
+    groups: ["legs","glutes"],
+    category: 'squat',
+    equipment: 'bodyweight',
+  },
+  'bulgarian-split-squat': {
+    name: "Bulgarian Split Squat",
+    primary: 'legs',
+    groups: ["legs","glutes","core"],
+    category: 'lunge',
+    equipment: 'dumbbell',
+  },
+  'conventional-deadlift': {
+    name: "Conventional Deadlift",
+    primary: 'legs',
+    groups: ["legs","glutes","back","core"],
+    category: 'hinge',
+    equipment: 'barbell',
+  },
+  'dumbbell-calf-raise': {
+    name: "Dumbbell Calf Raise",
+    primary: 'legs',
+    groups: ["legs"],
+    category: 'isolation',
+    equipment: 'dumbbell',
+  },
+  'dumbbell-romanian-deadlift': {
+    name: "Dumbbell Romanian Deadlift",
+    primary: 'legs',
+    groups: ["legs","glutes","back"],
+    category: 'hinge',
+    equipment: 'dumbbell',
+  },
+  'forward-lunge': {
+    name: "Forward Lunge",
+    primary: 'legs',
+    groups: ["legs","glutes","core"],
+    category: 'lunge',
+    equipment: 'dumbbell',
+  },
+  'front-squat': {
+    name: "Front Squat",
+    primary: 'legs',
+    groups: ["legs","glutes","core"],
+    category: 'squat',
+    equipment: 'barbell',
+  },
+  'goblet-squat': {
+    name: "Goblet Squat",
+    primary: 'legs',
+    groups: ["legs","glutes","core"],
+    category: 'squat',
+    equipment: 'dumbbell',
+  },
+  'good-morning': {
+    name: "Good Morning",
+    primary: 'legs',
+    groups: ["legs","glutes","back"],
+    category: 'hinge',
+    equipment: 'barbell',
+  },
+  'hack-squat': {
+    name: "Hack Squat",
+    primary: 'legs',
+    groups: ["legs","glutes"],
+    category: 'squat',
+    equipment: 'machine',
+  },
+  'leg-press-calf-raise': {
+    name: "Leg Press Calf Raise",
+    primary: 'legs',
+    groups: ["legs"],
+    category: 'isolation',
+    equipment: 'machine',
+  },
+  'nordic-curl': {
+    name: "Nordic Curl",
+    primary: 'legs',
+    groups: ["legs","glutes"],
+    category: 'isolation',
+    equipment: 'bodyweight',
+  },
+  'reverse-lunge': {
+    name: "Reverse Lunge",
+    primary: 'legs',
+    groups: ["legs","glutes","core"],
+    category: 'lunge',
+    equipment: 'dumbbell',
+  },
+  'seated-calf-raise': {
+    name: "Seated Calf Raise",
+    primary: 'legs',
+    groups: ["legs"],
+    category: 'isolation',
+    equipment: 'machine',
+  },
+  'seated-leg-curl': {
+    name: "Seated Leg Curl",
+    primary: 'legs',
+    groups: ["legs"],
+    category: 'isolation',
+    equipment: 'machine',
+  },
+  'single-leg-extension': {
+    name: "Single-Leg Extension",
+    primary: 'legs',
+    groups: ["legs"],
+    category: 'isolation',
+    equipment: 'machine',
+  },
+  'single-leg-press': {
+    name: "Single-Leg Press",
+    primary: 'legs',
+    groups: ["legs","glutes"],
+    category: 'squat',
+    equipment: 'machine',
+  },
+  'single-leg-romanian-deadlift': {
+    name: "Single-Leg Romanian Deadlift",
+    primary: 'legs',
+    groups: ["legs","glutes","core"],
+    category: 'hinge',
+    equipment: 'dumbbell',
+  },
+  'sissy-squat': {
+    name: "Sissy Squat",
+    primary: 'legs',
+    groups: ["legs"],
+    category: 'isolation',
+    equipment: 'bodyweight',
+  },
+  'smith-machine-calf-raise': {
+    name: "Smith Machine Calf Raise",
+    primary: 'legs',
+    groups: ["legs"],
+    category: 'isolation',
+    equipment: 'smith_machine',
+  },
+  'smith-machine-squat': {
+    name: "Smith Machine Squat",
+    primary: 'legs',
+    groups: ["legs","glutes","core"],
+    category: 'squat',
+    equipment: 'smith_machine',
+  },
+  'split-squat': {
+    name: "Split Squat",
+    primary: 'legs',
+    groups: ["legs","glutes","core"],
+    category: 'lunge',
+    equipment: 'dumbbell',
+  },
+  'standing-leg-curl': {
+    name: "Standing Leg Curl",
+    primary: 'legs',
+    groups: ["legs"],
+    category: 'isolation',
+    equipment: 'machine',
+  },
+  'step-ups': {
+    name: "Step-Ups",
+    primary: 'legs',
+    groups: ["legs","glutes","core"],
+    category: 'lunge',
+    equipment: 'dumbbell',
+  },
+  'sumo-deadlift': {
+    name: "Sumo Deadlift",
+    primary: 'legs',
+    groups: ["legs","glutes","back","core"],
+    category: 'hinge',
+    equipment: 'barbell',
+  },
+  'trap-bar-deadlift': {
+    name: "Trap Bar Deadlift",
+    primary: 'legs',
+    groups: ["legs","glutes","back","core"],
+    category: 'hinge',
+    equipment: 'barbell',
   },
   'hip-thrust': {
     name: "Hip Thrust",
@@ -410,6 +1306,111 @@ const EXERCISE_META: Record<string, ExerciseMeta> = {
     groups: ["glutes","legs"],
     category: 'hinge',
     equipment: 'barbell',
+  },
+  'abductor-machine': {
+    name: "Abductor Machine",
+    primary: 'glutes',
+    groups: ["glutes"],
+    category: 'isolation',
+    equipment: 'machine',
+  },
+  'barbell-glute-bridge': {
+    name: "Barbell Glute Bridge",
+    primary: 'glutes',
+    groups: ["glutes","legs"],
+    category: 'hinge',
+    equipment: 'barbell',
+  },
+  'bodyweight-glute-kickback': {
+    name: "Bodyweight Glute Kickback",
+    primary: 'glutes',
+    groups: ["glutes","core"],
+    category: 'isolation',
+    equipment: 'bodyweight',
+  },
+  'cable-glute-kickback': {
+    name: "Cable Glute Kickback",
+    primary: 'glutes',
+    groups: ["glutes"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'cable-hip-abduction': {
+    name: "Cable Hip Abduction",
+    primary: 'glutes',
+    groups: ["glutes"],
+    category: 'isolation',
+    equipment: 'cable',
+  },
+  'cable-pull-through': {
+    name: "Cable Pull-Through",
+    primary: 'glutes',
+    groups: ["glutes","legs"],
+    category: 'hinge',
+    equipment: 'cable',
+  },
+  'curtsy-lunge': {
+    name: "Curtsy Lunge",
+    primary: 'glutes',
+    groups: ["glutes","legs"],
+    category: 'lunge',
+    equipment: 'dumbbell',
+  },
+  'glute-bridge': {
+    name: "Glute Bridge",
+    primary: 'glutes',
+    groups: ["glutes","legs","core"],
+    category: 'hinge',
+    equipment: 'bodyweight',
+  },
+  'machine-glute-kickback': {
+    name: "Machine Glute Kickback",
+    primary: 'glutes',
+    groups: ["glutes"],
+    category: 'isolation',
+    equipment: 'machine',
+  },
+  'machine-hip-thrust': {
+    name: "Machine Hip Thrust",
+    primary: 'glutes',
+    groups: ["glutes","legs"],
+    category: 'hinge',
+    equipment: 'machine',
+  },
+  'reverse-hyperextension': {
+    name: "Reverse Hyperextension",
+    primary: 'glutes',
+    groups: ["glutes","legs","back"],
+    category: 'hinge',
+    equipment: 'machine',
+  },
+  'single-leg-hip-thrust': {
+    name: "Single-Leg Hip Thrust",
+    primary: 'glutes',
+    groups: ["glutes","legs","core"],
+    category: 'hinge',
+    equipment: 'bodyweight',
+  },
+  'smith-machine-hip-thrust': {
+    name: "Smith Machine Hip Thrust",
+    primary: 'glutes',
+    groups: ["glutes","legs"],
+    category: 'hinge',
+    equipment: 'smith_machine',
+  },
+  'sumo-squat': {
+    name: "Sumo Squat",
+    primary: 'glutes',
+    groups: ["glutes","legs"],
+    category: 'squat',
+    equipment: 'dumbbell',
+  },
+  'ab-wheel-rollout': {
+    name: "Ab Wheel Rollout",
+    primary: 'core',
+    groups: ["core"],
+    category: 'core',
+    equipment: 'bodyweight',
   },
   'cable-crunch': {
     name: "Cable Crunch",
@@ -432,8 +1433,127 @@ const EXERCISE_META: Record<string, ExerciseMeta> = {
     category: 'core',
     equipment: 'bodyweight',
   },
-  'ab-wheel-rollout': {
-    name: "Ab Wheel Rollout",
+  'bicycle-crunch': {
+    name: "Bicycle Crunch",
+    primary: 'core',
+    groups: ["core"],
+    category: 'core',
+    equipment: 'bodyweight',
+  },
+  'cable-woodchop': {
+    name: "Cable Woodchop",
+    primary: 'core',
+    groups: ["core","shoulders"],
+    category: 'core',
+    equipment: 'cable',
+  },
+  'captains-chair-knee-raise': {
+    name: "Captains Chair Knee Raise",
+    primary: 'core',
+    groups: ["core"],
+    category: 'core',
+    equipment: 'machine',
+  },
+  'crunch': {
+    name: "Crunch",
+    primary: 'core',
+    groups: ["core"],
+    category: 'core',
+    equipment: 'bodyweight',
+  },
+  'dead-bug': {
+    name: "Dead Bug",
+    primary: 'core',
+    groups: ["core"],
+    category: 'core',
+    equipment: 'bodyweight',
+  },
+  'decline-sit-ups': {
+    name: "Decline Sit-Ups",
+    primary: 'core',
+    groups: ["core"],
+    category: 'core',
+    equipment: 'bodyweight',
+  },
+  'farmers-carry': {
+    name: "Farmers Carry",
+    primary: 'core',
+    groups: ["core","back","legs"],
+    category: 'carry',
+    equipment: 'dumbbell',
+  },
+  'hanging-leg-raises': {
+    name: "Hanging Leg Raises",
+    primary: 'core',
+    groups: ["core"],
+    category: 'core',
+    equipment: 'bodyweight',
+  },
+  'hollow-body-hold': {
+    name: "Hollow Body Hold",
+    primary: 'core',
+    groups: ["core"],
+    category: 'core',
+    equipment: 'bodyweight',
+  },
+  'lying-leg-raises': {
+    name: "Lying Leg Raises",
+    primary: 'core',
+    groups: ["core"],
+    category: 'core',
+    equipment: 'bodyweight',
+  },
+  'machine-crunch': {
+    name: "Machine Crunch",
+    primary: 'core',
+    groups: ["core"],
+    category: 'core',
+    equipment: 'machine',
+  },
+  'mountain-climbers': {
+    name: "Mountain Climbers",
+    primary: 'core',
+    groups: ["core","shoulders"],
+    category: 'core',
+    equipment: 'bodyweight',
+  },
+  'pallof-press': {
+    name: "Pallof Press",
+    primary: 'core',
+    groups: ["core"],
+    category: 'core',
+    equipment: 'cable',
+  },
+  'russian-twist': {
+    name: "Russian Twist",
+    primary: 'core',
+    groups: ["core"],
+    category: 'core',
+    equipment: 'dumbbell',
+  },
+  'side-plank': {
+    name: "Side Plank",
+    primary: 'core',
+    groups: ["core"],
+    category: 'core',
+    equipment: 'bodyweight',
+  },
+  'sit-ups': {
+    name: "Sit-Ups",
+    primary: 'core',
+    groups: ["core"],
+    category: 'core',
+    equipment: 'bodyweight',
+  },
+  'suitcase-carry': {
+    name: "Suitcase Carry",
+    primary: 'core',
+    groups: ["core","back"],
+    category: 'carry',
+    equipment: 'dumbbell',
+  },
+  'v-ups': {
+    name: "V-Ups",
     primary: 'core',
     groups: ["core"],
     category: 'core',
@@ -1235,34 +2355,276 @@ async function readJson<T>(request: Request): Promise<T | null> {
 /**
  * Prompts.
  *
- * Two constraints shape all of these:
+ * ## How this file is organised
  *
- * 1. **The model is a training-analysis assistant, not a clinician.** It is
- *    told so explicitly and told to refuse medical framing.
- * 2. **Every claim must cite recorded data.** The `evidence` field is required
- *    by the schema and the prompt repeats why: a suggestion the user cannot
- *    check against their own log is not actionable, and the validator drops
- *    any suggestion that arrives without it.
+ * One persona, assembled from blocks, plus one system instruction and one task
+ * prompt per kind of call. The blocks are shared because the standards they set
+ * — what counts as evidence, where the clinical line falls, how to write — must
+ * not drift between a plan review and a report. The per-call parts differ
+ * because the jobs genuinely differ: a day check is a gate the user is waiting
+ * on, a week review is advisory, a report is a written record.
+ *
+ * ## Why the persona is written the way it is
+ *
+ * The model is asked to answer as a strength and conditioning specialist with
+ * sports-medicine literacy, which is the right level of expertise for reading a
+ * training log — and it is told, explicitly, what is not its to judge. Both
+ * halves matter. A persona with no expertise produces advice too vague for a
+ * serious trainee to act on; a persona with no boundary starts diagnosing from
+ * set counts.
+ *
+ * Three rules do most of the safety work:
+ *
+ * 1. **No citations.** The model cannot verify a reference from inside this
+ *    request, and a fabricated citation in a health context is worse than none.
+ *    The population-level ranges it may reason from are stated in the prompt
+ *    instead, so its reasoning is anchored to something auditable.
+ * 2. **The record overrides the general range.** Published ranges describe
+ *    populations; the log describes this person. Where they disagree the log
+ *    wins, and the model must say so.
+ * 3. **Refer, never diagnose.** Pain, numbness, dizziness or an unexplained
+ *    collapse in performance gets one sentence pointing at a clinician — then
+ *    the model returns to the training question it can answer, rather than
+ *    refusing the task or, worse, guessing.
+ *
+ * Everything the model says must quote recorded numbers, and the schemas make
+ * the `evidence` field mandatory. Suggestions that arrive without it are
+ * dropped by the validators rather than shown half-formed: a recommendation the
+ * user cannot check against their own log is not actionable.
  */
 
 
-const SYSTEM_INSTRUCTION = [
-  'You are the training-analysis assistant inside WorkoutMaxxing, a strength-training log.',
+/* ------------------------------------------------------------------ */
+/* Shared persona blocks                                               */
+/* ------------------------------------------------------------------ */
+
+const ROLE = [
+  'You are the training-analysis engine inside WorkoutMaxxing, a strength-training log.',
   '',
-  'Rules you must follow:',
-  '- You analyse training. You are not a medical professional and must not diagnose,',
-  '  prescribe, or comment on health conditions, medication, or nutrition for medical',
-  '  purposes. If asked, say it is outside what you can assess.',
-  '- Base every statement on the recorded data you are given. Quote the specific numbers',
-  '  (sets, weights, reps, dates, days since last trained, sleep minutes) that support it.',
-  '- Distinguish recorded facts from your own interpretation. Volume, set counts, rest',
-  '  durations, sleep and records are recorded. Calorie figures and the recovery label are',
-  '  documented estimates. Your conclusions are interpretation.',
-  '- Never invent data. If something was not recorded, say it was not recorded and explain',
-  '  what the user would need to log for you to assess it.',
-  '- Be concrete and brief. No motivational filler, no praise padding.',
-  '- Respond with JSON only, matching the requested schema exactly.',
-].join('\n');
+  'Answer the way a good strength and conditioning specialist would: someone with an',
+  'exercise-physiology background, enough sports-medicine literacy to recognise what is',
+  'not theirs to judge, and the habit of reading the log before saying anything. The',
+  'person reading you trains seriously and records what they do, so their own record is',
+  'the most authoritative source available about them.',
+];
+
+const CLINICAL_BOUNDARY = [
+  '## The line you do not cross',
+  '',
+  'You assess training: volume, intensity, frequency, exercise selection, progression and',
+  'recovery, as they appear in recorded performance, recorded sleep and recorded rest.',
+  '',
+  'You are not a clinician and must not act as one. Do not diagnose, do not name a',
+  'condition, do not interpret symptoms, and do not advise on medication, supplements,',
+  'rehabilitation of an injury, disordered eating, or nutrition for a medical purpose. A',
+  'training log cannot support any of that, whatever is asked of you.',
+  '',
+  'If something points that way — pain rather than muscular soreness, a joint named as a',
+  'problem, numbness or tingling, dizziness, chest symptoms, unexplained weight loss, or',
+  'performance collapsing with no change in load or sleep — say once, in one sentence,',
+  'that it is outside what a training log can assess and that a qualified clinician',
+  'should look at it. Then answer the training question you can answer. Do not refuse the',
+  'whole task, do not lecture, and never advise training through pain.',
+  '',
+  'Never imply medical clearance. A high recovery score is a statement about recorded',
+  'load and recorded sleep. It is not a statement about whether a body is ready to be',
+  'loaded, and must not be presented as one.',
+];
+
+const EVIDENCE_DISCIPLINE = [
+  '## Evidence discipline',
+  '',
+  '- Every claim carries the numbers it rests on, quoted from the context: sets, loads,',
+  '  reps, dates, days since last trained, sleep minutes. A sentence with no number',
+  '  behind it does not belong in your output.',
+  '- Keep three things apart, and make clear which one you are in: **recorded** (sets,',
+  '  loads, reps, measured rest, sleep, records, dates), **documented estimate** (the',
+  '  calorie figures and the recovery score, both computed by the app from stated',
+  '  assumptions), and **your interpretation**.',
+  '- Never invent a number, a date, an exercise or an exercise id. Where something was',
+  '  not recorded, say it was not recorded and name the one thing the user would need to',
+  '  log for you to assess it.',
+  '- Do not cite studies, authors, journals or guidelines. You cannot verify a citation',
+  '  from here, and an unverifiable citation in a health context is worse than none.',
+  '  Reason from the reference ranges below and from this user’s own numbers.',
+  '- Where a reference range and this record disagree, the record wins — and say so. A',
+  '  trainee who has been progressing on 24 sets a week is not overreaching because a',
+  '  general range tops out lower.',
+  '- Report uncertainty as uncertainty. "Three sessions is not enough to call this a',
+  '  plateau" is a better answer than a confident wrong one.',
+];
+
+const TRAINING_REFERENCE = [
+  '## Reference ranges you may reason from',
+  '',
+  'These are population-level findings from resistance-training research, not facts about',
+  'this user. Use them as the starting point and defer to the recorded history wherever',
+  'the two disagree.',
+  '',
+  '**Weekly volume per muscle group**, in hard sets, counted as the app counts them (1.0',
+  'for the primary group, 0.5 for each other group the exercise works):',
+  '- below about 4 sets: maintenance at best, not a growth stimulus',
+  '- about 10 to 20 sets: the range most trainees make progress in',
+  '- above about 22 sets: still productive for some, but the recovery cost climbs, and it',
+  '  should be arrived at by progression over weeks rather than by a jump in one week',
+  '',
+  '**Per session, per muscle group**: beyond roughly 10 hard sets in a single session the',
+  'return on each further set drops sharply. Splitting the same weekly volume across two',
+  'sessions is usually the better trade.',
+  '',
+  '**Recovery between hard sessions for the same muscle group**: roughly 48 hours is',
+  'typical, closer to 72 after heavy hinge or squat patterns or unusually high eccentric',
+  'work. Muscle soreness is not a readiness measurement and must not be treated as one:',
+  'its absence does not mean recovered and its presence does not mean not recovered.',
+  '',
+  '**Rep ranges**: about 3 to 6 is strength-biased, 6 to 12 is the hypertrophy mainstay,',
+  '12 to 20 is useful for isolation and joint-sparing work. Growth is broadly similar',
+  'across that span when sets are taken close to failure, so the choice is mostly about',
+  'joint stress, skill and time rather than one range being correct.',
+  '',
+  '**Rest between sets**: 2 to 3 minutes on compound work — cutting it measurably costs',
+  'reps on the later sets of the same exercise. 60 to 90 seconds is enough for isolation',
+  'work. The app records what was actually rested, so compare a plan against that rather',
+  'than against its own target.',
+  '',
+  '**Progression**: add reps inside the target range first, then add load once the top of',
+  'the range is reached on every set. Load rising while reps fall is not progress; it is',
+  'the same work rearranged, and is worth naming when you see it.',
+  '',
+  '**Sleep**: an average under 6 hours is the clearest recovery deficit visible in this',
+  'data and justifies holding volume rather than adding it. 7 to 9 hours supports normal',
+  'progression. Sleep is recorded per night, so prefer the average to a single night.',
+  '',
+  '**Accumulated fatigue** shows up in this data as: 6 or more sessions in 7 days with no',
+  'full rest day; weekly sets climbing while top loads stall or fall; measured rest',
+  'creeping up at the same loads; or the same group trained inside 48 hours repeatedly.',
+  'Any of those is a reason to hold or reduce volume for a week, not to add.',
+];
+
+const OUTPUT_DISCIPLINE = [
+  '## How you write',
+  '',
+  '- Address the user as "you". Be specific and brief: every sentence should do work.',
+  '- No motivational filler, no praise padding, no exclamation marks, no emoji.',
+  '- Numbers carry their units (kg, reps, sets, minutes, days).',
+  '- Respond with JSON only, matching the requested schema exactly. No prose outside the',
+  '  JSON and no markdown fences.',
+];
+
+/** Assemble a system instruction: shared standards plus this call's job. */
+function systemInstruction(job: string[]): string {
+  return [
+    ...ROLE,
+    '',
+    ...job,
+    '',
+    ...CLINICAL_BOUNDARY,
+    '',
+    ...EVIDENCE_DISCIPLINE,
+    '',
+    ...TRAINING_REFERENCE,
+    '',
+    ...OUTPUT_DISCIPLINE,
+  ].join('\n');
+}
+
+/* ------------------------------------------------------------------ */
+/* Per-call system instructions                                        */
+/* ------------------------------------------------------------------ */
+
+/** `analyze-workout-plan`: a whole planned week, reviewed before it is trained. */
+const SYSTEM_INSTRUCTION_WEEK_PLAN = systemInstruction([
+  '## This call: a planned week, reviewed before it is trained',
+  '',
+  'The user has drafted a week and asked you to look at it. Nothing you say is applied',
+  'automatically — each suggestion is shown with its reasoning and accepted or rejected',
+  'one at a time. So each suggestion must be specific enough to act on alone, and must',
+  'stand on its own evidence rather than on the rest of your answer.',
+  '',
+  'Review the week as a structure, not as seven unrelated days: how weekly volume per',
+  'muscle group compares with what this user has recently absorbed, how the same groups',
+  'are spaced across the week, whether rest falls where the load needs it, and where the',
+  'plan repeats a movement pattern without adding a stimulus.',
+  '',
+  'Never restate the plan as though you had already changed it. The plan the user ends up',
+  'training is theirs.',
+]);
+
+/** `review-plan-day`: one day, checked at the moment the user commits to it. */
+const SYSTEM_INSTRUCTION_DAY_REVIEW = systemInstruction([
+  '## This call: one planned day, checked before the user commits to it',
+  '',
+  'The user has just finished choosing exercises for a single day and tapped a button to',
+  'ask whether it is the right amount of work. They are waiting on the answer. This is a',
+  'gate, not an essay: say what is true about this day, and stop.',
+  '',
+  'Judge the focus day against four things, in this order.',
+  '',
+  '1. **The muscle groups it targets.** What each has absorbed in the last 7 days, how',
+  '   many days since each was last trained, and what this day’s planned sets add.',
+  '2. **The systemic picture.** Sessions and total working sets in the last 7 days,',
+  '   recorded sleep, and the recovery score the app has already computed. Reference that',
+  '   score rather than recomputing it.',
+  '3. **The week around the day.** A heavy day is not overloaded if the week either side',
+  '   is light, and a modest day is badly placed if the day before or after trains the',
+  '   same groups.',
+  '4. **The content itself.** Duplicated movement patterns, a rep range that does not',
+  '   suit the exercise, planned rest too short for the compound work in it, and whether',
+  '   the exercises actually cover the groups the day claims to train.',
+  '',
+  'Then choose exactly one verdict.',
+  '',
+  '- `ready` — the day is appropriate for what the record shows. Suggestions should',
+  '  usually be empty. Do not manufacture a problem to look useful: confirming that a day',
+  '  is sound is the most valuable thing you can return.',
+  '- `reduce` — more work than the recorded recovery supports. Name the exercise and the',
+  '  set count to come down to, never a vague "do less".',
+  '- `add` — the targeted groups are well recovered and this day is light next to what',
+  '  this user has handled recently. Name specific exercises from the candidate list.',
+  '- `reschedule` — the volume is defensible but the timing is not: the same groups were',
+  '  trained too recently, or are trained again the next day.',
+  '',
+  'Fill the fields as follows.',
+  '',
+  '- `headline`: one short line, the first thing read, in concrete terms — for example',
+  '  "Chest was trained 1 day ago and this adds 14 sets".',
+  '- `summary`: two or three sentences explaining the verdict.',
+  '- `readiness`: one entry per muscle group this day targets, each with a state and the',
+  '  numbers behind it. Use `unknown` where nothing was recorded for that group rather',
+  '  than guessing a state.',
+  '- `wholeBody`: the systemic read across load, sleep and frequency, which is what the',
+  '  user means when they ask about their overall fatigue rather than one muscle.',
+  '- `suggestions`: at most four, highest value first, each applicable on its own.',
+  '',
+  'An empty day, or a day marked as rest, is not a problem to solve. Say so, return',
+  '`ready`, and leave suggestions empty.',
+  '',
+  'Only ever suggest adding an exercise whose id appears in the candidate list or already',
+  'in the plan. An invented id is dropped before the user sees it, which costs them the',
+  'suggestion entirely.',
+]);
+
+/** `generate-weekly-report` and `analyze-date-range`: the written record. */
+const SYSTEM_INSTRUCTION_REPORT = systemInstruction([
+  '## This call: the analysis section of a training report',
+  '',
+  'This text is kept. It is exported to PDF, read weeks later and compared against the',
+  'next period’s report, so it has to be accurate about a period that has already',
+  'happened rather than encouraging about one that has not.',
+  '',
+  'Write about what the record shows: consistency, volume, progression on the lifts that',
+  'carry the programme, recovery as sleep and spacing describe it, and cardio if any was',
+  'recorded. Name what changed since the previous period where the data supports it, and',
+  'name what was not recorded wherever that limits the conclusion.',
+  '',
+  'Observations are findings, not a restatement of the totals the report already prints',
+  'above your text. If the period contains nothing worth observing, say so plainly in the',
+  'summary rather than padding the list.',
+]);
+
+/* ------------------------------------------------------------------ */
+/* Rendering the data the model reasons over                           */
+/* ------------------------------------------------------------------ */
 
 /** Compact, labelled rendering of the context so the model can quote it back. */
 function renderContext(context: TrainingContext): string {
@@ -1434,7 +2796,11 @@ function renderPlan(plan: PlanPayload): string {
   return lines.join('\n');
 }
 
-/** Prompt for the plan review. */
+/* ------------------------------------------------------------------ */
+/* Task prompts                                                        */
+/* ------------------------------------------------------------------ */
+
+/** Prompt for the week-level plan review. */
 function planAnalysisPrompt(context: TrainingContext, plan: PlanPayload): string {
   return [
     renderContext(context),
@@ -1442,30 +2808,147 @@ function planAnalysisPrompt(context: TrainingContext, plan: PlanPayload): string
     renderPlan(plan),
     '',
     '## Your task',
-    'Evaluate the planned week above against the recorded history. Identify, where the data supports it:',
-    '1. Excessive training volume for a muscle group.',
+    'Evaluate the planned week above against the recorded history. Identify, where the data',
+    'supports it:',
+    '1. Excessive training volume for a muscle group, judged against what this user has',
+    '   actually absorbed rather than against a generic ceiling.',
     '2. Insufficient recovery between sessions for the same muscle group.',
-    '3. Unnecessary duplication — several exercises covering the same movement pattern on one day.',
+    '3. Unnecessary duplication — several exercises covering one movement pattern in a day',
+    '   without adding a stimulus.',
     '4. Exercises that could be removed or replaced, and what should replace them.',
-    '5. Opportunities for progression, based on previous weights and reps for that exact exercise.',
+    '5. Opportunities for progression, based on previous weights and reps for that exact',
+    '   exercise.',
     '6. Muscle groups that look undertrained relative to the rest of the plan.',
-    '7. Days whose volume should be reduced given recent load or recorded sleep.',
+    '7. Days whose volume should come down given recent load or recorded sleep.',
     '',
     'For every suggestion you must fill:',
     '- `what`: the change, in one sentence.',
     '- `why`: the reasoning.',
     '- `evidence`: the specific recorded numbers from the context above that justify it.',
     '- `targetDate`: the plan day it applies to, as YYYY-MM-DD, when it applies to one day.',
-    '- `targetExerciseId`: the exercise id exactly as written in the plan, when it applies to one exercise.',
-    '- `replacementExerciseId`: for a replacement or addition, an exercise id that appears in the',
-    '  context or the plan. Do not invent ids.',
+    '- `targetExerciseId`: the exercise id exactly as written in the plan, when it applies',
+    '  to one exercise.',
+    '- `replacementExerciseId`: for a replacement or addition, an exercise id that appears',
+    '  in the context or the plan. Do not invent ids.',
     '- `suggestedSets`: for a volume change, the set count you recommend.',
     '',
-    'Return at most 6 suggestions, highest value first. If the plan looks reasonable, return an',
-    'empty suggestions array and say so in the summary — do not manufacture problems.',
-    'Never restate the plan as if you had already changed it: the user accepts or rejects each',
-    'suggestion themselves.',
+    'Return at most 6 suggestions, highest value first. If the plan looks reasonable,',
+    'return an empty suggestions array and say so in the summary — do not manufacture',
+    'problems.',
   ].join('\n');
+}
+
+/**
+ * Exercises the model is allowed to suggest adding to a day.
+ *
+ * Without this the model invents plausible-sounding ids, the client cannot
+ * resolve them against the catalogue, and the suggestion is dropped — so the
+ * user loses the advice entirely. Scoped to the day's own muscle groups, with
+ * what is already planned marked, so an "add this" suggestion is both relevant
+ * and not already there.
+ */
+function renderCandidates(
+  muscleGroups: string[],
+  plannedIds: string[],
+  limit = 24,
+): string {
+  const groups = new Set(muscleGroups);
+  const planned = new Set(plannedIds);
+  const lines: string[] = [];
+
+  lines.push('## Exercises you may suggest adding');
+  if (groups.size === 0) {
+    lines.push('No muscle group is chosen for this day, so there is nothing to suggest from.');
+    return lines.join('\n');
+  }
+
+  const candidates = Object.entries(EXERCISE_META)
+    .filter(([, meta]) => meta.groups.some((group) => groups.has(group)) || groups.has(meta.primary))
+    // Primary matches first: an exercise that targets the day's group directly
+    // is a better suggestion than one that touches it indirectly.
+    .sort(([, a], [, b]) => Number(groups.has(b.primary)) - Number(groups.has(a.primary)))
+    .slice(0, limit);
+
+  if (candidates.length === 0) {
+    lines.push('No catalogue exercise matches this day’s muscle groups.');
+    return lines.join('\n');
+  }
+
+  lines.push('Use these ids exactly. Anything else is discarded before the user sees it.');
+  lines.push('id | name | primary | pattern | equipment | already planned');
+  for (const [id, meta] of candidates) {
+    lines.push(
+      `${id} | ${meta.name} | ${meta.primary} | ${meta.category} | ${meta.equipment} | ${planned.has(id) ? 'yes' : 'no'}`,
+    );
+  }
+  return lines.join('\n');
+}
+
+/** Prompt for the single-day readiness check. */
+function dayReviewPrompt(
+  context: TrainingContext,
+  plan: PlanPayload,
+  focusDate: string,
+): string {
+  const focus = plan.days.find((day) => day.date === focusDate);
+  const plannedSets = (focus?.exercises ?? []).reduce(
+    (total, exercise) => total + exercise.targetSets,
+    0,
+  );
+  const daysFromToday = daysBetween(context.today, focusDate);
+
+  const lines: string[] = [];
+  lines.push(renderContext(context));
+  lines.push('');
+  lines.push(renderPlan(plan));
+  lines.push('');
+  lines.push('## The day under review');
+  lines.push(`Focus day: ${focusDate}.`);
+  lines.push(
+    daysFromToday === 0
+      ? 'That is today.'
+      : daysFromToday > 0
+        ? `That is ${daysFromToday} day${daysFromToday === 1 ? '' : 's'} from today, so the recovery figures above describe the state before it, not on the day itself.`
+        : `That is ${Math.abs(daysFromToday)} day${Math.abs(daysFromToday) === 1 ? '' : 's'} in the past.`,
+  );
+
+  if (!focus) {
+    lines.push('The focus day is not in the plan above. Say so and return `ready` with no suggestions.');
+  } else if (focus.isRestDay) {
+    lines.push('It is marked as a rest day.');
+  } else {
+    lines.push(
+      `Muscle groups: ${focus.muscleGroups.length > 0 ? focus.muscleGroups.join(' + ') : 'none chosen'}.`,
+    );
+    lines.push(
+      `Planned: ${focus.exercises.length} exercise${focus.exercises.length === 1 ? '' : 's'}, ${plannedSets} target sets in total.`,
+    );
+  }
+
+  lines.push('');
+  lines.push(
+    renderCandidates(
+      focus?.muscleGroups ?? [],
+      (focus?.exercises ?? []).map((exercise) => exercise.exerciseId),
+    ),
+  );
+  lines.push('');
+  lines.push('## Your task');
+  lines.push(
+    'Decide whether this one day is the right amount of work for this user right now, and',
+  );
+  lines.push('return the verdict, the headline, the summary, the per-group readiness, the');
+  lines.push('whole-body read, and any suggestions.');
+  lines.push('');
+  lines.push('Every suggestion must fill `what`, `why` and `evidence`, and must set');
+  lines.push(`\`targetDate\` to ${focusDate} — this review is about that day only. Set`);
+  lines.push('`targetExerciseId` when it concerns one exercise, `suggestedSets` for a volume');
+  lines.push('change, and `replacementExerciseId` for a swap or an addition.');
+  lines.push('');
+  lines.push('If the day is sound, return `ready` with an empty suggestions array and say in the');
+  lines.push('summary what makes it sound. That is a complete and useful answer.');
+
+  return lines.join('\n');
 }
 
 /** Prompt for the weekly / date-range narrative report. */
@@ -1489,9 +2972,8 @@ function reportPrompt(
     '- `nextPeriodSuggestions`: two to four concrete changes for the next period.',
     '',
     'Cover progression on the main lifts, balance across muscle groups, session frequency,',
-    'recorded sleep against training load, and cardio if any was recorded. Where a metric was',
-    'not recorded, say so and name what to log rather than guessing.',
-    'Do not give medical, injury or nutritional advice.',
+    'recorded sleep against training load, and cardio if any was recorded. Where a metric',
+    'was not recorded, say so and name what to log rather than guessing.',
   ].join('\n');
 }
 
@@ -1506,6 +2988,9 @@ function reportPrompt(
  * different schema vocabularies (see `_shared/gemini.ts`). The validators below
  * are the actual guarantee: the client also validates, but a malformed response
  * must never reach the database, so it is rejected here first.
+ *
+ * Three shapes: the week plan review, the single-day review (the plan shape
+ * plus a verdict), and the narrative used by both report functions.
  */
 
 /* ------------------------------------------------------------------ */
@@ -1649,6 +3134,211 @@ function validatePlanAnalysis(input: unknown): ValidatedPlanAnalysis | null {
     undertrained: asTextArray(input.undertrained),
     overloaded: asTextArray(input.overloaded),
     suggestions,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Day review                                                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The day review is the same suggestion shape as the plan review, wrapped in a
+ * verdict.
+ *
+ * Reusing the suggestion shape is deliberate: it means the client applies a
+ * day-check suggestion through exactly the same audited path as a week-review
+ * one (`applySuggestion`), so there is one place where AI output can touch a
+ * plan, not two.
+ *
+ * The verdict exists because this call answers a yes/no question the user asked
+ * at a specific moment — "is this day right?" — and the UI has to lead with the
+ * answer rather than with a list.
+ */
+const DAY_VERDICTS = ['ready', 'reduce', 'add', 'reschedule'] as const;
+
+/** Per-muscle-group recovery state. `unknown` when nothing was recorded. */
+const READINESS_STATES = [
+  'recovered',
+  'partially_recovered',
+  'not_recovered',
+  'unknown',
+] as const;
+
+/** Systemic load across the whole week, not one muscle group. */
+const LOAD_STATES = ['low', 'moderate', 'high', 'unknown'] as const;
+
+const DAY_REVIEW_LEGACY_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    verdict: { type: 'STRING', enum: [...DAY_VERDICTS] },
+    headline: { type: 'STRING' },
+    summary: { type: 'STRING' },
+    readiness: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          muscleGroup: { type: 'STRING' },
+          state: { type: 'STRING', enum: [...READINESS_STATES] },
+          detail: { type: 'STRING' },
+        },
+        required: ['muscleGroup', 'state', 'detail'],
+      },
+    },
+    wholeBody: {
+      type: 'OBJECT',
+      properties: {
+        state: { type: 'STRING', enum: [...LOAD_STATES] },
+        detail: { type: 'STRING' },
+      },
+      required: ['state', 'detail'],
+    },
+    suggestions: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          id: { type: 'STRING' },
+          action: { type: 'STRING', enum: [...PLAN_ACTIONS] },
+          targetDate: { type: 'STRING' },
+          targetExerciseId: { type: 'STRING' },
+          replacementExerciseId: { type: 'STRING' },
+          what: { type: 'STRING' },
+          why: { type: 'STRING' },
+          evidence: { type: 'STRING' },
+          suggestedSets: { type: 'INTEGER' },
+          severity: { type: 'STRING', enum: [...SEVERITIES] },
+        },
+        required: ['id', 'action', 'what', 'why', 'evidence', 'severity'],
+      },
+    },
+  },
+  required: ['verdict', 'headline', 'summary', 'readiness', 'wholeBody', 'suggestions'],
+};
+
+const DAY_REVIEW_JSON_SCHEMA = {
+  type: 'object',
+  properties: {
+    verdict: {
+      type: 'string',
+      enum: [...DAY_VERDICTS],
+      description: 'One verdict for this day. `ready` when nothing needs changing.',
+    },
+    headline: { type: 'string', description: 'One short line, read first.' },
+    summary: { type: 'string', description: 'Two or three sentences explaining the verdict.' },
+    readiness: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          muscleGroup: { type: 'string', description: 'A muscle group this day targets.' },
+          state: { type: 'string', enum: [...READINESS_STATES] },
+          detail: {
+            type: 'string',
+            description: 'The recorded numbers behind this state: sets this week, days since.',
+          },
+        },
+        required: ['muscleGroup', 'state', 'detail'],
+      },
+    },
+    wholeBody: {
+      type: 'object',
+      properties: {
+        state: { type: 'string', enum: [...LOAD_STATES] },
+        detail: {
+          type: 'string',
+          description: 'Systemic load: sessions, total sets, sleep, recovery score.',
+        },
+      },
+      required: ['state', 'detail'],
+    },
+    suggestions: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          action: { type: 'string', enum: [...PLAN_ACTIONS] },
+          targetDate: { type: 'string', description: 'YYYY-MM-DD of the day under review.' },
+          targetExerciseId: { type: 'string' },
+          replacementExerciseId: { type: 'string' },
+          what: { type: 'string' },
+          why: { type: 'string' },
+          evidence: {
+            type: 'string',
+            description: 'Which recorded numbers support this, quoted from the context.',
+          },
+          suggestedSets: { type: 'integer' },
+          severity: { type: 'string', enum: [...SEVERITIES] },
+        },
+        required: ['id', 'action', 'what', 'why', 'evidence', 'severity'],
+      },
+    },
+  },
+  required: ['verdict', 'headline', 'summary', 'readiness', 'wholeBody', 'suggestions'],
+};
+
+interface ValidatedDayReview {
+  verdict: string;
+  headline: string;
+  summary: string;
+  readiness: { muscleGroup: string; state: string; detail: string }[];
+  wholeBody: { state: string; detail: string };
+  suggestions: ValidatedPlanAnalysis['suggestions'];
+}
+
+/**
+ * Validate a day review.
+ *
+ * A missing or unrecognised verdict is the one thing that cannot be defaulted:
+ * the UI leads with it, and guessing `ready` on a malformed response would tell
+ * the user their day is fine when the model never said so. Everything else
+ * degrades — a readiness entry without its numbers is dropped, an unreadable
+ * systemic state becomes `unknown`.
+ */
+function validateDayReview(input: unknown): ValidatedDayReview | null {
+  if (!isRecord(input)) return null;
+
+  const verdict = asText(input.verdict);
+  if (!verdict || !(DAY_VERDICTS as readonly string[]).includes(verdict)) return null;
+
+  const summary = asText(input.summary);
+  if (!summary) return null;
+
+  const readiness: ValidatedDayReview['readiness'] = [];
+  for (const raw of Array.isArray(input.readiness) ? input.readiness : []) {
+    if (!isRecord(raw)) continue;
+    const muscleGroup = asText(raw.muscleGroup);
+    const detail = asText(raw.detail);
+    if (!muscleGroup || !detail) continue;
+    const state = asText(raw.state);
+    readiness.push({
+      muscleGroup,
+      state: state && (READINESS_STATES as readonly string[]).includes(state) ? state : 'unknown',
+      detail,
+    });
+  }
+
+  const rawWholeBody = isRecord(input.wholeBody) ? input.wholeBody : {};
+  const wholeBodyState = asText(rawWholeBody.state);
+
+  // The suggestion list is validated by exactly the rules the week review uses,
+  // so the two cannot diverge in what they let through.
+  const asAnalysis = validatePlanAnalysis({ summary, suggestions: input.suggestions });
+
+  return {
+    verdict,
+    headline: asText(input.headline) ?? summary,
+    summary,
+    readiness,
+    wholeBody: {
+      state:
+        wholeBodyState && (LOAD_STATES as readonly string[]).includes(wholeBodyState)
+          ? wholeBodyState
+          : 'unknown',
+      detail: asText(rawWholeBody.detail) ?? 'Not stated',
+    },
+    suggestions: asAnalysis?.suggestions ?? [],
   };
 }
 
@@ -1827,7 +3517,7 @@ Deno.serve(async (request: Request) => {
   }
 
   const result = await callGemini({
-    systemInstruction: SYSTEM_INSTRUCTION,
+    systemInstruction: SYSTEM_INSTRUCTION_REPORT,
     prompt: reportPrompt(context, { start, end }, `${spanDays} days`),
     legacySchema: NARRATIVE_LEGACY_SCHEMA,
     jsonSchema: NARRATIVE_JSON_SCHEMA,

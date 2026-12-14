@@ -1,10 +1,13 @@
 /**
  * Typography primitive.
  *
- * Every piece of text in the app goes through this component so the type scale
- * and colour tokens stay in one place. Numeric variants enable tabular figures
- * so live-updating values (timers, weights, volume) do not shift width as the
- * digits change.
+ * Every piece of text in the app goes through this component so the type scale,
+ * the registered font families and the colour tokens stay in one place. Numeric
+ * variants enable tabular figures so live-updating values (timers, weights,
+ * volume) do not shift width as the digits change.
+ *
+ * Note that no variant sets `fontWeight` — see the scale in `constants/theme`
+ * for why weight is carried by the family name instead.
  */
 
 import { StyleSheet, Text as RNText, type TextProps, type TextStyle } from 'react-native';
@@ -35,6 +38,7 @@ const TONE_COLORS: Record<TextTone, string> = {
 
 const NUMERIC_VARIANTS = new Set<TypeVariant>([
   'display',
+  'readout',
   'statLarge',
   'stat',
   'statSmall',
