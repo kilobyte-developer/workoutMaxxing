@@ -16,6 +16,7 @@
 
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
 import { APP_TAGLINE, ENABLE_TEST_ACCESS, IS_SUPABASE_CONFIGURED } from '@/constants/config';
@@ -25,7 +26,7 @@ import { Button } from '@/components/Button';
 import { Card, Row, Screen, ScreenScroll } from '@/components/Surface';
 import { Icon, type IconName } from '@/components/Icon';
 import { BrandLockup } from '@/components/Brand';
-import { AnatomyFigure } from '@/components/anatomy/AnatomyFigure';
+import { ATHLETE_PHOTOS } from '@/data/athletePhotos';
 import { useAuth } from '@/providers/AuthProvider';
 
 export default function SignIn() {
@@ -49,29 +50,27 @@ export default function SignIn() {
       <ScreenScroll contentContainerStyle={styles.scroll}>
         <BrandLockup size="md" tagline={APP_TAGLINE} style={styles.lockup} />
 
-        {/* --- Hero figures ------------------------------------- */}
+        {/* --- Hero photo --------------------------------------- */}
         <View style={styles.stage}>
+          <Image
+            source={ATHLETE_PHOTOS.default.hero}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            contentPosition="center"
+            transition={220}
+            // Decorative: the headline below says what the app is.
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          />
+          {/* Cool key light from above, and the floor falling to the surface. */}
           <LinearGradient
-            colors={[palette.accentSoft, 'transparent']}
+            colors={[palette.accentSoft, 'transparent', 'rgba(6,9,12,0.55)']}
+            locations={[0, 0.45, 1]}
             start={{ x: 0.5, y: 0 }}
             end={{ x: 0.5, y: 1 }}
             style={StyleSheet.absoluteFill}
             pointerEvents="none"
           />
-          <View style={styles.figures}>
-            <AnatomyFigure
-              view="front"
-              primaryRegions={['pec_upper', 'pec_lower', 'quad']}
-              secondaryRegions={['delt_front', 'abs_upper']}
-              height={176}
-            />
-            <AnatomyFigure
-              view="back"
-              primaryRegions={['lat', 'glute', 'hamstring']}
-              secondaryRegions={['triceps', 'calf']}
-              height={176}
-            />
-          </View>
         </View>
 
         <AppText variant="h1" style={styles.headline}>
@@ -217,13 +216,8 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth * 2,
     borderColor: palette.border,
     overflow: 'hidden',
-    paddingVertical: spacing.lg,
+    height: 208,
     marginBottom: spacing.xxl,
-  },
-  figures: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: spacing.xl,
   },
   headline: { marginTop: spacing.sm },
   subhead: { marginTop: spacing.md, maxWidth: 340 },

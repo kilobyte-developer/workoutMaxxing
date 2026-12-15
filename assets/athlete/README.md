@@ -1,36 +1,50 @@
 # Athlete imagery
 
-Hero photography for the dashboard and the workout overview. **This folder
-ships empty**: no photography is bundled in the repository because none has
-been licensed for redistribution. Until files are added, every hero renders the
-generated "performance field" fallback in
-`src/components/AthleteImage.tsx` — a graded light composition with the day's
-own muscle groups rim-lit on an anatomy figure. Nothing is broken; the app is
-designed to look finished without these files.
+Graded photography for the hero cards (Today and Train), the sign-in screen
+and the muscle-group picker on the plan screen. One photo per muscle group
+plus a `default`, each in two sizes, and a rest-day hero:
 
-## Adding images
+| File | Size | Used by |
+|---|---|---|
+| `<group>.webp` | 1680x960, q78 | `AthleteImage` hero backdrop; `default` also on sign-in |
+| `<group>-tile.webp` | 480x480, q80 | `MuscleGroupTile` in the planner; the picture for a custom exercise |
+| `rest.webp` | 1680x960, q78 | `AthleteImage` on a rest day with nothing planned |
 
-1. Drop the file in this folder, named after its focus:
-   `chest-triceps.webp`, `back-biceps.webp`, `legs.webp`, `default.webp`.
-2. Register it in `ATHLETE_IMAGE_REGISTRY` in
-   `src/components/AthleteImage.tsx`:
+They are registered in `src/data/athletePhotos.ts`, which also holds each
+photo's credit. `src/components/AthleteImage.tsx` resolves a day's focus to a
+photo (exact pair, then each group, then `default`). A rest day with nothing
+planned shows `rest.webp`, undimmed. If a file ever fails to decode, the hero
+falls back to a generated light field (an empty lit stage, no figure).
 
-   ```ts
-   export const ATHLETE_IMAGE_REGISTRY = {
-     'chest+triceps': { local: require('../../assets/athlete/chest-triceps.webp') },
-     'back+biceps':   { local: require('../../assets/athlete/back-biceps.webp') },
-     'legs':          { local: require('../../assets/athlete/legs.webp') },
-     'default':       { local: require('../../assets/athlete/default.webp') },
-   };
-   ```
+## Licensing
 
-Keys are a single muscle group (`'legs'`), a **sorted** `+`-joined pair
-(`'chest+triceps'`, not `'triceps+chest'`), or the reserved key `'default'`.
-Lookup widens from the exact pair, to each group alone, to `'default'`.
+The muscle-group and default photos are from Unsplash under the
+[Unsplash License](https://unsplash.com/license), which allows copying,
+modifying and distributing them, commercially included, without permission or
+attribution. It does not allow selling unaltered copies or compiling Unsplash
+photos into a competing service, and it does not license any trademarks or
+the likeness of the people in them beyond ordinary editorial-style use, so
+don't use these in ads or anything that implies a person endorses the app.
 
-No other code changes are needed. Remote URLs work too — use
-`{ remote: 'https://…' }` and `expo-image` will disk-cache it so the hero keeps
-working offline after the first load.
+`rest.webp` is from Pexels under the
+[Pexels License](https://www.pexels.com/license/), which has the same shape:
+free to use and modify without attribution; no selling unaltered copies, no
+redistribution on other stock sites, no implied endorsement by the people in
+it.
+
+Credits are in `CREDITS.md` and in the app under Profile → About → Image
+credits.
+
+## Adding or replacing a photo
+
+1. Pick a photo whose licence allows redistribution in an app.
+2. Run it through `scripts/image-assets/build_photos.py` so it gets the same
+   crop and grade as the set (see `scripts/image-assets/README.md`).
+3. Drop both sizes here and update the entry and credit in
+   `src/data/athletePhotos.ts` and `CREDITS.md`.
+
+A pair-specific hero (e.g. `chest+triceps`) can be registered directly in
+`ATHLETE_IMAGE_REGISTRY`; keys are a **sorted** `+`-joined pair.
 
 ## Specification
 
@@ -38,20 +52,12 @@ The image sits behind left-aligned text, so the brief is specific:
 
 | | |
 |---|---|
-| **Dimensions** | 1200x750 minimum, 3:2 to 16:10 |
 | **Composition** | Subject in the **right third**, moving into frame. The left two-thirds carry the workout title, duration and exercise count and must stay quiet |
 | **Lighting** | Low-key, single hard key light, cool rim. Dramatic but controlled |
 | **Environment** | Graphite or black. No bright windows, no white walls |
-| **Colour** | Desaturated. The lime accent must remain the brightest, most saturated thing on the card |
+| **Colour** | Desaturated. The cyan accent must remain the brightest, most saturated thing on the card |
 | **Anatomy** | Real proportions and real equipment. Not 3D renders, not illustration |
 | **Clean** | No watermarks, no legible brand logos on equipment or clothing |
-| **Format** | WebP preferred, PNG accepted |
 
 A left-weighted scrim (`HERO_SCRIM`) is composited over every image as a safety
 net for contrast. It is not a substitute for grading the file correctly.
-
-## Licensing
-
-Whatever is added here is redistributed inside the APK. Use imagery you have an
-explicit licence to redistribute in an application — a standard "free to use"
-stock licence frequently does not cover this.

@@ -58,3 +58,6 @@ supabase/.temp/
 .claude/
 .codex/
 skills-lock.json
+
+# Python bytecode from scripts/image-assets
+__pycache__/

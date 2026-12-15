@@ -636,7 +636,9 @@ function TodayHero({
   return (
     <Card tone="default" hero padded={false} style={styles.hero}>
       <AthleteImage
-        muscleGroups={groups}
+        // A rest day can still carry the groups picked before it was marked
+        // as rest; the hero shows the day off, not those.
+        muscleGroups={isRestDay ? [] : groups}
         height={HERO_IMAGE_HEIGHT}
         resting={isRestDay || completed}
       />

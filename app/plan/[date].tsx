@@ -22,12 +22,13 @@ import { Button, IconButton, PressableCard } from '@/components/Button';
 import { Card, Divider, Gap, Row, Screen, ScreenScroll } from '@/components/Surface';
 import { Badge, EmptyState, Loading, SectionHeader } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
-import { Chip, NumberStepper, SegmentedControl, TextField } from '@/components/Inputs';
+import { NumberStepper, SegmentedControl, TextField } from '@/components/Inputs';
 import { Sheet } from '@/components/Sheet';
 import { DayReviewSheet } from '@/components/DayReviewSheet';
 import type { Decision } from '@/components/SuggestionCard';
 import { ExerciseCatalogueCard } from '@/components/ExerciseCard';
 import { ExerciseIllustration } from '@/components/ExerciseIllustration';
+import { MuscleGroupGrid } from '@/components/MuscleGroupTile';
 import { useAuth } from '@/providers/AuthProvider';
 import { useToast } from '@/providers/ToastProvider';
 import { useSync } from '@/providers/SyncProvider';
@@ -51,7 +52,7 @@ import {
   performedFirst,
   searchExercises,
 } from '@/data/exerciseCatalog';
-import { MUSCLE_GROUPS, muscleGroupLabel } from '@/constants/muscles';
+import { muscleGroupLabel } from '@/constants/muscles';
 import { formatLongDate, isValidLocalDate, todayLocalDate, weekStartDate } from '@/utils/date';
 import { formatDuration, pluralize } from '@/utils/format';
 import { tapLight, tapMedium } from '@/utils/haptics';
@@ -340,18 +341,11 @@ export default function DayPlanner() {
               title="Muscle groups"
               subtitle="Pick one or two for this day"
             />
-            <Row gap={spacing.sm} wrap>
-              {MUSCLE_GROUPS.map((group) => (
-                <Chip
-                  key={group.id}
-                  label={group.label}
-                  color={group.color}
-                  selected={planDay.muscle_groups.includes(group.id)}
-                  onPress={() => void toggleGroup(group.id)}
-                  disabled={busy}
-                />
-              ))}
-            </Row>
+            <MuscleGroupGrid
+              selected={planDay.muscle_groups}
+              onToggle={(group) => void toggleGroup(group)}
+              disabled={busy}
+            />
 
             <Gap size={spacing.xl} />
 

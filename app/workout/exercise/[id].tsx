@@ -40,7 +40,7 @@ import {
 } from '@/components/Feedback';
 import { Icon } from '@/components/Icon';
 import { Chip, NumberStepper, TextField } from '@/components/Inputs';
-import { ExerciseIllustration } from '@/components/ExerciseIllustration';
+import { ExerciseMotion } from '@/components/ExerciseIllustration';
 import { MuscleLegend } from '@/components/ExerciseCard';
 import { PRCelebration } from '@/components/PRCelebration';
 import { SleepCheckinSheet } from '@/features/sleep/SleepCheckinSheet';
@@ -511,41 +511,37 @@ export default function ExerciseLogger() {
         {/* --- Exercise reference -------------------------- */}
         <SectionHeader title="This exercise" />
         <Card tone="default">
-          <Row gap={spacing.lg} align="flex-start">
-            <ExerciseIllustration exercise={exercise} height={112} />
-            <View style={styles.flex}>
-              <Row gap={spacing.xs} wrap>
-                {exercise.muscleGroups.map((group) => (
-                  <Chip
-                    key={group}
-                    label={muscleGroupLabel(group)}
-                    size="sm"
-                    selected
-                    color={muscleGroupColor(group)}
-                  />
-                ))}
-              </Row>
-              <AppText variant="caption" tone="faint" style={styles.gapTop}>
-                {EQUIPMENT_LABELS[exercise.equipment] ?? exercise.equipment}
+          <ExerciseMotion exercise={exercise} style={styles.motion} />
+          <Row gap={spacing.xs} wrap>
+            {exercise.muscleGroups.map((group) => (
+              <Chip
+                key={group}
+                label={muscleGroupLabel(group)}
+                size="sm"
+                selected
+                color={muscleGroupColor(group)}
+              />
+            ))}
+          </Row>
+          <AppText variant="caption" tone="faint" style={styles.gapTop}>
+            {EQUIPMENT_LABELS[exercise.equipment] ?? exercise.equipment}
+          </AppText>
+          <MuscleLegend exercise={exercise} />
+          {maxWeight != null && (
+            <View style={styles.bestBlock}>
+              <AppText variant="caption" tone="faint" uppercase>
+                Best ever
               </AppText>
-              <MuscleLegend exercise={exercise} />
-              {maxWeight != null && (
-                <View style={styles.bestBlock}>
-                  <AppText variant="caption" tone="faint" uppercase>
-                    Best ever
-                  </AppText>
-                  <AppText variant="statSmall" tone="gold" numeric>
-                    {formatWeight(maxWeight, unit)}
-                  </AppText>
-                  {best1RM != null && (
-                    <AppText variant="caption" tone="muted" numeric>
-                      est. 1RM {formatWeight(best1RM, unit)}
-                    </AppText>
-                  )}
-                </View>
+              <AppText variant="statSmall" tone="gold" numeric>
+                {formatWeight(maxWeight, unit)}
+              </AppText>
+              {best1RM != null && (
+                <AppText variant="caption" tone="muted" numeric>
+                  est. 1RM {formatWeight(best1RM, unit)}
+                </AppText>
               )}
             </View>
-          </Row>
+          )}
         </Card>
 
         <Gap size={spacing.xxl} />
@@ -682,6 +678,9 @@ const styles = StyleSheet.create({
     borderColor: palette.goldBorder,
   },
 
+  motion: {
+    marginBottom: spacing.lg,
+  },
   bestBlock: {
     marginTop: spacing.md,
     paddingTop: spacing.sm,

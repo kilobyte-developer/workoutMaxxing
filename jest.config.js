@@ -27,6 +27,7 @@ module.exports = {
     '^expo-haptics$': '<rootDir>/tests/mocks/expo-haptics.ts',
     '^expo-sensors$': '<rootDir>/tests/mocks/expo-sensors.ts',
     '^react-native-health-connect$': '<rootDir>/tests/mocks/react-native-health-connect.ts',
+    '\\.(webp|png|jpe?g)$': '<rootDir>/tests/mocks/image-asset.ts',
     '^@/(.*)$': '<rootDir>/src/$1',
   },
   clearMocks: true,

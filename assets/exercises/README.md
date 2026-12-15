@@ -1,41 +1,50 @@
 # Exercise artwork
 
-Per-exercise artwork for the catalogue and in-workout cards. **Ships empty**,
-for the same reason as `assets/athlete/`: nothing is bundled that is not
-licensed for redistribution. Exercises without artwork render the generated
-anatomy figure, which highlights that exercise's specific primary and secondary
-muscle regions and is always available offline.
+Line drawings of the catalogue's exercises, shown in the exercise cards, the
+planner and the in-workout exercise screen. Each drawing is a pair:
 
-## Adding artwork
+- `<name>-start.webp`: the stretched position at the start of the rep.
+- `<name>-end.webp`: the contracted position. Cards show this one.
 
-1. Drop the file here, named after the catalogue exercise id:
-   `barbell-bench-press.webp`.
-2. Register it in `ILLUSTRATION_REGISTRY` in
-   `src/components/ExerciseIllustration.tsx`:
+A few movements only have one frame (`-end` alone). Both frames of a pair share
+one canvas, so they line up exactly when `ExerciseMotion` crossfades them.
 
-   ```ts
-   export const ILLUSTRATION_REGISTRY = {
-     'barbell-bench-press': { local: require('../../assets/exercises/barbell-bench-press.webp') },
-   };
-   ```
+**Coverage: 190 of the 205 catalogue exercises**, using 134 drawings. Close
+variants share one (the machine and plate-loaded chest presses both use
+`chest-press-machine`), and so do near matches that move the same joints
+against the same muscles with a different support: the standing barbell press
+uses the seated one, hip thrusts use the floor bridge, the Nordic curl uses
+the lying leg curl. The other 15 (holds, hangs, rotations, cable chops) have
+no drawing that moves the same way and use a photo from
+`../exercise-photos/` instead, so every exercise has a picture.
 
-Keys are the catalogue exercise `id`, or an exercise's `illustrationKey` when
-several variants should share one image. Exercise data is never edited to add
-artwork — the registry is the only place that changes.
+## Licence
+
+Adapted from the **Everkinetic** exercise illustrations
+(https://github.com/everkinetic/data), **CC BY-SA 4.0**. The files here are
+adaptations, so they are under CC BY-SA 4.0 as well. That covers the image
+files only, not the app's code. Per-file sources and the list of changes are
+in `CREDITS.md`, and the credit is also in the app under Profile → About →
+Image credits.
+
+## How they are wired
+
+`src/data/exerciseArt.ts` is **generated**. It maps catalogue exercise ids to
+drawings and is written by `scripts/image-assets/build_registry.py` from the
+mapping in `scripts/image-assets/mapping.py`. To add or change a drawing, edit
+the mapping and re-run the pipeline in `scripts/image-assets/README.md`; don't
+edit the generated file by hand.
+
+`ILLUSTRATION_REGISTRY` in `src/components/ExerciseIllustration.tsx` still
+takes overrides (local or remote) and wins over the bundled drawings and
+photos. A custom exercise, which has neither, shows its primary muscle group's
+photo from `../athlete/`.
 
 ## Specification
 
-Cards render artwork in a fixed **0.72 aspect ratio** frame (taller than wide),
-so every image must share that crop or the cards will not line up.
-
 | | |
 |---|---|
-| **Dimensions** | 540x750 minimum, aspect ratio 0.72 |
-| **Subject** | The movement at its hardest point, full figure, centred |
-| **Lighting** | Matches the athlete imagery: low-key, hard key, cool rim |
-| **Background** | Transparent, or the graphite used by the card frame |
-| **Anatomy** | Accurate musculature and natural proportions |
-| **Format** | WebP preferred, PNG accepted (use PNG if transparency is needed) |
-
-Keep the treatment identical across the whole set. One image graded differently
-from the rest is more noticeable than no images at all.
+| **Ink** | `#E2F0F5` on transparent, 16 alpha levels |
+| **Size** | 768 px on the long side, lossless WebP |
+| **Registration** | Both frames on one canvas; standing movements bottom-aligned, hanging and pulldown movements top-aligned |
+| **Frame** | Cards draw it contained in a 0.72 plate; the exercise screen in a 1.6 panel |

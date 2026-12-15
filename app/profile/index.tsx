@@ -36,6 +36,7 @@ import {
   ToggleRow,
 } from '@/components/Inputs';
 import { Sheet } from '@/components/Sheet';
+import { ImageCreditsSheet } from '@/components/ImageCreditsSheet';
 import { Avatar } from '../(tabs)/community';
 import { useAuth } from '@/providers/AuthProvider';
 import { useSync } from '@/providers/SyncProvider';
@@ -56,6 +57,7 @@ import {
   WEEKLY_REMINDER_TITLE,
 } from '@/services/notifications';
 import { MUSCLE_GROUPS, EQUIPMENT_LABELS } from '@/constants/muscles';
+import { BUNDLED_EXERCISES } from '@/data/exerciseCatalog';
 import { describeStatus } from '@/database/sync/syncEngine';
 import { deviceTimezone, formatLongDate, localDateOf } from '@/utils/date';
 import { pluralize } from '@/utils/format';
@@ -78,6 +80,7 @@ export default function ProfileScreen() {
   const [syncing, setSyncing] = useState(false);
   const [reminderOpen, setReminderOpen] = useState(false);
   const [customOpen, setCustomOpen] = useState(false);
+  const [creditsOpen, setCreditsOpen] = useState(false);
 
   const diagnostics = useAsyncData(
     useCallback(async () => {
@@ -401,8 +404,7 @@ export default function ProfileScreen() {
         ) : (
           <Card tone="raised">
             <AppText variant="small" tone="muted">
-              The catalogue has 45 exercises. Add your own if your gym has
-              something specific — historical records are never affected.
+              {`The catalogue has ${BUNDLED_EXERCISES.length} exercises. Add your own if your gym has something specific — historical records are never affected.`}
             </AppText>
           </Card>
         )}
@@ -445,6 +447,13 @@ export default function ProfileScreen() {
           />
           <Divider />
           <DetailRow label="Session" value={session ? 'Active' : offlineGrace ? 'Cached' : 'None'} />
+          <Gap size={spacing.md} />
+          <Button
+            label="Image credits"
+            onPress={() => setCreditsOpen(true)}
+            variant="ghost"
+            size="sm"
+          />
         </Card>
 
         <Gap size={spacing.xxl} />
@@ -490,6 +499,8 @@ export default function ProfileScreen() {
           await diagnostics.reload();
         }}
       />
+
+      <ImageCreditsSheet visible={creditsOpen} onClose={() => setCreditsOpen(false)} />
 
       {/* --- Custom exercise ------------------------- */}
       <CustomExerciseSheet
