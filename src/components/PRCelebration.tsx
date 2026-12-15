@@ -19,20 +19,22 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Defs, Path, RadialGradient, Stop, Circle } from 'react-native-svg';
-import type { PRDetection } from '@/types';
+import type { PRDetection, WeightUnit } from '@/types';
 import { motion, palette, radius, spacing } from '@/constants/theme';
 import { AppText } from './Text';
 import { Button } from './Button';
 import { Badge } from './Feedback';
 import { Row } from './Surface';
-import { prKindLabel, prValueUnit } from '@/utils/pr';
+import { prDisplayUnit, prDisplayValue, prKindLabel } from '@/utils/pr';
 import { celebrate } from '@/utils/haptics';
-import { trimNumber } from '@/utils/format';
+import { formatWeight, trimNumber } from '@/utils/format';
 
 export interface PRCelebrationProps {
   visible: boolean;
   detections: PRDetection[];
   exerciseName: string;
+  /** Display unit for weights. Records are stored in kg. */
+  unit?: WeightUnit;
   onDismiss: () => void;
 }
 
@@ -40,6 +42,7 @@ export function PRCelebration({
   visible,
   detections,
   exerciseName,
+  unit = 'kg',
   onDismiss,
 }: PRCelebrationProps) {
   const scale = useSharedValue(0.6);
@@ -127,7 +130,9 @@ export function PRCelebration({
             NEW PR!
           </AppText>
           <AppText variant="body" tone="muted" center>
-            You just beat your previous {exerciseName.toLowerCase()} record.
+            {headline?.previousValue == null
+              ? `Your first recorded ${exerciseName.toLowerCase()} best.`
+              : `You just beat your previous ${exerciseName.toLowerCase()} record.`}
           </AppText>
 
           {headline && (
@@ -145,10 +150,10 @@ export function PRCelebration({
                     New
                   </AppText>
                   <AppText variant="statLarge" tone="gold">
-                    {trimNumber(headline.value, 1)}
+                    {trimNumber(prDisplayValue(headline.value, headline.kind, unit), 1)}
                     <AppText variant="body" tone="gold">
                       {' '}
-                      {prValueUnit(headline.kind)}
+                      {prDisplayUnit(headline.kind, unit)}
                     </AppText>
                   </AppText>
                 </View>
@@ -159,13 +164,13 @@ export function PRCelebration({
                   <AppText variant="stat" tone="faint">
                     {headline.previousValue == null
                       ? '—'
-                      : `${trimNumber(headline.previousValue, 1)} ${prValueUnit(headline.kind)}`}
+                      : `${trimNumber(prDisplayValue(headline.previousValue, headline.kind, unit), 1)} ${prDisplayUnit(headline.kind, unit)}`}
                   </AppText>
                 </View>
               </Row>
 
               <AppText variant="caption" tone="muted" style={styles.recordDetail}>
-                {headline.weightKg} kg × {headline.reps} reps
+                {formatWeight(headline.weightKg, unit)} × {headline.reps} reps
               </AppText>
             </View>
           )}
@@ -178,9 +183,10 @@ export function PRCelebration({
                     {prKindLabel(detection.kind)}
                   </AppText>
                   <AppText variant="caption" tone="gold" numeric>
-                    {trimNumber(detection.value, 1)} {prValueUnit(detection.kind)}
+                    {trimNumber(prDisplayValue(detection.value, detection.kind, unit), 1)}{' '}
+                    {prDisplayUnit(detection.kind, unit)}
                     {detection.previousValue != null
-                      ? ` (was ${trimNumber(detection.previousValue, 1)})`
+                      ? ` (was ${trimNumber(prDisplayValue(detection.previousValue, detection.kind, unit), 1)})`
                       : ''}
                   </AppText>
                 </Row>

@@ -16,7 +16,15 @@ import {
   formatCalories,
   netCaloriesFromMet,
 } from '@/utils/calories';
-import { effectiveLoadKg, normaliseWeight, setVolumeKg, weightStepFor } from '@/utils/volume';
+import {
+  effectiveLoadKg,
+  normaliseWeight,
+  setVolumeKg,
+  storedWeightKg,
+  weightStepFor,
+  weightStepInUnit,
+} from '@/utils/volume';
+import { kgToLb, toDisplayWeight, trimNumber } from '@/utils/format';
 import { exerciseById } from '@/data/exerciseCatalog';
 
 const BODY_WEIGHT = 80;
@@ -201,5 +209,25 @@ describe('weight entry helpers', () => {
     expect(normaliseWeight(62.5)).toBe(62.5);
     expect(normaliseWeight(62.4999999)).toBe(62.5);
     expect(normaliseWeight(1.1)).toBe(1);
+  });
+
+  it('steps in pound plates when the user reads pounds', () => {
+    expect(weightStepInUnit({ equipment: 'barbell' } as Exercise, 'kg')).toBe(2.5);
+    expect(weightStepInUnit({ equipment: 'barbell' } as Exercise, 'lb')).toBe(5);
+    expect(weightStepInUnit({ equipment: 'bodyweight' } as Exercise, 'lb')).toBe(2.5);
+  });
+
+  it('stores a pound entry as kilograms, not as the same number', () => {
+    // The regression: 135 typed in pounds was saved as 135 kg.
+    expect(storedWeightKg(135, 'lb')).toBeCloseTo(61.235, 3);
+    expect(storedWeightKg(62.5, 'kg')).toBe(62.5);
+  });
+
+  it('reads a pound entry back exactly as it was typed', () => {
+    // Snapping the converted kilograms to 0.25 kg would show 137.2 lb.
+    for (const lb of [45, 95, 135, 137.5, 142.5, 225, 315.5]) {
+      expect(trimNumber(toDisplayWeight(storedWeightKg(lb, 'lb'), 'lb'), 1)).toBe(String(lb));
+    }
+    expect(kgToLb(storedWeightKg(137.5, 'lb'))).toBeCloseTo(137.5, 9);
   });
 });

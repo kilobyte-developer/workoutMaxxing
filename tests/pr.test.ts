@@ -16,6 +16,8 @@ import {
   buildPRHistory,
   detectPRs,
   estimate1RM,
+  prDisplayUnit,
+  prDisplayValue,
   prKindLabel,
   prValueUnit,
 } from '@/utils/pr';
@@ -206,5 +208,14 @@ describe('labels', () => {
     expect(prValueUnit('rep_record')).toBe('reps');
     expect(prValueUnit('max_weight')).toBe('kg');
     expect(prValueUnit('estimated_1rm')).toBe('kg');
+  });
+
+  it('shows weight records in the user unit and leaves rep counts alone', () => {
+    expect(prDisplayValue(100, 'max_weight', 'kg')).toBe(100);
+    expect(prDisplayValue(100, 'max_weight', 'lb')).toBeCloseTo(220.462, 3);
+    expect(prDisplayValue(100, 'estimated_1rm', 'lb')).toBeCloseTo(220.462, 3);
+    expect(prDisplayValue(12, 'rep_record', 'lb')).toBe(12);
+    expect(prDisplayUnit('max_weight', 'lb')).toBe('lb');
+    expect(prDisplayUnit('rep_record', 'lb')).toBe('reps');
   });
 });

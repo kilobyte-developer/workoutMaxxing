@@ -72,7 +72,7 @@ import {
   pluralize,
   trimNumber,
 } from '@/utils/format';
-import { prKindLabel, prValueUnit } from '@/utils/pr';
+import { prDisplayUnit, prDisplayValue, prKindLabel } from '@/utils/pr';
 import { describeStatus } from '@/database/sync/syncEngine';
 
 /** Height of the hero's imagery band. */
@@ -484,17 +484,17 @@ export default function Home() {
                 </Row>
                 <View style={styles.prValue}>
                   <AppText variant="stat" tone="gold" numeric>
-                    {trimNumber(data.recentPR.value, 1)}
+                    {trimNumber(prDisplayValue(data.recentPR.value, data.recentPR.kind, unit), 1)}
                   </AppText>
                   <AppText variant="caption" tone="muted">
-                    {prValueUnit(data.recentPR.kind)}
+                    {prDisplayUnit(data.recentPR.kind, unit)}
                   </AppText>
                 </View>
               </Row>
               {data.recentPR.previous_value != null && (
                 <DetailRow
                   label="Previous record"
-                  value={`${trimNumber(data.recentPR.previous_value, 1)} ${prValueUnit(data.recentPR.kind)}`}
+                  value={`${trimNumber(prDisplayValue(data.recentPR.previous_value, data.recentPR.kind, unit), 1)} ${prDisplayUnit(data.recentPR.kind, unit)}`}
                 />
               )}
             </Card>
@@ -784,7 +784,8 @@ function SyncPill({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${label}. ${detail}. Tap to sync.`}
+      // Some details end in a full stop and some do not; avoid reading "..".
+      accessibilityLabel={`${label}. ${detail}${/[.!?…]$/.test(detail) ? '' : '.'} Tap to sync.`}
       onPress={onPress}
       style={styles.syncPill}
       hitSlop={8}

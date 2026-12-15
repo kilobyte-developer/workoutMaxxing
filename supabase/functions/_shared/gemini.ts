@@ -97,6 +97,32 @@ async function post(
   return { status: response.status, payload, raw };
 }
 
+/**
+ * Gemini answers 503 UNAVAILABLE ("This model is currently experiencing high
+ * demand") when the model is overloaded, and occasionally 500 INTERNAL; both
+ * usually clear within seconds. On 2026-12-15 half of the weekly-report calls
+ * to gemini-3.5-flash-lite got a 503 and the next call succeeded, so a short
+ * backoff turns most of them into a slower success instead of an error.
+ */
+const TRANSIENT_STATUSES: ReadonlySet<number> = new Set([500, 503]);
+export const GEMINI_RETRY_DELAYS_MS: readonly number[] = [800, 2000];
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+async function postWithRetry(
+  model: string,
+  body: unknown,
+  apiKey: string,
+): Promise<{ status: number; payload: unknown; raw: string }> {
+  let attempt = await post(model, body, apiKey);
+  for (const delay of GEMINI_RETRY_DELAYS_MS) {
+    if (!TRANSIENT_STATUSES.has(attempt.status)) break;
+    await sleep(delay);
+    attempt = await post(model, body, apiKey);
+  }
+  return attempt;
+}
+
 export async function callGemini(request: GeminiRequest): Promise<GeminiResult> {
   const apiKey = Deno.env.get('GEMINI_API_KEY');
   if (!apiKey || apiKey.trim() === '') {
@@ -111,13 +137,13 @@ export async function callGemini(request: GeminiRequest): Promise<GeminiResult> 
   // 3.x models expect `responseFormat`; everything else the older pair.
   const preferResponseFormat = /^gemini-([3-9]|\d{2,})/.test(model);
 
-  let attempt = await post(model, buildBody(request, model, preferResponseFormat), apiKey);
+  let attempt = await postWithRetry(model, buildBody(request, model, preferResponseFormat), apiKey);
 
   // A 400 here is usually "unknown field in generationConfig". Retrying with
   // the other documented shape costs one request and makes the function work
   // across model generations.
   if (attempt.status === 400) {
-    const retry = await post(model, buildBody(request, model, !preferResponseFormat), apiKey);
+    const retry = await postWithRetry(model, buildBody(request, model, !preferResponseFormat), apiKey);
     if (retry.status < 400) attempt = retry;
     else {
       return {

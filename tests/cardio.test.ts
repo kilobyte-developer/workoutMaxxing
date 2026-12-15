@@ -16,6 +16,7 @@ import {
   speedKmh,
   sumCardioSegments,
 } from '@/utils/calories';
+import { formatPace } from '@/utils/format';
 
 const BODY_WEIGHT = 80;
 
@@ -178,6 +179,13 @@ describe('derived values', () => {
       1,
     );
     expect(estimateCardioSegment(segment('running', 30), BODY_WEIGHT).paceMinPerKm).toBeNull();
+  });
+
+  it('keeps pace precise to the second, not to a tenth of a minute', () => {
+    // 12:30 over 1.5 km is exactly 8:20 /km. Rounding the minutes to one
+    // decimal first (8.3) used to display 8:18.
+    const pace = estimateCardioSegment(segment('jogging', 12.5, 1.5), BODY_WEIGHT).paceMinPerKm;
+    expect(formatPace(pace)).toBe('8:20 /km');
   });
 
   it('subtracts resting metabolism, so the figure is net of simply existing', () => {

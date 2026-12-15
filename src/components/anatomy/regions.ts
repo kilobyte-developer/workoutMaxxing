@@ -4,7 +4,7 @@
  * ## Why this exists instead of bitmap artwork
  *
  * Exercise cards need an illustration that is *specific to the exercise* and
- * that works with no connectivity. Licensed 3D anatomical renders are per-asset
+ * that works with no connectivity. Licensed exercise artwork is per-asset
  * licensed and cannot be redistributed in a repository, and shipping one
  * generic photo on every card is exactly the failure mode to avoid.
  *

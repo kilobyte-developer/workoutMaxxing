@@ -8,7 +8,8 @@
  * what gets stored on the set row and what volume totals are summed from.
  */
 
-import type { Exercise, LoadType } from '@/types';
+import type { Exercise, LoadType, WeightUnit } from '@/types';
+import { lbToKg } from './format';
 
 export interface LoadShape {
   loadType: LoadType;
@@ -90,4 +91,28 @@ export function weightStepFor(exercise: Pick<Exercise, 'equipment'>): number {
 /** Round a weight onto a clean 0.25 kg grid to avoid float noise. */
 export function normaliseWeight(value: number): number {
   return Math.round(value * 4) / 4;
+}
+
+/**
+ * The stepper increment in the unit the user sees. Pound plates come in
+ * steps twice the kilogram figure: 2.5 kg becomes 5 lb, 1.25 kg becomes 2.5 lb.
+ */
+export function weightStepInUnit(
+  exercise: Pick<Exercise, 'equipment'>,
+  unit: WeightUnit,
+): number {
+  const kgStep = weightStepFor(exercise);
+  return unit === 'lb' ? kgStep * 2 : kgStep;
+}
+
+/**
+ * The kilograms to store for a weight entered in `unit`.
+ *
+ * Kilograms snap to the 0.25 kg grid. Pounds round to 0.1 lb and convert
+ * exactly: snapping the converted figure to 0.25 kg would turn 137.5 lb into
+ * 62.25 kg, which reads back as 137.2 lb.
+ */
+export function storedWeightKg(value: number, unit: WeightUnit): number {
+  if (unit === 'lb') return lbToKg(Math.round(value * 10) / 10);
+  return normaliseWeight(value);
 }

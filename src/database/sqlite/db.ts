@@ -14,8 +14,45 @@ import { MIGRATIONS, SCHEMA_VERSION } from './schema';
 
 export const DATABASE_NAME = 'workoutmaxxing.db';
 
+/**
+ * How long a connection waits for SQLite's write lock before giving up. The
+ * write queue below means the app never contends with itself; this is the
+ * backstop for anything outside it.
+ */
+const BUSY_TIMEOUT_MS = 5_000;
+
 let database: SQLite.SQLiteDatabase | null = null;
 let openPromise: Promise<SQLite.SQLiteDatabase> | null = null;
+
+/* ------------------------------------------------------------------ */
+/* Write queue                                                         */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Every write runs through this queue, one at a time.
+ *
+ * `withExclusiveTransactionAsync` runs its transaction on a *separate*
+ * connection, and SQLite admits one writer at a time. Without this queue a
+ * write on the main connection that lands while a transaction holds the write
+ * lock — or the reverse — fails at once with "Error code 5: database is
+ * locked". It happened on a fresh install's first sign-in, where the startup
+ * sync's pull overlaps the profile being saved. Queuing writes removes the
+ * contention rather than waiting it out. Reads are not queued: WAL lets them
+ * run alongside the one writer.
+ *
+ * Nothing that runs inside a queued write may itself call `run`,
+ * `transaction`, `exclusiveWrite`, `setMeta` or `setSyncMeta`: it would wait
+ * on itself forever. Transaction tasks write through their `txn` argument,
+ * which they already must, because `txn` is the connection holding the lock.
+ */
+let writeTail: Promise<unknown> = Promise.resolve();
+
+function queueWrite<T>(work: () => Promise<T>): Promise<T> {
+  const result = writeTail.then(work);
+  // A failed write must not block the ones behind it.
+  writeTail = result.catch(() => undefined);
+  return result;
+}
 
 /** Open (once) and migrate the local database. */
 export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
@@ -25,6 +62,7 @@ export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
       const db = await SQLite.openDatabaseAsync(DATABASE_NAME);
       await db.execAsync('PRAGMA journal_mode = WAL;');
       await db.execAsync('PRAGMA foreign_keys = OFF;');
+      await db.execAsync(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS};`);
       await migrate(db);
       database = db;
       return db;
@@ -63,8 +101,21 @@ export type BindValue = string | number | null;
 
 /** Run a statement that writes. */
 export async function run(sql: string, params: BindValue[] = []): Promise<void> {
-  const db = await getDatabase();
-  await db.runAsync(sql, params);
+  await queueWrite(async () => {
+    const db = await getDatabase();
+    await db.runAsync(sql, params);
+  });
+}
+
+/**
+ * Run several statements on the main connection as one queued write, so no
+ * other write can land between them. For a write that depends on what a read
+ * just returned. `work` must use the connection it is given, not `run`.
+ */
+export function exclusiveWrite<T>(
+  work: (db: SQLite.SQLiteDatabase) => Promise<T>,
+): Promise<T> {
+  return queueWrite(async () => work(await getDatabase()));
 }
 
 /** Fetch every matching row. */
@@ -99,9 +150,13 @@ export async function scalar<T extends BindValue>(
 export async function transaction(
   task: (txn: SQLite.SQLiteDatabase) => Promise<void>,
 ): Promise<void> {
-  const db = await getDatabase();
-  await db.withExclusiveTransactionAsync(async (txn) => {
-    await task(txn as unknown as SQLite.SQLiteDatabase);
+  await queueWrite(async () => {
+    const db = await getDatabase();
+    await db.withExclusiveTransactionAsync(async (txn) => {
+      // The transaction has a connection of its own, with its own settings.
+      await txn.execAsync(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS};`);
+      await task(txn as unknown as SQLite.SQLiteDatabase);
+    });
   });
 }
 
@@ -205,9 +260,12 @@ export async function clearAllUserData(): Promise<void> {
     'sync_meta',
     'app_meta',
   ];
-  await db.withExclusiveTransactionAsync(async (txn) => {
-    for (const table of tables) {
-      await txn.execAsync(`DELETE FROM ${table}`);
-    }
-  });
+  await queueWrite(() =>
+    db.withExclusiveTransactionAsync(async (txn) => {
+      await txn.execAsync(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS};`);
+      for (const table of tables) {
+        await txn.execAsync(`DELETE FROM ${table}`);
+      }
+    }),
+  );
 }

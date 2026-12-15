@@ -16,7 +16,7 @@
  */
 
 import { StyleSheet, View } from 'react-native';
-import type { Exercise, ExerciseHistoryEntry } from '@/types';
+import type { Exercise, ExerciseHistoryEntry, WeightUnit } from '@/types';
 import { control, palette, radius, spacing } from '@/constants/theme';
 import { AppText } from './Text';
 import { Card, Row } from './Surface';
@@ -114,6 +114,7 @@ export function SessionExerciseCard({
   targetSets,
   maxWeightKg,
   lastSession,
+  unit = 'kg',
   onPress,
 }: {
   exercise: Exercise;
@@ -121,6 +122,8 @@ export function SessionExerciseCard({
   targetSets: number | null;
   maxWeightKg: number | null;
   lastSession: ExerciseHistoryEntry | null;
+  /** Display unit for weights, which are stored in kg. */
+  unit?: WeightUnit;
   onPress: () => void;
 }) {
   const done = targetSets != null && completedSets >= targetSets;
@@ -179,7 +182,7 @@ export function SessionExerciseCard({
             </Row>
 
             {maxWeightKg != null && (
-              <DetailRow label="All-time best" value={formatWeight(maxWeightKg)} tone="gold" />
+              <DetailRow label="All-time best" value={formatWeight(maxWeightKg, unit)} tone="gold" />
             )}
 
             {lastSession ? (
@@ -189,7 +192,7 @@ export function SessionExerciseCard({
                 </AppText>
                 <AppText variant="caption" tone="muted" numberOfLines={2} numeric>
                   {lastSession.sets
-                    .map((set) => `${set.weightKg}kg × ${set.reps}`)
+                    .map((set) => `${formatWeight(set.weightKg, unit)} × ${set.reps}`)
                     .join('  ·  ')}
                 </AppText>
               </View>

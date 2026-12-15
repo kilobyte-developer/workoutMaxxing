@@ -655,6 +655,25 @@ export async function getExerciseHistory(
   return [...bySession.values()];
 }
 
+/**
+ * Every exercise the user has logged at least one set of, most recently
+ * performed first. Exercise pickers use it to lift what the user actually
+ * trains above the rest of the catalogue.
+ *
+ * Ties on the same workout date fall back to when the set was written, so of
+ * two exercises done on one day the later one ranks first.
+ */
+export async function getPerformedExerciseIds(userId: UUID): Promise<string[]> {
+  const rows = await all<{ exercise_id: string }>(
+    `SELECT exercise_id FROM workout_sets
+      WHERE user_id = ? AND deleted_at IS NULL
+      GROUP BY exercise_id
+      ORDER BY MAX(workout_date) DESC, MAX(created_at) DESC`,
+    [userId],
+  );
+  return rows.map((row) => row.exercise_id);
+}
+
 /** The single most recent session for an exercise, for the "previous" panel. */
 export async function getLastPerformance(
   userId: UUID,

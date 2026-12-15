@@ -19,9 +19,9 @@ import { SegmentedControl } from '@/components/Inputs';
 import { useAuth } from '@/providers/AuthProvider';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { getPersonalRecords } from '@/database/repositories/workoutRepo';
-import { prKindLabel, prValueUnit } from '@/utils/pr';
+import { prDisplayUnit, prDisplayValue, prKindLabel } from '@/utils/pr';
 import { formatDayMonth, formatLongDate, localDateOf } from '@/utils/date';
-import { pluralize, trimNumber } from '@/utils/format';
+import { formatWeight, pluralize, trimNumber } from '@/utils/format';
 
 type Grouping = 'timeline' | 'exercise';
 
@@ -119,7 +119,7 @@ export default function PRHistory() {
                       </AppText>
                     </View>
                     <AppText variant="stat" tone="gold" numeric>
-                      {trimNumber(latest.value, 1)}
+                      {trimNumber(prDisplayValue(latest.value, latest.kind, unit), 1)}
                     </AppText>
                   </Row>
                 </Card>
@@ -215,17 +215,17 @@ function RecordRow({
             </AppText>
           </Row>
           <AppText variant="caption" tone="muted" style={styles.gapTop}>
-            {trimNumber(record.weight_kg, 1)} {unit} × {record.reps}
+            {formatWeight(record.weight_kg, unit)} × {record.reps}
             {record.previous_value != null
-              ? ` · previous ${trimNumber(record.previous_value, 1)} ${prValueUnit(record.kind)}`
+              ? ` · previous ${trimNumber(prDisplayValue(record.previous_value, record.kind, unit), 1)} ${prDisplayUnit(record.kind, unit)}`
               : ' · first record'}
           </AppText>
         </View>
         <AppText variant="statSmall" tone="gold" numeric>
-          {trimNumber(record.value, 1)}
+          {trimNumber(prDisplayValue(record.value, record.kind, unit), 1)}
           <AppText variant="caption" tone="muted">
             {' '}
-            {prValueUnit(record.kind)}
+            {prDisplayUnit(record.kind, unit)}
           </AppText>
         </AppText>
       </Row>

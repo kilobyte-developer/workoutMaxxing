@@ -44,7 +44,13 @@ import {
 } from '@/database/repositories/planRepo';
 import { reviewPlanDay } from '@/services/ai';
 import { applySuggestion } from '@/features/planner/applySuggestion';
-import { exerciseById, exerciseOrFallback, searchExercises } from '@/data/exerciseCatalog';
+import { getPerformedExerciseIds } from '@/database/repositories/workoutRepo';
+import {
+  exerciseById,
+  exerciseOrFallback,
+  performedFirst,
+  searchExercises,
+} from '@/data/exerciseCatalog';
 import { MUSCLE_GROUPS, muscleGroupLabel } from '@/constants/muscles';
 import { formatLongDate, isValidLocalDate, todayLocalDate, weekStartDate } from '@/utils/date';
 import { formatDuration, pluralize } from '@/utils/format';
@@ -85,12 +91,21 @@ export default function DayPlanner() {
     }, [userId, date]),
   );
 
+  /* Exercises with logged sets, most recent first, so what the user actually
+     trains sits at the top of the catalogue for its muscle group. */
+  const performed = useAsyncData(
+    useCallback(async () => (userId ? getPerformedExerciseIds(userId) : []), [userId]),
+  );
+
   const detail = day.data;
 
   const catalogue = useMemo(() => {
     if (!detail) return [];
-    return searchExercises(query, detail.day.muscle_groups);
-  }, [query, detail]);
+    return performedFirst(
+      searchExercises(query, detail.day.muscle_groups),
+      performed.data ?? [],
+    );
+  }, [query, detail, performed.data]);
 
   /**
    * Every card draws an inline anatomy SVG, and the sheet is a plain view

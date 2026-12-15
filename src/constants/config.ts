@@ -10,29 +10,57 @@
 
 import Constants from 'expo-constants';
 
-function readEnv(...names: string[]): string | undefined {
-  const env = process.env as Record<string, string | undefined>;
-  for (const name of names) {
-    const value = env[name];
-    if (value && value.trim() !== '') return value.trim();
-  }
-  // `extra` lets a value be supplied through app.config at build time.
-  const extra = (Constants.expoConfig?.extra ?? {}) as Record<string, unknown>;
-  for (const name of names) {
-    const value = extra[name];
+/** The first value that is a non-blank string, trimmed. */
+function firstNonBlank(...values: unknown[]): string | undefined {
+  for (const value of values) {
     if (typeof value === 'string' && value.trim() !== '') return value.trim();
   }
   return undefined;
 }
 
-export const SUPABASE_URL = readEnv('EXPO_PUBLIC_SUPABASE_URL') ?? '';
+/** A value supplied through `extra` in app.config at build time. */
+function fromExtra(name: string): unknown {
+  const extra = (Constants.expoConfig?.extra ?? {}) as Record<string, unknown>;
+  return extra[name];
+}
+
+/**
+ * Dynamic lookup by name. **Development only, on purpose.**
+ *
+ * The Expo dev server injects every `EXPO_PUBLIC_` variable into
+ * `process.env` at runtime, so this finds them there. A release bundle has no
+ * such object: Expo inlines a variable only where it is written as a static
+ * member expression (`process.env.EXPO_PUBLIC_SUPABASE_URL`), and this lookup returns
+ * undefined. That is exactly right for the dev-only test credentials below,
+ * which must never be baked into an APK — and exactly wrong for anything a
+ * release build needs, which is why the Supabase values are read statically.
+ */
+function readDevEnv(name: string): string | undefined {
+  const env = process.env as Record<string, string | undefined>;
+  return firstNonBlank(env[name], fromExtra(name));
+}
+
+/*
+ * The Supabase values are read with static `process.env.EXPO_PUBLIC_*`
+ * references so Expo inlines them into the release bundle. Do not route them
+ * through a helper that takes the name as a string: a dynamic read works under
+ * the dev server and silently comes back empty in every release APK, which
+ * shows up as "Supabase is not configured" on the sign-in screen.
+ */
+export const SUPABASE_URL =
+  firstNonBlank(process.env.EXPO_PUBLIC_SUPABASE_URL, fromExtra('EXPO_PUBLIC_SUPABASE_URL')) ?? '';
 
 /**
  * Supabase calls this the *publishable* key (formerly the anon key). Both
  * names are accepted so an older `.env` keeps working.
  */
 export const SUPABASE_PUBLISHABLE_KEY =
-  readEnv('EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'EXPO_PUBLIC_SUPABASE_ANON_KEY') ?? '';
+  firstNonBlank(
+    process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
+    fromExtra('EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY'),
+    fromExtra('EXPO_PUBLIC_SUPABASE_ANON_KEY'),
+  ) ?? '';
 
 /**
  * True when Supabase credentials are present. When false the app runs in
@@ -53,12 +81,22 @@ export const ENABLE_TEST_ACCESS = typeof __DEV__ !== 'undefined' && __DEV__;
  * Fixed credentials for the test account. The account is created lazily on
  * first use (see `signInAsTestUser`) and reused on every later attempt, so
  * all test-access activity accumulates under one identity. Safe to override
- * per developer via `.env` since this never ships to production.
+ * per developer via `.env`: the override is read with `readDevEnv`, which Expo
+ * never inlines into a release bundle.
+ *
+ * Both are empty in a release build, defaults included. `__DEV__` is written
+ * out in each expression, not via `ENABLE_TEST_ACCESS`, because Metro replaces
+ * the global with `false` and folds the branch away, but does not fold through
+ * a variable. Through `ENABLE_TEST_ACCESS` the strings shipped in every APK.
  */
 export const TEST_USER_EMAIL =
-  readEnv('EXPO_PUBLIC_TEST_USER_EMAIL') ?? 'test-access@workoutmaxxing.local';
+  typeof __DEV__ !== 'undefined' && __DEV__
+    ? (readDevEnv('EXPO_PUBLIC_TEST_USER_EMAIL') ?? 'test-access@workoutmaxxing.local')
+    : '';
 export const TEST_USER_PASSWORD =
-  readEnv('EXPO_PUBLIC_TEST_USER_PASSWORD') ?? 'WorkoutMaxxing-Test-Access-2026';
+  typeof __DEV__ !== 'undefined' && __DEV__
+    ? (readDevEnv('EXPO_PUBLIC_TEST_USER_PASSWORD') ?? 'WorkoutMaxxing-Test-Access-2026')
+    : '';
 
 export const APP_NAME = 'WorkoutMaxxing';
 export const APP_TAGLINE = 'Train with evidence.';

@@ -104,6 +104,16 @@ export interface NumberStepperProps {
   style?: ViewStyle;
 }
 
+/** Font size for a stepper value `length` characters long. */
+export function stepperFontSize(length: number): number {
+  // Sized so the number and a short suffix fit ~68dp; digits run ~0.56em.
+  if (length <= 2) return 30;
+  if (length === 3) return 24;
+  if (length === 4) return 20;
+  if (length === 5) return 17;
+  return 14;
+}
+
 export function NumberStepper({
   value,
   onChange,
@@ -123,6 +133,10 @@ export function NumberStepper({
    */
   const [draft, setDraft] = useState<string | null>(null);
   const text = draft ?? trimNumber(value, decimals);
+  // Half-width steppers leave the number about 70dp between the buttons.
+  // Longer numbers (102.5, 143.3) step down in size rather than sliding
+  // under the minus button.
+  const fontSize = stepperFontSize(text.length);
 
   const apply = (next: number) => {
     const clamped = clamp(Number(next.toFixed(decimals)), min, max);
@@ -153,7 +167,15 @@ export function NumberStepper({
         <View style={styles.stepperValue}>
           <TextInput
             value={text}
-            onChangeText={setDraft}
+            onChangeText={(next) => {
+              setDraft(next);
+              // Commit as the user types, not only on blur. Screens that keep
+              // the keyboard up (`keyboardShouldPersistTaps="handled"`) deliver
+              // a tap on "Log set" or "Save" while this field still has focus,
+              // and that tap must save the number on screen, not the last one.
+              const parsed = parseNumber(next);
+              if (parsed != null) apply(parsed);
+            }}
             onFocus={() => setDraft(trimNumber(value, decimals))}
             onBlur={() => {
               const parsed = parseNumber(text);
@@ -164,7 +186,7 @@ export function NumberStepper({
             }}
             keyboardType={decimals > 0 ? 'decimal-pad' : 'number-pad'}
             selectTextOnFocus
-            style={styles.stepperInput}
+            style={[styles.stepperInput, { fontSize }]}
             accessibilityLabel={label}
           />
           {suffix && (
@@ -447,7 +469,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   stepperButton: {
-    width: 56,
+    width: 44,
     height: 64,
     alignItems: 'center',
     justifyContent: 'center',
@@ -466,7 +488,10 @@ const styles = StyleSheet.create({
     fontSize: 30,
     letterSpacing: -1,
     textAlign: 'center',
-    minWidth: 64,
+    // Wide enough to tap when empty; anything more overflows half-width rows.
+    minWidth: 28,
+    // Android pads a TextInput ~5dp a side, which half-width rows cannot spare.
+    paddingHorizontal: 0,
     paddingVertical: spacing.sm,
     // Tabular so tapping from 9 to 10 does not shift the +/- buttons.
     fontVariant: ['tabular-nums'],

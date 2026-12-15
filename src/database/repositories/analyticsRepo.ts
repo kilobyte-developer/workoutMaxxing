@@ -445,29 +445,41 @@ export async function getStrengthProgression(
   const rows = await all<{
     exercise_id: string;
     workout_date: string;
-    top_weight: number;
-    best_reps_at_top: number;
+    weight_kg: number;
+    reps: number;
   }>(
-    `SELECT exercise_id,
-            workout_date,
-            MAX(weight_kg) as top_weight,
-            MAX(reps) as best_reps_at_top
+    `SELECT exercise_id, workout_date, weight_kg, reps
        FROM workout_sets
       WHERE user_id = ? AND deleted_at IS NULL AND workout_date BETWEEN ? AND ?
-      GROUP BY exercise_id, workout_date
-      ORDER BY workout_date ASC`,
+      ORDER BY workout_date ASC, exercise_id ASC`,
     [userId, start, end],
   );
 
-  const grouped = new Map<string, { date: LocalDate; topWeightKg: number; estimated1RM: number }[]>();
+  // Both daily figures come from real sets. Taking MAX(weight) and MAX(reps)
+  // separately paired the top weight with reps from a lighter set, inventing
+  // a set nobody did: 65 x 8 and 60 x 10 became an e1RM for 65 x 10. The best
+  // estimate is the best single set, the same rule PR detection uses.
+  const days = new Map<string, Map<LocalDate, { topWeightKg: number; best1RM: number | null }>>();
   for (const row of rows) {
-    const points = grouped.get(row.exercise_id) ?? [];
-    points.push({
-      date: row.workout_date,
-      topWeightKg: row.top_weight,
-      estimated1RM: estimate1RM(row.top_weight, row.best_reps_at_top) ?? row.top_weight,
-    });
-    grouped.set(row.exercise_id, points);
+    const byDate = days.get(row.exercise_id) ?? new Map();
+    const day = byDate.get(row.workout_date) ?? { topWeightKg: 0, best1RM: null };
+    day.topWeightKg = Math.max(day.topWeightKg, row.weight_kg);
+    const e1rm = estimate1RM(row.weight_kg, row.reps);
+    if (e1rm != null && (day.best1RM == null || e1rm > day.best1RM)) day.best1RM = e1rm;
+    byDate.set(row.workout_date, day);
+    days.set(row.exercise_id, byDate);
+  }
+
+  const grouped = new Map<string, { date: LocalDate; topWeightKg: number; estimated1RM: number }[]>();
+  for (const [exerciseId, byDate] of days) {
+    grouped.set(
+      exerciseId,
+      [...byDate].map(([date, day]) => ({
+        date,
+        topWeightKg: day.topWeightKg,
+        estimated1RM: day.best1RM ?? day.topWeightKg,
+      })),
+    );
   }
 
   return [...grouped.entries()]

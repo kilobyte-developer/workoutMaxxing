@@ -123,6 +123,33 @@ export function searchExercises(query: string, groups?: MuscleGroup[]): Exercise
   );
 }
 
+/**
+ * Move exercises the user has performed to the top of a list.
+ *
+ * `performedIds` is most recent first (see `getPerformedExerciseIds`), and the
+ * performed entries keep that order. Everything else keeps the order it came
+ * in, so the catalogue's own grouping and alphabetical order still hold below
+ * them. Ids in `performedIds` that are not in `exercises` are ignored, which
+ * is what keeps a triceps day showing only triceps work at the top.
+ */
+export function performedFirst(
+  exercises: readonly Exercise[],
+  performedIds: readonly string[],
+): Exercise[] {
+  if (performedIds.length === 0) return [...exercises];
+  const rank = new Map<string, number>();
+  performedIds.forEach((id, position) => {
+    if (!rank.has(id)) rank.set(id, position);
+  });
+  const performed: Exercise[] = [];
+  const rest: Exercise[] = [];
+  for (const exercise of exercises) {
+    (rank.has(exercise.id) ? performed : rest).push(exercise);
+  }
+  performed.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
+  return [...performed, ...rest];
+}
+
 /** Group counts for the planner's muscle-group picker. */
 export function exerciseCountByMuscleGroup(): Record<string, number> {
   const counts: Record<string, number> = {};

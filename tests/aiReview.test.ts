@@ -17,7 +17,13 @@
  */
 
 import { join } from 'node:path';
-import { describeInvokeFailure, parseDayReview } from '@/services/ai';
+import {
+  AI_RETRY_DELAYS_MS,
+  FAILURE_MESSAGES,
+  describeInvokeFailure,
+  invokeWithRetry,
+  parseDayReview,
+} from '@/services/ai';
 
 // The client parser sits next to the Supabase client, which cannot be
 // constructed in a Node environment. Hoisted above the imports by babel.
@@ -508,14 +514,96 @@ describe('failed AI calls', () => {
     expect(describeInvokeFailure(new Error('Network request failed')).reason).toBe('offline');
   });
 
-  it('passes a server error through with its own text', () => {
-    const failure = describeInvokeFailure(httpError(500));
+  it("replaces supabase-js's generic server-error sentence with the app's copy", () => {
+    // That sentence reached the reports screen verbatim from a 502.
+    for (const status of [500, 502, 503, 504]) {
+      const failure = describeInvokeFailure(httpError(status));
+      expect(failure.reason).toBe('server_error');
+      expect(failure.message).toBe(FAILURE_MESSAGES.server_error);
+    }
+  });
+
+  it('passes any other server error through with its own text', () => {
+    const failure = describeInvokeFailure(new Error('GEMINI_API_KEY is not configured.'));
     expect(failure.reason).toBe('server_error');
-    expect(failure.message).toBe('Edge Function returned a non-2xx status code');
+    expect(failure.message).toBe('GEMINI_API_KEY is not configured.');
   });
 
   it('never returns an empty message', () => {
     expect(describeInvokeFailure({}).message).toMatch(/AI analysis failed/);
     expect(describeInvokeFailure(null).message).toMatch(/AI analysis failed/);
+  });
+});
+
+describe('retrying a failed AI call', () => {
+  type Outcome = { data: unknown; error: unknown };
+
+  /** A call that answers with each outcome in turn, counting attempts. */
+  function scripted(...outcomes: Outcome[]) {
+    let attempts = 0;
+    const call = async () => outcomes[Math.min(attempts++, outcomes.length - 1)];
+    return { call, attempts: () => attempts };
+  }
+
+  const ok: Outcome = { data: { fine: true }, error: null };
+  const noWait = jest.fn(async (_ms: number) => {});
+
+  beforeEach(() => noWait.mockClear());
+
+  it.each([502, 503])('tries again after a %s, and returns the next answer', async (status) => {
+    const { call, attempts } = scripted({ data: null, error: httpError(status) }, ok);
+    await expect(invokeWithRetry(call, noWait)).resolves.toBe(ok);
+    expect(attempts()).toBe(2);
+    expect(noWait).toHaveBeenCalledWith(AI_RETRY_DELAYS_MS[0]);
+  });
+
+  it('keeps going through a run of failures, pausing longer each time', async () => {
+    const failed = { data: null, error: httpError(502) };
+    const { call, attempts } = scripted(failed, failed, ok);
+    await expect(invokeWithRetry(call, noWait)).resolves.toBe(ok);
+    expect(attempts()).toBe(3);
+    expect(noWait.mock.calls.map(([ms]) => ms)).toEqual([...AI_RETRY_DELAYS_MS]);
+    expect(AI_RETRY_DELAYS_MS[1]).toBeGreaterThan(AI_RETRY_DELAYS_MS[0]);
+  });
+
+  it('gives up after the last retry and returns that failure', async () => {
+    const failed = { data: null, error: httpError(502) };
+    const { call, attempts } = scripted(failed, failed, failed, ok);
+    const result = await invokeWithRetry(call, noWait);
+    expect(result.error).toBe(failed.error);
+    expect(attempts()).toBe(1 + AI_RETRY_DELAYS_MS.length);
+  });
+
+  it('stops retrying as soon as the failure is not transient', async () => {
+    const { call, attempts } = scripted(
+      { data: null, error: httpError(503) },
+      { data: null, error: httpError(401) },
+      ok,
+    );
+    const result = await invokeWithRetry(call, noWait);
+    expect((result.error as { context: { status: number } }).context.status).toBe(401);
+    expect(attempts()).toBe(2);
+  });
+
+  it.each([400, 401, 403, 404, 429, 500, 504])('does not retry a %s', async (status) => {
+    const { call, attempts } = scripted({ data: null, error: httpError(status) }, ok);
+    const result = await invokeWithRetry(call, noWait);
+    expect(result.error).not.toBeNull();
+    expect(attempts()).toBe(1);
+    expect(noWait).not.toHaveBeenCalled();
+  });
+
+  it('does not retry a request that never left the device', async () => {
+    const offline = new Error('Failed to send a request to the Edge Function');
+    offline.name = 'FunctionsFetchError';
+    const { call, attempts } = scripted({ data: null, error: offline }, ok);
+    await invokeWithRetry(call, noWait);
+    expect(attempts()).toBe(1);
+  });
+
+  it('does not call again after a success', async () => {
+    const { call, attempts } = scripted(ok, ok);
+    await expect(invokeWithRetry(call, noWait)).resolves.toBe(ok);
+    expect(attempts()).toBe(1);
   });
 });

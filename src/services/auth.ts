@@ -78,12 +78,37 @@ export function parseRedirectParams(url: string): {
 }
 
 /**
+ * Exchanges in flight, keyed by redirect URL.
+ *
+ * On Android one redirect reaches two consumers at once: the auth session
+ * `signInWithGoogle` is waiting on, and AuthProvider's deep-link listener.
+ * A PKCE code can be exchanged only once (supabase-js deletes the verifier
+ * after the first attempt), so a second independent exchange always fails and
+ * can report an error for a sign-in that actually succeeded. Concurrent
+ * callers share one exchange instead. The entry is dropped once it settles, so
+ * a stale URL seen later (a dev reload re-reading the launch link) is not
+ * answered with an old session.
+ */
+const exchangesInFlight = new Map<string, Promise<Session | null>>();
+
+/**
  * Turn a redirect URL into a session.
  *
  * Supports both the PKCE code flow and the implicit token flow, since which
  * one Supabase uses depends on the project's configuration.
  */
-export async function createSessionFromUrl(url: string): Promise<Session | null> {
+export function createSessionFromUrl(url: string): Promise<Session | null> {
+  const pending = exchangesInFlight.get(url);
+  if (pending) return pending;
+
+  const exchange = exchangeRedirectUrl(url).finally(() => {
+    exchangesInFlight.delete(url);
+  });
+  exchangesInFlight.set(url, exchange);
+  return exchange;
+}
+
+async function exchangeRedirectUrl(url: string): Promise<Session | null> {
   const { params, errorCode } = parseRedirectParams(url);
   if (errorCode) throw new Error(params.error_description ?? errorCode);
 
@@ -158,6 +183,10 @@ export async function signInWithGoogle(): Promise<SignInOutcome> {
  */
 export async function signInAsTestUser(): Promise<SignInOutcome> {
   if (!IS_SUPABASE_CONFIGURED) return { status: 'not_configured' };
+  // Release builds carry no test credentials (see config.ts).
+  if (!TEST_USER_EMAIL || !TEST_USER_PASSWORD) {
+    return { status: 'error', message: 'Test access is only available in development builds.' };
+  }
 
   try {
     const signedIn = await supabase.auth.signInWithPassword({

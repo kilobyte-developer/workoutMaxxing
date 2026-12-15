@@ -23,6 +23,7 @@ module.exports = {
     '^expo-sqlite$': '<rootDir>/tests/mocks/expo-sqlite.ts',
     '^expo-crypto$': '<rootDir>/tests/mocks/expo-crypto.ts',
     '^expo-constants$': '<rootDir>/tests/mocks/expo-constants.ts',
+    '^expo/virtual/env$': '<rootDir>/tests/mocks/expo-virtual-env.ts',
     '^expo-haptics$': '<rootDir>/tests/mocks/expo-haptics.ts',
     '^expo-sensors$': '<rootDir>/tests/mocks/expo-sensors.ts',
     '^react-native-health-connect$': '<rootDir>/tests/mocks/react-native-health-connect.ts',

@@ -235,8 +235,10 @@ export function estimateCardioSegment(
     calories: round1(netCaloriesFromMet(met, weight, segment.duration_seconds)),
     met: round1(met),
     speedKmh: speed == null ? null : round1(speed),
-    paceMinPerKm:
-      speed == null || speed <= 0 ? null : round1(60 / speed),
+    // Unrounded: `formatPace` rounds to whole seconds. Rounding here to a
+    // tenth of a minute would move the shown pace in 6-second steps
+    // (8.333 min -> 8.3 -> "8:18" instead of "8:20").
+    paceMinPerKm: speed == null || speed <= 0 ? null : 60 / speed,
   };
 }
 

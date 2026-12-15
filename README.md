@@ -541,8 +541,8 @@ muscles in lime and secondary muscles in amber, generated from the exercise's
 own metadata (`src/components/anatomy/`). Incline and flat presses genuinely
 render differently. It needs no network and no licensed artwork.
 
-If you license proper 3D anatomical renders, drop them into
-`assets/exercises/` and register them in `ILLUSTRATION_REGISTRY` in
+If you license exercise artwork, drop it into
+`assets/exercises/` and register it in `ILLUSTRATION_REGISTRY` in
 `src/components/ExerciseIllustration.tsx` — local files and cached remote URLs
 both take precedence, and anything missing falls back to the generated figure.
 No stock photography is bundled and nothing shows a broken image.

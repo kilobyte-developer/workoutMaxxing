@@ -136,6 +136,17 @@ describe('report assembly', () => {
     expect(isReportEmpty(report)).toBe(false);
   });
 
+  it('plots the estimated 1RM of a real set, not top weight with another set\'s reps', async () => {
+    await seedTrainingDay();
+    const report = await buildReportData({ userId: USER_ID, range: weekRange(WEEK) });
+    const series = report.strengthProgression.find((entry) => entry.exerciseId === bench.id)!;
+
+    // 70 x 6 is the best set: 70 * (1 + 6/30) = 84. Pairing 70 kg with the
+    // 8 reps done at 60 kg used to claim 88.67.
+    expect(series.points).toEqual([{ date: TODAY, topWeightKg: 70, estimated1RM: 84 }]);
+    expect(series.points[0]!.estimated1RM).toBe(report.exercises[0]!.bestEstimated1RM);
+  });
+
   it('adds strength and cardio energy without double counting', async () => {
     await seedTrainingDay();
     const report = await buildReportData({ userId: USER_ID, range: weekRange(WEEK) });

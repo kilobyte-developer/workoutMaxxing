@@ -12,7 +12,8 @@
  *   same single row.
  */
 
-import type { PRDetection, PRKind } from '@/types';
+import type { PRDetection, PRKind, WeightUnit } from '@/types';
+import { toDisplayWeight } from './format';
 
 /** Weights are entered in 0.25 kg steps; compare with a float-safe epsilon. */
 const EPSILON = 1e-6;
@@ -163,6 +164,20 @@ export function prKindLabel(kind: PRKind): string {
 /** Unit for a PR's `value`, which differs by kind. */
 export function prValueUnit(kind: PRKind): string {
   return kind === 'rep_record' ? 'reps' : 'kg';
+}
+
+/**
+ * A record's value in the unit the user reads. Records are stored in kg;
+ * rep records are counts and never convert. Exports keep kg on purpose (their
+ * conventions table says so) and use `prValueUnit` instead.
+ */
+export function prDisplayValue(value: number, kind: PRKind, unit: WeightUnit): number {
+  return kind === 'rep_record' ? value : toDisplayWeight(value, unit);
+}
+
+/** The label for a value returned by `prDisplayValue`. */
+export function prDisplayUnit(kind: PRKind, unit: WeightUnit): string {
+  return kind === 'rep_record' ? 'reps' : unit;
 }
 
 export function formatKg(value: number): string {

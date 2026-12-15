@@ -20,7 +20,7 @@
 import type * as SQLite from 'expo-sqlite';
 import type { ISODateTime, SyncableEntity, UUID } from '@/types';
 import { IMMUTABLE_ENTITIES } from '../sqlite/schema';
-import { all, getDatabase, run, transaction } from '../sqlite/db';
+import { all, exclusiveWrite, run, transaction } from '../sqlite/db';
 import { enqueue } from './outbox';
 
 export type DbValue = string | number | null;
@@ -200,34 +200,38 @@ export async function applyRemoteRecord(
   entity: SyncableEntity,
   remote: Record<string, unknown>,
 ): Promise<'inserted' | 'updated' | 'skipped'> {
-  const db = await getDatabase();
   const id = remote.id;
   if (typeof id !== 'string') return 'skipped';
-
-  const existing = await db.getFirstAsync<{
-    sync_state: string;
-    updated_at: string | null;
-  }>(`SELECT sync_state, updated_at FROM ${entity} WHERE id = ?`, [id]);
-
-  if (existing) {
-    if (existing.sync_state === 'pending') return 'skipped';
-    if (IMMUTABLE_ENTITIES.has(entity)) return 'skipped';
-
-    const remoteUpdated = typeof remote.updated_at === 'string' ? remote.updated_at : null;
-    if (
-      remoteUpdated &&
-      existing.updated_at &&
-      new Date(remoteUpdated).getTime() < new Date(existing.updated_at).getTime()
-    ) {
-      return 'skipped';
-    }
-  }
 
   const projected = await projectToColumns(entity, { ...remote, sync_state: 'synced' });
   if (Object.keys(projected).length === 0) return 'skipped';
   const { sql, params } = buildUpsert(entity, projected);
-  await db.runAsync(sql, params);
-  return existing ? 'updated' : 'inserted';
+
+  // The check and the upsert are one queued write, so a local edit cannot land
+  // between them and be overwritten by the copy this check said was safe.
+  return exclusiveWrite(async (db) => {
+    const existing = await db.getFirstAsync<{
+      sync_state: string;
+      updated_at: string | null;
+    }>(`SELECT sync_state, updated_at FROM ${entity} WHERE id = ?`, [id]);
+
+    if (existing) {
+      if (existing.sync_state === 'pending') return 'skipped';
+      if (IMMUTABLE_ENTITIES.has(entity)) return 'skipped';
+
+      const remoteUpdated = typeof remote.updated_at === 'string' ? remote.updated_at : null;
+      if (
+        remoteUpdated &&
+        existing.updated_at &&
+        new Date(remoteUpdated).getTime() < new Date(existing.updated_at).getTime()
+      ) {
+        return 'skipped';
+      }
+    }
+
+    await db.runAsync(sql, params);
+    return existing ? 'updated' : 'inserted';
+  });
 }
 
 /** Mark a pushed row as confirmed by the server. */

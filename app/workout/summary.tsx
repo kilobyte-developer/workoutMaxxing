@@ -43,10 +43,12 @@ import {
   formatDuration,
   formatHoursMinutes,
   formatVolume,
+  formatWeight,
   pluralize,
+  toDisplayWeight,
   trimNumber,
 } from '@/utils/format';
-import { prKindLabel, prValueUnit } from '@/utils/pr';
+import { prDisplayUnit, prDisplayValue, prKindLabel } from '@/utils/pr';
 
 export default function WorkoutSummary() {
   const params = useLocalSearchParams<{ session?: string }>();
@@ -136,7 +138,7 @@ export default function WorkoutSummary() {
               </AppText>
               <Row gap={spacing.sm} align="baseline">
                 <AppText variant="display" numeric>
-                  {trimNumber(totals.volumeKg, 0)}
+                  {trimNumber(toDisplayWeight(totals.volumeKg, unit), 0)}
                 </AppText>
                 <AppText variant="h3" tone="muted">
                   {unit}
@@ -217,11 +219,11 @@ export default function WorkoutSummary() {
                           {prKindLabel(pr.kind)} ·{' '}
                           {pr.previous_value == null
                             ? 'first record'
-                            : `was ${trimNumber(pr.previous_value, 1)} ${prValueUnit(pr.kind)}`}
+                            : `was ${trimNumber(prDisplayValue(pr.previous_value, pr.kind, unit), 1)} ${prDisplayUnit(pr.kind, unit)}`}
                         </AppText>
                       </View>
                       <AppText variant="statSmall" tone="gold" numeric>
-                        {trimNumber(pr.value, 1)} {prValueUnit(pr.kind)}
+                        {trimNumber(prDisplayValue(pr.value, pr.kind, unit), 1)} {prDisplayUnit(pr.kind, unit)}
                       </AppText>
                     </Row>
                   </View>
@@ -253,7 +255,7 @@ export default function WorkoutSummary() {
                       </AppText>
                       <AppText variant="caption" tone="muted">
                         {entry.sets} {pluralize(entry.sets, 'set')} · top{' '}
-                        {trimNumber(entry.topWeightKg, 1)} {unit}
+                        {formatWeight(entry.topWeightKg, unit)}
                       </AppText>
                     </View>
                     <AppText variant="small" tone="muted" numeric>

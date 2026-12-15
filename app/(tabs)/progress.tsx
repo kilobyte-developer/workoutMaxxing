@@ -52,9 +52,10 @@ import {
   formatVolume,
   formatWeight,
   pluralize,
+  toDisplayWeight,
   trimNumber,
 } from '@/utils/format';
-import { prKindLabel, prValueUnit } from '@/utils/pr';
+import { prDisplayUnit, prDisplayValue, prKindLabel } from '@/utils/pr';
 
 type Section = 'body' | 'strength' | 'consistency' | 'cardio' | 'recovery';
 
@@ -394,12 +395,12 @@ function StrengthSection({
                 </View>
                 <View style={styles.right}>
                   <AppText variant="bodyStrong" tone="gold" numeric>
-                    {trimNumber(row.topWeightKg, 1)} {unit}
+                    {formatWeight(row.topWeightKg, unit)}
                   </AppText>
                   <AppText variant="caption" tone="faint" numeric>
                     {row.bestEstimated1RM == null
                       ? 'no 1RM est.'
-                      : `1RM ~${trimNumber(row.bestEstimated1RM, 1)}`}
+                      : `1RM ~${trimNumber(toDisplayWeight(row.bestEstimated1RM, unit), 1)}`}
                   </AppText>
                 </View>
               </Row>
@@ -436,7 +437,7 @@ function StrengthSection({
                     </AppText>
                   </View>
                   <AppText variant="bodyStrong" tone="gold" numeric>
-                    {trimNumber(pr.value, 1)} {prValueUnit(pr.kind)}
+                    {trimNumber(prDisplayValue(pr.value, pr.kind, unit), 1)} {prDisplayUnit(pr.kind, unit)}
                   </AppText>
                 </Row>
               </View>

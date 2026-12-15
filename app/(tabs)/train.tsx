@@ -56,6 +56,7 @@ import {
   finishSession,
   getExerciseHistory,
   getMaxWeightFor,
+  getPerformedExerciseIds,
   getSessionExercises,
   getSessionForDate,
   getSessionTotals,
@@ -66,7 +67,7 @@ import { getCardioTotalsForWorkout } from '@/database/repositories/cardioRepo';
 import { getSleepForDate } from '@/database/repositories/sleepRepo';
 import { getCurrentBodyWeightKg } from '@/database/repositories/checkinRepo';
 import { getRecoverySnapshot } from '@/database/repositories/analyticsRepo';
-import { exerciseOrFallback, searchExercises } from '@/data/exerciseCatalog';
+import { exerciseOrFallback, performedFirst, searchExercises } from '@/data/exerciseCatalog';
 import { muscleGroupColor, muscleGroupLabel } from '@/constants/muscles';
 import { formatLongDate, todayLocalDate } from '@/utils/date';
 import {
@@ -102,8 +103,17 @@ export default function TrainTab() {
    * before the end of the list, and the ordering is by muscle group — so
    * without the count below, browsing without typing would look like the
    * catalogue holds nothing past the first group or two.
+   *
+   * Exercises the user has logged sets of go first, most recent first, so the
+   * cap never hides the movements they actually do.
    */
-  const catalogueMatches = useMemo(() => searchExercises(query), [query]);
+  const performed = useAsyncData(
+    useCallback(async () => (userId ? getPerformedExerciseIds(userId) : []), [userId]),
+  );
+  const catalogueMatches = useMemo(
+    () => performedFirst(searchExercises(query), performed.data ?? []),
+    [query, performed.data],
+  );
   const visibleCatalogue = useMemo(
     () => catalogueMatches.slice(0, CATALOGUE_PAGE_SIZE),
     [catalogueMatches],
@@ -586,6 +596,7 @@ export default function TrainTab() {
                 targetSets={entry.target_sets}
                 maxWeightKg={data!.maxWeights.get(entry.id) ?? null}
                 lastSession={data!.lastSessions.get(entry.id) ?? null}
+                unit={unit}
                 onPress={() => router.push(`/workout/exercise/${entry.id}`)}
               />
             ))}

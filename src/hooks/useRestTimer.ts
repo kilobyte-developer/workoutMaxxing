@@ -11,11 +11,21 @@
  * elapsed from `Date.now() - startedAt`. Returning to the app after any length
  * of time therefore shows the correct value on the next frame, and the render
  * itself stays pure.
+ *
+ * Pass the workout-exercise id as `key` so the timer survives the screen
+ * unmounting mid-rest (see `restTimerStore`). Without a key it lives and dies
+ * with the component.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { notifySuccess } from '@/utils/haptics';
+import {
+  IDLE_REST_TIMER,
+  loadRestTimer,
+  saveRestTimer,
+  type RestTimerSnapshot,
+} from './restTimerStore';
 
 export interface RestTimerState {
   running: boolean;
@@ -45,14 +55,35 @@ export interface RestTimerState {
 const elapsedSince = (startedAt: number): number =>
   Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
 
-export function useRestTimer(): RestTimerState {
-  const [startedAt, setStartedAt] = useState<number | null>(null);
-  const [targetSeconds, setTargetSeconds] = useState<number | null>(null);
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [pendingRestSeconds, setPendingRestSeconds] = useState<number | null>(null);
-  const notified = useRef(false);
+export function useRestTimer(key: string | null = null): RestTimerState {
+  // Read the saved timer once, on mount.
+  const [restored] = useState(() => {
+    const saved = loadRestTimer(key);
+    const elapsed = saved.startedAt == null ? 0 : elapsedSince(saved.startedAt);
+    const pastTarget = saved.targetSeconds != null && saved.startedAt != null && elapsed >= saved.targetSeconds;
+    return { saved, elapsed, pastTarget };
+  });
+  const [snapshot, setSnapshot] = useState<RestTimerSnapshot>(restored.saved);
+  const [elapsedSeconds, setElapsedSeconds] = useState(restored.elapsed);
+  // The latest snapshot, read by the actions below. A save calls `stop` and
+  // then `start` without a render in between, so reading the render's copy
+  // would start from stale values.
+  const latest = useRef(restored.saved);
+  // A timer restored after its target passed has already had its moment;
+  // buzzing as the screen reopens would be noise.
+  const notified = useRef(restored.pastTarget);
 
+  const { startedAt, targetSeconds, pendingRestSeconds } = snapshot;
   const running = startedAt != null;
+
+  const commit = useCallback(
+    (next: RestTimerSnapshot) => {
+      latest.current = next;
+      saveRestTimer(key, next);
+      setSnapshot(next);
+    },
+    [key],
+  );
 
   // Recompute once a second while running, and again immediately on resume so
   // time that passed in the background is accounted for rather than skipped.
@@ -89,37 +120,40 @@ export function useRestTimer(): RestTimerState {
     notifySuccess();
   }, [running, complete]);
 
-  const start = useCallback((target: number | null = null) => {
-    notified.current = false;
-    setTargetSeconds(target && target > 0 ? Math.round(target) : null);
-    setElapsedSeconds(0);
-    setStartedAt(Date.now());
-  }, []);
+  const start = useCallback(
+    (target: number | null = null) => {
+      notified.current = false;
+      setElapsedSeconds(0);
+      commit({
+        ...latest.current,
+        startedAt: Date.now(),
+        targetSeconds: target && target > 0 ? Math.round(target) : null,
+      });
+    },
+    [commit],
+  );
 
   const stop = useCallback(() => {
-    if (startedAt == null) return 0;
-    const measured = Math.max(0, Math.round((Date.now() - startedAt) / 1000));
-    setStartedAt(null);
-    setTargetSeconds(null);
+    const current = latest.current;
+    if (current.startedAt == null) return 0;
+    const measured = Math.max(0, Math.round((Date.now() - current.startedAt) / 1000));
     setElapsedSeconds(0);
     notified.current = false;
-    setPendingRestSeconds(measured);
+    commit({ startedAt: null, targetSeconds: null, pendingRestSeconds: measured });
     return measured;
-  }, [startedAt]);
+  }, [commit]);
 
   const reset = useCallback(() => {
-    setStartedAt(null);
-    setTargetSeconds(null);
     setElapsedSeconds(0);
-    setPendingRestSeconds(null);
     notified.current = false;
-  }, []);
+    commit(IDLE_REST_TIMER);
+  }, [commit]);
 
   const consumePendingRest = useCallback(() => {
-    const value = pendingRestSeconds;
-    setPendingRestSeconds(null);
+    const value = latest.current.pendingRestSeconds;
+    if (value != null) commit({ ...latest.current, pendingRestSeconds: null });
     return value;
-  }, [pendingRestSeconds]);
+  }, [commit]);
 
   return {
     running,

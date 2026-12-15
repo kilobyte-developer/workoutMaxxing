@@ -4,7 +4,7 @@
  * One component decides what artwork an exercise shows, in this order:
  *
  * 1. A bundled local asset registered in `ILLUSTRATION_REGISTRY` — this is
- *    where properly licensed 3D anatomical renders go if you install them.
+ *    where licensed exercise artwork goes if you install it.
  * 2. A remote URL registered for the exercise, cached on disk by `expo-image`
  *    so it keeps working offline after the first load.
  * 3. The generated anatomy figure, which is always available, always styled

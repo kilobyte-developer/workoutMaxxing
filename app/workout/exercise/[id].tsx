@@ -64,9 +64,17 @@ import { getCurrentBodyWeightKg } from '@/database/repositories/checkinRepo';
 import { exerciseOrFallback } from '@/data/exerciseCatalog';
 import { muscleGroupColor, muscleGroupLabel, EQUIPMENT_LABELS } from '@/constants/muscles';
 import { formatCalories } from '@/utils/calories';
-import { normaliseWeight, weightStepFor } from '@/utils/volume';
+import { storedWeightKg, weightStepInUnit } from '@/utils/volume';
 import { formatDayMonth, todayLocalDate } from '@/utils/date';
-import { formatTimer, formatVolume, formatWeight, pluralize, trimNumber } from '@/utils/format';
+import {
+  formatTimer,
+  formatVolume,
+  formatWeight,
+  pluralize,
+  toDisplayWeight,
+  toStoredWeight,
+  trimNumber,
+} from '@/utils/format';
 import { tapLight, tapMedium } from '@/utils/haptics';
 
 export default function ExerciseLogger() {
@@ -75,9 +83,9 @@ export default function ExerciseLogger() {
   const { userId, profile } = useAuth();
   const { nudge } = useSync();
   const { show } = useToast();
-  const timer = useRestTimer();
-
   const workoutExerciseId = params.id ?? '';
+  // Keyed so a rest survives a trip back to the session overview.
+  const timer = useRestTimer(workoutExerciseId || null);
 
   // Null until the user touches a stepper. Until then the displayed values are
   // *derived* from history, so a reload cannot clobber a typed value and no
@@ -180,7 +188,7 @@ export default function ExerciseLogger() {
         userId,
         workoutExercise: data.workoutExercise,
         session: data.session,
-        weightKg: normaliseWeight(weight),
+        weightKg: storedWeightKg(toDisplayWeight(weight, unit), unit),
         reps,
         restBeforeSeconds: restBefore,
         notes: notes.trim() === '' ? null : notes.trim(),
@@ -244,7 +252,7 @@ export default function ExerciseLogger() {
 
   const { sets, history, maxWeight, best1RM, workoutExercise } = data;
   const sessionVolume = sets.reduce((sum, set) => sum + set.weight_kg * set.reps, 0);
-  const step = weightStepFor(exercise);
+  const step = weightStepInUnit(exercise, unit);
   const targetSets = workoutExercise.target_sets;
   const done = targetSets != null && sets.length >= targetSets;
   const nextSetNumber = sets.length + 1;
@@ -355,11 +363,12 @@ export default function ExerciseLogger() {
         <Row gap={spacing.md}>
           <NumberStepper
             label={isIsometric ? `Added weight (${unit})` : `Weight (${unit})`}
-            value={weight}
-            onChange={setWeight}
+            // State is kilograms; the stepper shows and takes the user's unit.
+            value={Number(toDisplayWeight(weight, unit).toFixed(1))}
+            onChange={(next) => setWeight(toStoredWeight(next, unit))}
             step={step}
             min={0}
-            max={500}
+            max={unit === 'lb' ? 1100 : 500}
             decimals={1}
             suffix={unit}
             style={styles.flex}
@@ -460,7 +469,7 @@ export default function ExerciseLogger() {
                     <View style={styles.flex}>
                       <Row gap={spacing.sm} align="center">
                         <AppText variant="statSmall" numeric>
-                          {trimNumber(set.weight_kg, 1)}
+                          {trimNumber(toDisplayWeight(set.weight_kg, unit), 1)}
                           <AppText variant="caption" tone="muted">
                             {' '}
                             {unit}
@@ -530,7 +539,7 @@ export default function ExerciseLogger() {
                   </AppText>
                   {best1RM != null && (
                     <AppText variant="caption" tone="muted" numeric>
-                      est. 1RM {trimNumber(best1RM, 1)} kg
+                      est. 1RM {formatWeight(best1RM, unit)}
                     </AppText>
                   )}
                 </View>
@@ -571,7 +580,7 @@ export default function ExerciseLogger() {
                 <Row justify="space-between" align="center">
                   <AppText variant="bodyStrong">{formatDayMonth(entry.workoutDate)}</AppText>
                   <AppText variant="caption" tone="muted" numeric>
-                    top {trimNumber(entry.topWeightKg, 1)} {unit}
+                    top {formatWeight(entry.topWeightKg, unit)}
                   </AppText>
                 </Row>
                 <Gap size={spacing.sm} />
@@ -579,7 +588,7 @@ export default function ExerciseLogger() {
                   <DetailRow
                     key={`${entry.sessionId}-${set.setNumber}`}
                     label={`Set ${set.setNumber}`}
-                    value={`${trimNumber(set.weightKg, 1)} ${unit} × ${set.reps}${set.isPR ? '  PR' : ''}`}
+                    value={`${formatWeight(set.weightKg, unit)} × ${set.reps}${set.isPR ? '  PR' : ''}`}
                     tone={set.isPR ? 'gold' : 'default'}
                   />
                 ))}
@@ -619,6 +628,7 @@ export default function ExerciseLogger() {
         visible={celebration != null}
         detections={celebration ?? []}
         exerciseName={exercise.name}
+        unit={unit}
         onDismiss={() => setCelebration(null)}
       />
 

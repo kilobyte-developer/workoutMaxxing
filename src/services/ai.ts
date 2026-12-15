@@ -115,7 +115,9 @@ async function invoke<T>(
   try {
     // `functions.invoke` attaches the session's access token automatically,
     // which is what the function uses to identify the user.
-    const { data, error } = await supabase.functions.invoke(functionName, { body });
+    const { data, error } = await invokeWithRetry(() =>
+      supabase.functions.invoke(functionName, { body }),
+    );
 
     if (error) {
       const failure = describeInvokeFailure(error);
@@ -127,6 +129,42 @@ async function invoke<T>(
     // Same mapping whether the client returned the error or threw it.
     return { ok: false, ...describeInvokeFailure(caught) };
   }
+}
+
+/**
+ * Statuses worth another attempt. The functions answer 502 when Gemini itself
+ * errors, and on 2026-12-15 that was almost always Gemini's 503 "high demand",
+ * on about half of all calls, clearing on the next try. The gateway answers
+ * 503 while a function boots. 504 is left out on purpose: it means the call
+ * already ran to the gateway's time limit, and another attempt would make the
+ * user wait that long again.
+ *
+ * Retrying is safe because none of the functions writes anything: each reads
+ * the user's data, asks Gemini, and returns.
+ */
+const RETRYABLE_STATUSES: ReadonlySet<number> = new Set([502, 503]);
+/** One pause per retry: up to three attempts, about 4 s of waiting at most. */
+export const AI_RETRY_DELAYS_MS: readonly number[] = [1200, 2800];
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Run `call`, and run it again after a pause while it fails with a transient
+ * status, once per entry in `AI_RETRY_DELAYS_MS`. Exported so the policy can
+ * be tested without a client.
+ */
+export async function invokeWithRetry<R extends { error: unknown }>(
+  call: () => Promise<R>,
+  wait: (ms: number) => Promise<void> = sleep,
+): Promise<R> {
+  let result = await call();
+  for (const delay of AI_RETRY_DELAYS_MS) {
+    const status = result.error ? invocationStatus(result.error) : null;
+    if (status === null || !RETRYABLE_STATUSES.has(status)) break;
+    await wait(delay);
+    result = await call();
+  }
+  return result;
 }
 
 /**
@@ -152,6 +190,9 @@ function invocationStatus(error: unknown): number | null {
 
   return null;
 }
+
+/** What supabase-js says for any non-2xx response, whatever the status. */
+const SUPABASE_GENERIC_HTTP_ERROR = 'Edge Function returned a non-2xx status code';
 
 /**
  * Turn an invocation error into a reason and the copy for it.
@@ -195,7 +236,11 @@ export function describeInvokeFailure(error: unknown): {
     typeof error === 'object' && error !== null && typeof (error as Error).message === 'string'
       ? (error as Error).message.trim()
       : '';
-  return { reason: 'server_error', message: message || FAILURE_MESSAGES.server_error };
+  // supabase-js uses this one sentence for every non-2xx response. It names a
+  // transport detail rather than anything the user can act on, and it reached
+  // the reports screen verbatim, so it gets the app's own copy instead.
+  const useful = message !== '' && message !== SUPABASE_GENERIC_HTTP_ERROR;
+  return { reason: 'server_error', message: useful ? message : FAILURE_MESSAGES.server_error };
 }
 
 /* ------------------------------------------------------------------ */
